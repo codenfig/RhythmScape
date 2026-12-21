@@ -86,8 +86,8 @@ def encode(scene, folder, out):
 class Delivery(bpy.types.Operator):
     bl_idname = 'rhythmscape.delivery'
     bl_label = 'Render or resume frames'
-    finish: bpy.props.BoolProperty(default=False)
-    fresh: bpy.props.BoolProperty(default=False)
+    finish: bpy.props.BoolProperty(default=False,options={'SKIP_SAVE','HIDDEN'})
+    fresh: bpy.props.BoolProperty(default=False,options={'SKIP_SAVE','HIDDEN'})
 
     def execute(self, ctx):
         s = ctx.scene

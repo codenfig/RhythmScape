@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(0,9,3), "blender":(4,3,0), "category":"Animation",
+           "version":(0,9,5), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery
@@ -143,32 +143,69 @@ def dimensions(o):
     return {'WIDE':(w,h),'TALL':(h,w),'SQUARE':(h,h)}[o.aspect]
 
 
-class Build(bpy.types.Operator):
-    bl_idname = "rhythmscape.generate"
-    bl_label = "Generate music video"
-    export_now: BoolProperty(default=False)
-    analyze_only: BoolProperty(default=False)
+def run_build(operator,ctx,action):
+    opts=ctx.window_manager.rhythmscape
+    try:
+        if bpy.app.is_job_running('RENDER'):
+            raise ValueError("A render is already running")
+        path=os.path.abspath(bpy.path.abspath(opts.song))
+        if not os.path.isfile(path):
+            raise ValueError("Select an audio file first")
+        if action!='ANALYZE':
+            delivery.validate_output(os.path.abspath(bpy.path.abspath(opts.output)))
+        data=analyse(path,0 if opts.automatic else opts.bpm)
+        end,bpm,grid=data[:3]
+        stats=f"{bpm:.1f} BPM • {end} frames • {len(grid)} beats"
+        if action=='ANALYZE':
+            opts.result="Analysis only • "+stats
+        else:
+            master=generate(ctx,opts,path,*data)
+            opts.result="Project built • no MP4 yet"
+            if action=='EXPORT':
+                opts.result="Starting MP4 • "+os.path.basename(master.render.filepath)
+                result=bpy.ops.render.render('EXEC_DEFAULT' if bpy.app.background else 'INVOKE_DEFAULT',
+                                             animation=True,scene=master.name)
+                if 'CANCELLED' in result:
+                    raise ValueError("Render cancelled or could not start. Check Blender's render window.")
+                if 'FINISHED' in result:
+                    if not os.path.isfile(master.render.filepath):
+                        raise ValueError('Render returned without the requested MP4. Check Output Properties.')
+                    opts.result="Saved "+master.render.filepath
+                else:
+                    opts.result="Render requested • see Render window"
+        operator.report({'INFO'},opts.result)
+        return {'FINISHED'}
+    except Exception as exc:
+        import traceback
+        traceback.print_exc()
+        opts.result="Error • "+str(exc)
+        operator.report({'ERROR'},str(exc))
+        return {'CANCELLED'}
+
+
+class Analyze(bpy.types.Operator):
+    bl_idname="rhythmscape.analyze"
+    bl_label="Analyze music only"
     def execute(self,ctx):
-        opts = ctx.window_manager.rhythmscape
-        try:
-            path = os.path.abspath(bpy.path.abspath(opts.song))
-            if not os.path.isfile(path):
-                raise ValueError("Select an audio file first")
-            if not self.analyze_only:
-                delivery.validate_output(os.path.abspath(bpy.path.abspath(opts.output)))
-            end,bpm,grid,energy,bass,accents = analyse(path,0 if opts.automatic else opts.bpm)
-            opts.result = f"{bpm:.1f} BPM • {end} frames • {len(grid)} beats"
-            if not self.analyze_only:
-                generate(ctx,opts,path,end,bpm,grid,energy,bass,accents)
-            if self.export_now and not self.analyze_only:
-                bpy.ops.render.render('INVOKE_DEFAULT',animation=True)
-            self.report({'INFO'},opts.result)
-            return {'FINISHED'}
-        except Exception as exc:
-            import traceback
-            traceback.print_exc()
-            self.report({'ERROR'},str(exc))
-            return {'CANCELLED'}
+        return run_build(self,ctx,'ANALYZE')
+
+
+class Export(bpy.types.Operator):
+    bl_idname="rhythmscape.export_video"
+    bl_label="Generate and render MP4"
+    bl_description="Build a new project and start rendering to the selected MP4 file"
+    def execute(self,ctx):
+        return run_build(self,ctx,'EXPORT')
+
+
+class Build(bpy.types.Operator):
+    bl_idname="rhythmscape.generate"
+    bl_label="Build editable project"
+    # Keep older scripts working without persisting their flags across invocations.
+    export_now: BoolProperty(default=False,options={'SKIP_SAVE','HIDDEN'})
+    analyze_only: BoolProperty(default=False,options={'SKIP_SAVE','HIDDEN'})
+    def execute(self,ctx):
+        return run_build(self,ctx,'ANALYZE' if self.analyze_only else 'EXPORT' if self.export_now else 'BUILD')
 
 
 class ChooseTemplate(bpy.types.Operator):
@@ -195,7 +232,7 @@ class ChooseTemplate(bpy.types.Operator):
 
 class Panel(bpy.types.Panel):
     bl_idname = "RHYTHMSCAPE_PT_music"
-    bl_label = "RhythmScape 0.9.3"
+    bl_label = "RhythmScape 0.9.5"
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
     bl_category = 'RhythmScape'
@@ -236,7 +273,7 @@ class Panel(bpy.types.Panel):
         ui.prop(o,'circle')
         ui.prop(o,'spotlight')
         ui.prop(o,'style')
-        ui.operator(Build.bl_idname,text="Analyze music",icon='SOUND').analyze_only=True
+        ui.operator(Analyze.bl_idname,icon='SOUND')
         if o.result: ui.label(text=o.result)
         ui.prop(o,'intro')
         if o.intro: ui.prop(o,'seconds')
@@ -256,8 +293,11 @@ class Panel(bpy.types.Panel):
             box.label(text="Intro requires landscape 720p",icon='ERROR')
         if o.size=='360':
             box.label(text="Draft size • try 1 sample")
-        box.operator(Build.bl_idname,text="Build editable project",icon='ARMATURE_DATA')
-        box.operator(Build.bl_idname,text="Build + direct MP4",icon='RENDER_ANIMATION').export_now=True
+        row=box.row()
+        row.scale_y=1.5
+        row.operator(Export.bl_idname,icon='RENDER_ANIMATION')
+        box.operator(Build.bl_idname,text="Build project only",icon='ARMATURE_DATA')
+        if o.result:box.label(text=o.result)
         if 'rs_id' in ctx.scene:
             s=ctx.scene
             box=ui.box()
@@ -276,7 +316,7 @@ class Panel(bpy.types.Panel):
             box.operator(delivery.Delivery.bl_idname,text='New cache after edits').fresh=True
 
 
-classes = (Settings,ChooseTemplate,Build,delivery.Delivery,Panel)
+classes = (Settings,ChooseTemplate,Analyze,Export,Build,delivery.Delivery,Panel)
 def register():
     global _thumbs
     if BUNDLED and not bpy.app.background:

@@ -1,13 +1,13 @@
-# RhythmScape 0.9.3 beta
+# RhythmScape 0.9.5 beta
 
-[Download RhythmScape Full 0.9.3 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-0.9.3.zip)
+[Download RhythmScape Full 0.9.5 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-0.9.5.zip)
 
-Install this ZIP alone. It includes the procedural stage, 20 illustrated environments and custom backdrop support. Earlier installers are retained for compatibility.
-
-Tested in Blender 4.3.2. Blender 4.5 and full-song performance still need verification.
+Use **Generate and render MP4** under **04 Delivery** to start a movie export. Analysis is optional. A short H.264/AAC export passed in Blender 4.3.2. Full-song performance and Blender 4.5 on macOS remain unverified.
 
 In the 3D Viewport press N → RhythmScape → Video template. Click a landscape in the list or press F3 and search for RhythmScape: Choose Video Template. Clear Your landscape to use the bundled image. Build a new project to apply changes.
-\n\n## Custom backgrounds\n\nTo replace a preset backdrop, choose Your landscape and select a 16:9 JPG, PNG or WebP without visible animals. The new image is packed into the generated project. Its lighting, foreground and wildlife follow the preset. Clear the field to restore bundled artwork in Full. Use only assets authorized for your intended distribution.
+## Full installer
+
+Install only one edition. To replace a preset backdrop, choose Your landscape and select a 16:9 JPG, PNG or WebP without visible animals. The new image is packed into the generated project. Its lighting, foreground and wildlife follow the preset. Clear the field to restore bundled artwork in Full. Use only assets authorized for your intended distribution.
 
 Build a 30 fps music video in Blender. Analysis runs locally. The scenic backgrounds combine panoramic artwork with animated 3D foregrounds. Test framing in the intended aspect ratio before committing to a long render.
 
@@ -17,8 +17,8 @@ Build a 30 fps music video in Blender. Analysis runs locally. The scenic backgro
 2. Disable and remove previous RhythmScape versions. Restart Blender and use Preferences → Add-ons → Install from Disk with the intact ZIP. Enable RhythmScape. Save your current project and switch to Object Mode.
 3. In the 3D Viewport press N and open RhythmScape. Select an MP3 or WAV of at least 10 seconds. Choose Analyze music. If tempo is doubled or halved, turn off Detect tempo and enter 60–200 BPM.
 4. Choose a template and performance. Try a 360 draft with one sample and zero extra spectators. Choose a new MP4 filename in a writable folder. Optional intros require landscape 720p and 30 fps. Intro sound is ignored. Keep the source clip available and allow at least ten seconds of music after the intro.
-5. Build editable project creates a master with the packed song and a separate Festival scene for the rigs. Save a new .blend. Generation can temporarily block Blender. Changes to the setup panel apply to the next build. Each build creates new scenes.
-6. For direct export choose Build + direct MP4 instead. This starts a fresh build. Direct exports cannot resume. Never rerun Blender's standard animation command over an existing movie.
+5. Build project only creates a master with the packed song and a separate Festival scene for the rigs. Save a new .blend. Generation can temporarily block Blender. Changes to the setup panel apply to the next build. Each build creates new scenes.
+6. For direct export choose Generate and render MP4 instead. This starts a fresh build. Direct exports cannot resume. Never rerun Blender's standard animation command over an existing movie.
 
 ## Long renders
 
@@ -84,3 +84,11 @@ Full includes localized shader motion in 18 panoramas, including the main waterf
 ## Wind in 0.9.3
 
 Set Secondary motion → Wind strength before building. Try 1.2 for visible gusts, or 0 for still vegetation. Build a new scene to change the baked motion. Existing projects and already rendered frames do not update. Preview in the Festival scene with Space. Trees use separate sway, branch and flutter curves. Grass, daisy instances, reeds, lavender and flowering plants bend with the same gusts. Trees inside the panoramic image remain part of the photograph.
+
+## Character update in 0.9.4
+
+Build a new project for the updated cast. Existing scenes keep their original meshes. Performer close-ups enable a soft portrait light. The featured performers have higher-resolution faces, layered hair, new iris details, shaped hands and detailed shoes. The hand bones move the fingers together. The new character meshes keep the original rig names and generated singing and fabric controls.
+
+## Export in 0.9.5
+
+In 04 Delivery choose a new .mp4 filename and click Generate and render MP4. Analysis is optional. Wait for Blender to finish building the scenes and rendering the animation. Build project only creates editable scenes without exporting. For a saved master with its original movie settings, use Render → Render Animation. If already rendering PNG frames, use Render or resume frames followed by Assemble MP4.

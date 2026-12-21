@@ -101,6 +101,15 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
     coils=palette('75432d d69243 211d31 aa4323 4a2a21 f0bd6c 522756','Curls')
     eyes=palette('335477 235243 654124 314a6e 573932','Iris')
     pop=palette('146fad e95870 16aba7 673fbd f78b1d 335ac0 d34985 14a08e','Varsity')
+    streaks=palette('915237 ebad58 39314b cd6333 6b402d f8cf83 753a63','Hair ribbons')
+    fleck=mat('Freckles','ae5940')
+    limbal=mat('Iris border','24182b')
+    for materials,rough,spec in ((skin,.52,.28),(eyes+[limbal,ink],.22,.42),(coils+streaks,.39,.35),(pop,.64,.24)):
+     for material in materials:
+      shader=material.node_tree.nodes.get('Principled BSDF')
+      shader.inputs['Roughness'].default_value=rough
+      shader.inputs['Specular IOR Level'].default_value=spec
+      if material in pop:shader.inputs['Sheen Weight'].default_value=.19
     greens=palette('728f28 9abb33 4a811d 2b6228 124637 97b736 579536','Leaf')
     mint,water,foam,mtn,far,peak=palette('51d4bd 158ca6 d2ffff 50819a 87afca e9eded','Valley')
     lamp=mat('Golden paper','ffb833',2.5);sunmat=mat('Sun','ffcb69',7)
@@ -126,7 +135,17 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      if v.length<.01:v=V((0,0,1))
      x=v.orthogonal().normalized();y=v.cross(x)
      vs=[x*cos(tau*i/N)+y*sin(tau*i/N) for i in range(N)]
-     for i,k in enumerate(vs):face([p+a*vs[i-1],p+a*k,q+h*k,q+h*vs[i-1]],m)
+     if bone:
+      # Separate cap normals from the continuous side surface.
+      start=len(verts)
+      verts.extend([p+a*k for k in vs]+[q+h*k for k in vs])
+      groups.setdefault(bone,[]).extend(range(start,start+2*N))
+      for i in range(N):
+       j=(i+1)%N
+       smooth_faces.append(len(faces))
+       faces.append((start+i,start+j,start+j+N,start+i+N));colors.append(m)
+     else:
+      for i,k in enumerate(vs):face([p+a*vs[i-1],p+a*k,q+h*k,q+h*vs[i-1]],m)
      face([q+h*k for k in vs],m)
      face([p+a*k for k in reversed(vs)],m)
     smooth_faces=[]
@@ -156,7 +175,40 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      rings=[[ring(V(p)+V((0,0,c*sin(t))),a*cos(t),b*cos(t),tau*i/N) for i in range(N)] for t in [pi*(j/L-.5) for j in range(L+1)]]
      for r1,r2 in zip(rings,rings[1:]):
       for i in range(N):face([r1[i-1],r1[i],r2[i],r2[i-1]],m)
+    def lock(a,b,c,width,depth,m):
+     # Quadratic sweep with smooth, tapering elliptical cross-sections.
+     a,b,c=V(a),V(b),V(c)
+     start=len(verts)
+     n=10
+     for j in range(11):
+      t=j/10
+      center=(1-t)**2*a+2*t*(1-t)*b+t*t*c
+      tangent=((1-t)*(b-a)+t*(c-b)).normalized()
+      side=tangent.cross(V((0,1,0))).normalized()
+      front=tangent.cross(side)
+      radius=.016+.984*sin(pi*(.18+.82*t))**.72
+      for i in range(n):
+       ang=tau*i/n
+       verts.append(center+radius*(side*width*cos(ang)+front*depth*sin(ang)))
+       if j:
+        p=start+j*n+i;q=start+j*n+(i+1)%n
+        smooth_faces.append(len(faces))
+        faces.append((p-n,q-n,q,p));colors.append(m)
+     groups.setdefault(bone,[]).extend(range(start,len(verts)))
+     faces.append(tuple(reversed(range(start,start+n))));colors.append(m)
+     faces.append(tuple(range(len(verts)-n,len(verts))));colors.append(m)
     def skirt(p,rows,N=16):
+     if bone:
+      for (z,a,h,m),(zz,aa,hh,_) in zip(rows,rows[1:]):
+       start=len(verts)
+       for level,rx,ry in ((z,a,h),(zz,aa,hh)):
+        verts.extend(ring(V(p)+V((0,0,level)),rx,ry,tau*i/N) for i in range(N))
+       groups.setdefault(bone,[]).extend(range(start,start+2*N))
+       for i in range(N):
+        j=(i+1)%N
+        smooth_faces.append(len(faces))
+        faces.append((start+i,start+j,start+j+N,start+i+N));colors.append(m)
+      return
      for (z,a,h,m),(zz,aa,hh,_) in zip(rows,rows[1:]):
       for i in range(N):
        t=tau*i/N;v=t+tau/N
@@ -185,7 +237,11 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      edge=light('Sunset rim','SUN',(0,6,5),2.15,(1,.69,.43))
      edge.rotation_euler=V((.36,-1,-.28)).to_track_quat('-Z','Y').to_euler()
      edge.data.use_shadow=False
-     bounce.data.energy=1.42
+     bounce.data.energy=1.32
+     keylight=light('Softbox • cast','AREA',(-2.3,-6,4.7),185,(1,.89,.77))
+     keylight.data.shape='DISK';keylight.data.size=4.2
+     keylight.rotation_euler=V((2.3,5,-3.2)).to_track_quat('-Z','Y').to_euler()
+     keylight.data.use_shadow=False
     # Smooth river banks with a gap for water.
     def bank(y):return 15+2.8*sin(.17*y)+.042*y
     if not scenic:
@@ -341,6 +397,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      nonlocal bone
      skincol=skin[idx%len(skin)];main=pop[idx%8];accent=[ivory,navy,ivory,cream,navy,ivory,cream,navy][idx%8]
      if idx==12:main=blue;accent=ivory
+     if idx==8:main=aqua;accent=navy
      if idx==7:main=rose;accent=ivory
      if idx==2:main=aqua;accent=navy
      music=role=='drums';dress=idx%2 and not music
@@ -352,26 +409,43 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      bone='Chest'
      skirt((0,0,0),[(-.08,.21,.166,navy),(-.06,.21,.166,ivory),(-.04,.211,.166,main),(.29,.237,.163,accent),(.314,.237,.163,main),(.435,.232,.149,main),(.5,.12,.11,accent),(.526,.106,.097,accent)],24)
      pillar((0,0,.45),.18,.084,skincol)
+     skirt((0,0,0),[(.467,.19,.139,navy),(.484,.178,.133,accent),(.50,.148,.117,main),(.535,.114,.105,navy)],28)
+     for side in (-1,1):
+      for k in range(6):
+       a=.048+k*.019
+       def seam(t):return (side*t,-.169*sqrt(1-(t/.218)**2),.035+(t-.048)*.42)
+       tube(seam(a),seam(a+.019),.005,.005,accent,6)
      if idx%2:
       orb((0,.067,.462),.215,.146,.092,main,16,8)
       for side in (-1,1):
        tube((side*.055,-.132,.479),(side*.068,-.171,.263),.007,.007,ivory)
        tube((side*.068,-.171,.263),(side*.068,-.172,.235),.008,.008,navy)
      else:
-      tube((0,-.17,-.04),(0,-.168,.434),.008,.008,ivory)
+      tube((0,-.168,-.04),(0,-.155,.434),.008,.008,ivory)
       for j in range(5):
-       orb((.02,-.168,.018+.086*j),.011,.009,.011,navy)
+       orb((.018,-.168+.0028*j,.018+.086*j),.011,.009,.011,navy)
      for j in range(10):
       def point(k):
        a=pi/2+pi*k/5
        r=.05 if k%2==0 else .023
-       return (.126+r*cos(a),-.161,.185+r*sin(a))
-      face([(.126,-.161,.185),point(j),point(j+1)],yellow if idx%2 else ivory)
+       return (.126+r*cos(a),-.172*sqrt(1-((.126+r*cos(a))/.229)**2),.185+r*sin(a))
+      face([(.126,-.144,.185),point(j),point(j+1)],yellow if idx%2 else ivory)
      for h in [-1,1]:
       orb((h*.226,0,.39),.102,.118,.115,main,10,6)
      bone='Head'
-     haircol=coils[idx%len(coils)]
-     orb((0,0,.004),.219,.207,.25,skincol,24,16)
+     tone=2 if idx==8 else idx%len(coils)
+     haircol=coils[tone]
+     detail=idx<13
+     start=len(verts)
+     orb((0,0,.004),.219,.207,.25,skincol,40 if detail else 24,26 if detail else 16)
+     for pt in range(start,len(verts)):
+      xh,yh,zh=verts[pt]
+      verts[pt]=(xh*(1-.22*max(0,-zh/.25)**1.6),yh,zh)
+     if detail and idx%3!=2:
+      for side in (-1,1):
+       for xx,zz in ((.099,-.063),(.116,-.051),(.133,-.059),(.108,-.077),(.142,-.044)):
+        yy=-.207*sqrt(max(0,1-((zz-.004)/.25)**2-(xx/(.219*(1-.22*(-zz/.25)**1.6)))**2))
+        orb((side*xx,yy-.0006,zz),.0035,.0027,.0031,fleck,7,4)
 
      for h in [-1,1]:
       orb((h*.21,-.007,-.019),.046,.042,.064,skincol,10,6)
@@ -384,10 +458,15 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       cx=h*.083
       orb((cx,-.192,.017),.062,.027,.058,hair,16,10)
       orb((cx,-.196,.013),.059,.027,.054,ivory,16,10)
-      orb((cx-h*.006,-.215,.012),.037,.015,.043,eyes[idx%5],16,10)
-      orb((cx-h*.006,-.225,.015),.026,.01,.032,ink,12,8)
-      orb((cx-h*.006-.012,-.235,.033),.011,.005,.012,glint,8,5)
-      orb((cx-h*.006+.012,-.234,.004),.004,.004,.005,glint,6,4)
+      orb((cx-h*.006,-.214,.012),.040,.015,.045,limbal,20,12)
+      orb((cx-h*.006,-.217,.012),.036,.015,.041,eyes[idx%5],20,12)
+      if detail:
+       for j in range(10):
+        angle=pi*(1.13+.74*j/9)
+        orb((cx-h*.006+.029*cos(angle),-.226,.012+.033*sin(angle)),.0015,.0016,.0027,streaks[1],6,4)
+      orb((cx-h*.006,-.226,.015),.025,.011,.031,ink,20,12)
+      orb((cx-h*.006-.012,-.238,.033),.011,.005,.012,glint,8,5)
+      orb((cx-h*.006+.012,-.238,.004),.004,.004,.005,glint,6,4)
      eyeend=len(verts)
      for h in [-1,1]:
       def brow(t):
@@ -410,9 +489,25 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      # Side-swept fringe and layered temple locks
      for side in [-1,1]:
       orb((side*.197,.013,.089),.044,.141,.107,haircol,12,8)
-     for j in range(0 if style_id in (0,5) else 7):
-      x=(j-3)*.054
-      orb((x,-.133+.029*(j-3)**2/4,.218-.057*sin(.6*j+.5*idx)),.074,.089,.069,haircol,12,7)
+     if style_id not in (0,5):
+      flip=-1 if style_id in (1,4) or idx==8 else 1
+      shine=streaks[tone]
+      for j in range(5):
+       h=flip if j<3 else -flip
+       start=(-.083*flip,-.077,.236)
+       peak=(h*(.09+.036*j),-.236+.009*j,.33-.032*j)
+       endtip=(h*(.206-.046*(j%3)),-.114-.044*(j%3),.104+.018*(j%3))
+       lock(start,peak,endtip,.056,.058,haircol if j%2==0 else shine)
+      for h in (-1,1):
+       lock((h*.11,-.09,.227),(h*.237,-.113,.175),(h*.198,-.085,.027),.043,.046,haircol)
+      if style_id==3:
+       for h in (-1,1):
+        orb((h*.177,.049,.235),.103,.101,.104,haircol,16,10)
+        orb((h*.158,.028,.19),.088,.091,.03,main,12,8)
+     if idx==8:
+      for j in range(7):
+       q=(j-3)/3
+       lock((q*.15,-.071,.185),(q*.21,-.196,.318),(q*.216+.063,-.104,.385-.096*q*q),.046,.054,haircol if j%3 else shine)
      if style_id in (1,3,4):
       orb((0,.134,.041),.23,.127,.239,haircol,16,10)
       for side in [-1,1]:
@@ -458,10 +553,17 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        if name in ('Arm','Forearm'):
         parts[('Sleeve' if name=='Arm' else 'Cuff')+str(h)]=range(begin,len(verts))
       bone='Hand'+str(h)
-      orb((0,0,0),.067,.095,.045,skincol)
+      orb((0,.014,0),.059,.065,.041,skincol,12,8)
+      for finger in range(4):
+       orb(((finger-1.5)*.026,-.043,.002),.016,.047-.005*abs(finger-1),.022,skincol,8,6)
+      orb((-h*.052,-.013,.017),.025,.045,.026,skincol,10,6)
       bone='Shoe'+str(h)
       orb((0,-.051,-.055),.099,.16,.04,ivory,12,6)
-      orb((0,-.064,-.013),.094,.148,.065,main,12,6)
+      orb((0,-.064,-.013),.094,.148,.065,main,18,10)
+      orb((0,-.16,-.026),.079,.061,.036,ivory,14,8)
+      orb((0,.003,.016),.092,.093,.044,accent,16,8)
+      for side in (-1,1):
+       tube((side*.091,-.053,-.026),(side*.087,-.016,.008),.009,.009,ivory,7)
       begin=len(verts)
       for lace in range(3):
        for side in (-1,1):tube((0,-.115+lace*.023,.043),(side*.045,-.115+lace*.023,.039),.006,.006,ivory,6)
