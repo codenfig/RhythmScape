@@ -92,3 +92,7 @@ Build a new project for the updated cast. Existing scenes keep their original me
 ## Export in 0.9.5
 
 In 04 Delivery choose a new .mp4 filename and click Generate and render MP4. Analysis is optional. Wait for Blender to finish building the scenes and rendering the animation. Build project only creates editable scenes without exporting. For a saved master with its original movie settings, use Render → Render Animation. If already rendering PNG frames, use Render or resume frames followed by Assemble MP4.
+
+## Building the installer
+
+Run `python3 build.py` from the repository root. The script reads the version from the add-on, validates the new Full ZIP, then removes older versioned RhythmScape installers. Commit the new installer and the deletions together. Earlier versions remain available in Git history.
