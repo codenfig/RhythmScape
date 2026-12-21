@@ -1,5 +1,6 @@
 """Scenic stages • image cyclorama, dimensional set dressing and water."""
 import bpy
+from . import waterflow
 import math
 import random
 from pathlib import Path
@@ -57,6 +58,7 @@ def build(key,s,end,obj,mat,face,finish,orb,tube,motion,anim,greens,wood,cream,r
     tex=nt.nodes.new('ShaderNodeTexImage');tex.image=image;tex.extension='EXTEND'
     em=nt.nodes.new('ShaderNodeEmission')
     nt.links.new(tex.outputs[0],em.inputs[0])
+    if not custom:waterflow.animate(key,nt,tex,em,cell,end)
     nt.links.new(em.outputs[0],nt.nodes.get('Material Output').inputs['Surface'])
     for f,v in [(1,1.1),(max(2,int(.7*end)),1.28),(end,.89)]:
         em.inputs[1].default_value=v
@@ -137,7 +139,7 @@ def build(key,s,end,obj,mat,face,finish,orb,tube,motion,anim,greens,wood,cream,r
         mapping=nodes.new('ShaderNodeVectorMath');mapping.operation='MULTIPLY'
         mapping.inputs[1].default_value=(.39,1.85,1)
         links.new(nodes.new('ShaderNodeTexCoord').outputs['Object'],mapping.inputs[0])
-        links.new(mapping.outputs[0],noise.inputs['Vector'])
+        links.new(waterflow.current(nt,mapping.outputs[0],(-.48,.18,0) if not lake else (-.065,.25,0),end),noise.inputs['Vector'])
         for f in (1,end):
             noise.inputs['W'].default_value=f*.024;noise.inputs['W'].keyframe_insert('default_value',frame=f)
         bump=nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.39
@@ -186,7 +188,7 @@ def build(key,s,end,obj,mat,face,finish,orb,tube,motion,anim,greens,wood,cream,r
         face([(x-.04,y,0),(x+.04,y,0),(x+.065,y,z)],rng.choice(greens))
         if i%3==0:orb((x+.065,y,z),.057,.048,.085,rng.choice([rose,accent,cream,gold]),5,3)
     plants=finish('Wildflower drift')
-    from .dynamics import vegetation
+    from .dynamics import vegetation,canopy
     vegetation(plants,end,.35,s.get("rs_wind",1),anim)
     # Trees at the edges frame the stage while leaving a view through the center.
     for sign in ([-1,1] if num<13 else []):
@@ -201,7 +203,7 @@ def build(key,s,end,obj,mat,face,finish,orb,tube,motion,anim,greens,wood,cream,r
                     t=tau*j/12+level*.35
                     length=height*(.21-level*.032)*u(.82,1.13)
                     tube((x,y,z+height*.16),(x+length*cos(t),y+length*sin(t),z-u(0,.22)),height*.078,.018,rng.choice([greens[3],pine,greens[4]]),6)
-    if num<13:finish('Fir grove')
+    if num<13:canopy(finish('Fir grove'),end,s.get('rs_wind',1),anim)
     for i in range(3):
         for j in range(26):
             orb((u(-10,10),u(3,7),u(.4,3.8)),.016,.016,.016,accent,5,3)
@@ -214,19 +216,39 @@ def build(key,s,end,obj,mat,face,finish,orb,tube,motion,anim,greens,wood,cream,r
             xx=x+u(-2.1,2.1)
             orb((xx,y+u(.3,1.7),.47),u(.42,.97),.94,u(.72,1.6),stone,8,6)
         finish('Cascade • boulders')
+        sheet=mat('Descending sheet','91d7e7')
+        net=sheet.node_tree
+        shader=net.nodes.get('Principled BSDF')
+        coords=net.nodes.new('ShaderNodeTexCoord').outputs['Object']
+        flow=waterflow.current(net,coords,(0,1.6,3.3),end)
+        noise=net.nodes.new('ShaderNodeTexNoise')
+        noise.inputs['Scale'].default_value=4
+        net.links.new(flow,noise.inputs['Vector'])
+        foam=net.nodes.new('ShaderNodeValToRGB')
+        foam.color_ramp.elements[0].position=.32
+        foam.color_ramp.elements[0].color=(.015,.22,.31,1)
+        foam.color_ramp.elements[1].position=.65
+        net.links.new(noise.outputs[0],foam.inputs[0])
+        for channel in ('Base Color','Emission Color'):
+            net.links.new(foam.outputs[0],shader.inputs[channel])
+        shader.inputs['Emission Strength'].default_value=.52
+        shader.inputs['Roughness'].default_value=.19
         for j in range(22):
             xx=x+(j-10.5)*.082
             for i in range(12):
                 def fall(t,dx):
                     return (xx+dx,y-1.35*t-.06*sin(3*j),1.93-2.2*t*t)
-                face([fall(i/12,0),fall((i+1)/12,0),fall((i+1)/12,.091),fall(i/12,.091)],water)
+                face([fall(i/12,0),fall((i+1)/12,0),fall((i+1)/12,.091),fall(i/12,.091)],sheet)
             orb((xx,y-1.34,-.17),.17,.27,u(.07,.17),cream,6,3)
         finish('Cascade • spillway')
         for k in range(6):
             for j in range(14):
                 orb((u(-.88,.88),-.11,u(-.075,.075)),.022,.024,u(.032,.14),cream,5,3)
             drops=finish('Cascade • spray')
-            motion(drops,'location',{1+k*4+i*4:(x,y-1.35*i/6,1.93-2.24*(i/6)**2) for i in range(7)},True)
+            # Retract below the surface before resetting to the lip.
+            start=1+k*4
+            motion(drops,'location',{start+i*4:(x,y-1.35*i/6,1.93-2.24*(i/6)**2) for i in range(7)},True)
+            motion(drops,'scale',{start:(0,)*3,start+2:(1,)*3,start+21:(1,)*3,start+24:(0,)*3},True)
     if key=='DUSK':
         purple=mat('Lavender','8543bb')
         for i in range(-10,11):
@@ -234,7 +256,7 @@ def build(key,s,end,obj,mat,face,finish,orb,tube,motion,anim,greens,wood,cream,r
                 y=9+j*.53
                 orb((i*(1.1+j*.028),y,.09),.51,.55,u(.32,.62),purple if i%2 else accent,7,4)
         rows=finish('Lavender rows')
-        motion(rows,'location',{1:(0,0,0),46:(.096,0,.018),91:(0,0,0)},True)
+        vegetation(rows,end,.27,s.get('rs_wind',1),anim)
     if 7<=num<=12:
         # Flanking railings leave the central valley view open.
         for side in [-1,1]:
@@ -275,7 +297,7 @@ def build(key,s,end,obj,mat,face,finish,orb,tube,motion,anim,greens,wood,cream,r
                 tube(middle,tip,.095,.031,bark,7)
                 for j in range(5):
                     orb((tip[0]+u(-.68,.68),tip[1]+u(-.75,.75),tip[2]+u(-.15,.15)),u(.62,1.18),.8,u(.2,.43),rng.choice([pine,greens[3],greens[4]]),8,5)
-        finish('Umbrella acacias')
+        canopy(finish('Umbrella acacias'),end,s.get('rs_wind',1),anim)
         for i in range(1400):
             x=u(-15,15);y=u(8.6,12.6);h=u(.28,.82)
             face([(x-.021,y,0),(x+.023,y,0),(x+.16,y,h)],reed)
@@ -296,7 +318,7 @@ def build(key,s,end,obj,mat,face,finish,orb,tube,motion,anim,greens,wood,cream,r
                 a=tau*j/5
                 orb((x+.098*cos(a),y,1+.098*sin(a)),.078,.045,.082,hibiscus,6,4)
             orb((x,y-.04,1),.05,.05,.05,gold)
-        wind('Heliconia grove',.102)
+        wind('Heliconia grove',.226)
     # Ribbons of warm light following the detected drum accents.
     glow=mat('Beat lamps',tint,1.3)
     socket=glow.node_tree.nodes['Principled BSDF'].inputs['Emission Strength']

@@ -1,0 +1,76 @@
+"""Offline vowel cues from a vocal guide, mix or timed lyric file."""
+import re
+import subprocess
+from pathlib import Path
+import numpy as np
+from .pulse import ffmpeg
+
+
+def timed(path,end):
+    cues=[]
+    for line in Path(path).read_text(encoding='utf-8-sig').splitlines():
+        tags=list(re.finditer(r'[\[<](\d+):(\d+(?:\.\d+)?)[\]>]',line))
+        for j,m in enumerate(tags):
+            f=1+round(30*(60*int(m[1])+float(m[2])))
+            text=line[m.end():tags[j+1].start() if j+1<len(tags) else None].strip()
+            if not text and '<' not in line and tags:text=line[tags[-1].end():].strip()
+            cues.append((f,text))
+    cues.sort()
+    if not any(t and f<=end for f,t in cues):
+        raise ValueError('Use timed LRC lyrics with [mm:ss.xx] before each line')
+    jaw=np.zeros(end+1)
+    lips=np.zeros(end+1)
+    for i,(f,text) in enumerate(cues):
+        if f>end or not text:continue
+        stop=min(end+1,cues[i+1][0] if i+1<len(cues) else end+1)
+        units=re.findall(r'[aeiou]+|[bmp]+|[^aeioubmp\W\d_]+|\s+',text.lower())
+        if not units:continue
+        stop=min(stop,f+max(21,len(units)*7))
+        for frame in range(f,stop):
+            unit=units[int((frame-f)*len(units)/(stop-f))][0]
+            jaw[frame]=.04 if unit in 'bmp ' else 1 if unit=='a' else .73 if unit in 'oeu' else .49 if unit=='i' else .34
+            lips[frame]=.93 if unit in 'ou' else -.43 if unit in 'ie' else 0
+    return jaw,lips
+
+
+def cues(path,lyrics,end,offset):
+    result=subprocess.run([ffmpeg(),'-v','error','-nostdin','-i',path,'-map','0:a:0',
+                           '-ac','1','-ar','12000','-f','f32le','-'],capture_output=True)
+    if result.returncode or not result.stdout:raise ValueError('Cannot decode the vocal guide')
+    a=np.frombuffer(result.stdout,dtype='<f4')
+    if abs(len(a)/400-end)>5:raise ValueError('Vocal guide must match the complete song duration')
+    frames=np.lib.stride_tricks.sliding_window_view(np.pad(a,(512,912)),1024)[::400][:end+1]
+    bands=[]
+    for start in range(0,len(frames),1024):
+        spec=np.abs(np.fft.rfft(frames[start:start+1024]*np.hanning(1024)))
+        bands.extend(np.stack([np.linalg.norm(spec[:,lo:hi],axis=1) for lo,hi in ((19,78),(78,265),(265,460))],axis=1))
+    low,mid,air=np.pad(np.array(bands),((0,end+1-len(bands)),(0,0))).T
+    level=low+mid
+    floor=np.percentile(level,14)*.65
+    voice=np.clip((level-floor)/max(1e-5,np.percentile(level,92)-floor),0,1)**.65
+    voice*=np.clip(1.2-air/(level+1e-6),.25,1)
+    rounding=voice*np.clip((low-mid)/(level+1e-6),-.65,.82)
+    if lyrics:
+        opening,rounding=timed(lyrics,end)
+        voice=opening*(.36+.64*voice)
+    def smooth(v):
+        return np.convolve(v,[.2,.6,.2],'same')[offset+1:]
+    return smooth(voice),smooth(rounding)
+
+
+def bake(mesh,indices,track,anim):
+    jaw,rounded=track
+    close=mesh.shape_key_add(name='Sing • close',from_mix=False)
+    round_key=mesh.shape_key_add(name='Sing • round',from_mix=False)
+    round_key.slider_min=-1
+    for i in indices:
+        v=close.data[i].co
+        top=-.103+.031*(v.x/.083)**2
+        dz=(top-v.z)*.89
+        v.z+=dz
+        v.y-=dz*.42
+        v=round_key.data[i].co
+        v.x*=.58
+        v.y-=.012
+    for key,data in ((close,1-jaw),(round_key,rounded)):
+        anim(mesh.data.shape_keys,key.path_from_id('value'),0,range(1,len(data)+1),data)

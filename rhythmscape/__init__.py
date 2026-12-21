@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(0,9,1), "blender":(4,3,0), "category":"Animation",
+           "version":(0,9,3), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery
@@ -15,20 +15,23 @@ BUNDLED = os.path.isfile(worlds.image_path("CRATER"))
 
 class Settings(bpy.types.PropertyGroup):
     dynamics: bpy.props.FloatProperty(name="Body and clothing",default=1,min=0,max=1.35,description="Spring response baked at generation. Zero restores the original choreography")
-    wind: bpy.props.FloatProperty(name="Wind strength",default=1,min=0,max=1.5,description="Grass, flowers and clothing")
+    wind: bpy.props.FloatProperty(name="Wind strength",default=1,min=0,max=1.5,description="Trees, grass, flowers and clothing")
     circle: BoolProperty(name="Circular stage",default=False)
     spotlight: BoolProperty(name="Performer close-ups",default=True)
     show_templates: BoolProperty(name="Show all templates",default=True)
     world: EnumProperty(name="Video template",items=worlds.ITEMS,default="CRATER" if BUNDLED else "CLASSIC")
     backdrop: StringProperty(name="Your landscape",subtype='FILE_PATH')
+    singing: EnumProperty(name="Lip sync",items=[('LEAD','Lead singer','Front performer'),('GROUP','All dancers','Group vocals'),('OFF','Off','Instrumental')])
+    vocals: StringProperty(name="Vocal guide",subtype='FILE_PATH')
+    lyrics: StringProperty(name="Timed lyrics",subtype='FILE_PATH')
     song: StringProperty(name="Music",subtype='FILE_PATH')
     intro: StringProperty(name="Optional intro",subtype='FILE_PATH')
     seconds: IntProperty(name="Intro seconds",default=6,min=1,max=60)
     automatic: BoolProperty(name="Detect tempo",default=True)
-    style: EnumProperty(name="Dance",items=[('AUTO','Follow music',''),('SWAY','Gentle sway',''),('STEP','Side steps',''),('BOUNCE','Bounce',''),('WAVE','Wave and cheer',''),('CLAP','Clap along',''),('REPLY','Call and response','')])
+    style: EnumProperty(name="Dance",items=[('AUTO','Follow music',''),('GROOVE','Groove',''),('SHUFFLE','Shuffle',''),('SWAY','Gentle sway',''),('STEP','Side steps',''),('BOUNCE','Bounce',''),('WAVE','Wave and cheer',''),('CLAP','Clap along',''),('REPLY','Call and response','')])
     bpm: IntProperty(name="BPM",default=110,min=60,max=200)
     crowd: IntProperty(name="Spectators",default=13,min=0,max=13)
-    effects: BoolProperty(name="Color bursts",default=True)
+    effects: BoolProperty(name="Beat VFX",default=True)
     aspect: EnumProperty(name="Canvas",items=[('WIDE','Landscape 16:9','YouTube'),('TALL','Portrait 9:16','Reels and Shorts'),('SQUARE','Square 1:1','Social feed')])
     size: EnumProperty(name="Resolution",items=[(str(h),str(h)+'p','') for h in (360,720,1080,1440,2160)],default="720")
     samples: EnumProperty(name="EEVEE samples",items=[(str(i),str(i),'') for i in (1,4,16,64)],default='4')
@@ -83,8 +86,17 @@ def generate(ctx, opts, path, end, bpm, grid,energy,bass,accents):
         concert["rs_dynamics"]=opts.dynamics
         concert["rs_shape"] = opts.aspect
         if image: concert["rs_image"] = image
+        singing_track=None
+        if opts.singing!='OFF':
+            from .singing import cues
+            def local_file(value):
+                name=os.path.abspath(bpy.path.abspath(value))
+                if not os.path.isfile(name):raise ValueError("Missing file: "+name)
+                return name
+            singing_track=cues(local_file(opts.vocals) if opts.vocals else path,
+                               local_file(opts.lyrics) if opts.lyrics else None,end,offset)
         stage.build(concert,[f for f,a in active],end-offset,opts.crowd,opts.effects,
-                    energy[offset:],bass[offset:],[a for f,a in active],opts.style,opts.world,opts.spotlight,opts.circle)
+                    energy[offset:],bass[offset:],[a for f,a in active],opts.style,opts.world,opts.spotlight,opts.circle,opts.singing,singing_track)
         for scene in (concert,master):
             r = scene.render
             r.engine = 'BLENDER_EEVEE_NEXT'
@@ -183,7 +195,7 @@ class ChooseTemplate(bpy.types.Operator):
 
 class Panel(bpy.types.Panel):
     bl_idname = "RHYTHMSCAPE_PT_music"
-    bl_label = "RhythmScape 0.9.1"
+    bl_label = "RhythmScape 0.9.3"
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
     bl_category = 'RhythmScape'
@@ -212,6 +224,12 @@ class Panel(bpy.types.Panel):
             box.label(text=scene[3].title()+'  /  '+scene[6].title())
         ui.label(text="02   Soundtrack",icon='SOUND')
         ui.prop(o,'song')
+        ui.prop(o,'singing')
+        if o.singing!='OFF':
+            ui.prop(o,'vocals')
+            ui.prop(o,'lyrics')
+            ui.label(text='Optional vocal track and .lrc')
+
         ui.prop(o,'automatic')
         if not o.automatic:ui.prop(o,'bpm')
         ui.label(text='03   Performance',icon='ARMATURE_DATA')

@@ -26,8 +26,8 @@ def vegetation(plant, end, amount, wind, anim):
         return
     plant.shape_key_add(name='Rooted')
     t = np.arange(end)/30
-    for j in range(2):
-        key = plant.shape_key_add(name=('Gust','Crosswind')[j])
+    for j in range(3):
+        key = plant.shape_key_add(name=('Gust','Crosswind','Tip flicker')[j],from_mix=False)
         key.slider_min = -1
         for point in key.data:
             x,y,z = point.co
@@ -35,10 +35,14 @@ def vegetation(plant, end, amount, wind, anim):
                 continue
             phase = .79*x+.46*y
             weight = (.72+.28*cos(phase)) if j==0 else sin(phase)
-            bend = amount*wind*weight
+            bend = amount*wind*1.45*weight
+            if j==2:
+                bend=.31*amount*wind*sin(phase*3.1)
+                point.co.z-=z*bend*.21
             point.co.x += z*bend
             point.co.y += z*bend*(.27 if j==0 else -.38)
         force = breeze(t) if not j else .46*np.cos(1.75*t)+.24*np.sin(4.4*t)
+        if j==2:force=.61*np.sin(t*8.4)+.31*np.cos(t*13.1)
         values = spring(force,1.4+.36*j,.43)
         anim(plant.data.shape_keys,key.path_from_id('value'),0,range(1,end+1),np.clip(values,-1,1))
 
@@ -111,3 +115,75 @@ def clothing(mesh, parts, times, samples, idx, dress, wind, strength, anim):
             elif name=='Cuff'+side:
                 v.y+=.009
         bake('Sleeve '+side,3*inertia(arm,2.9)+.18*gust,cuff)
+
+
+def canopy(tree,end,wind,anim,seed=0):
+    """Three spatial modes share the meadow wind, with different inertia."""
+    if not wind:return
+    tree.shape_key_add(name='Rooted')
+    t=np.arange(end)/30
+    delay=.17*sin(seed*2.41)
+    forces=(spring(breeze(t+delay),.77,.52),
+            spring(breeze(t+delay-.2)+.18*np.sin(t*6.1),1.32,.46),
+            spring(.55*np.sin(t*9.8+seed)+.29*np.sin(t*15.3)+.13*np.sin(t*23),3.4,.53))
+    for mode,(name,force) in enumerate(zip(('Trunk sway','Branch follow','Leaf flutter'),forces)):
+        key=tree.shape_key_add(name=name,from_mix=False)
+        key.slider_min=-1
+        for p in key.data:
+            x,y,z=p.co
+            if z<=0:continue
+            h=min(z/4,1.35)
+            phase=1.9*x+.7*y+seed
+            if mode==0:
+                p.co.x+=wind*.36*h*h
+                p.co.y+=wind*.086*h*h
+            elif mode==1:
+                bend=wind*h*h*(.14+.08*sin(phase))
+                p.co.x+=bend
+                p.co.z-=bend*.53*cos(phase)
+            elif z>1.45:
+                flutter=wind*min(1,(z-1.45)*.65)*.048
+                p.co.z+=flutter*sin(phase*3+z*5)
+                p.co.x+=flutter*cos(phase*2-z*4)
+        anim(tree.data.shape_keys,key.path_from_id('value'),0,range(1,end+1),np.clip(force,-1,1))
+
+
+def framing_trees(end,wind,anim,tube,face,finish,wood,greens):
+    """Leaf sprays supported by branching twigs at the sides of the performance."""
+    import random
+    from mathutils import Vector as V
+    rng=random.Random(2718)
+    u=rng.uniform
+    for sign in (-1,1):
+        root=V((sign*6.85,5.65,0))
+        fork=root+V((-.16*sign,.04,1.68))
+        tube(root,fork,.215,.124,wood,10)
+        crown=fork+V((.28*sign,.15,2.19))
+        tube(fork,crown,.138,.04,wood,9)
+        for k in range(11):
+            a=k*2.4
+            base=fork.lerp(crown,k/12)
+            radius=1.92-.073*k
+            elbow=base+V((cos(a)*radius*.47,sin(a)*radius*.47,.58))
+            tip=base+V((cos(a)*radius,sin(a)*radius,1.18))
+            tube(base,elbow,.079,.048,wood,7)
+            tube(elbow,tip,.048,.022,wood,6)
+            for j in range(7):
+                b=a+j*2.4
+                twig=elbow.lerp(tip,.3+j*.11)
+                bud=twig+V((.58*cos(b),.58*sin(b),u(.13,.66)))
+                tube(twig,bud,.023,.006,wood,5)
+                for branch in range(5):
+                    angle=b+branch*2.4
+                    start=twig.lerp(bud,.48+.13*branch)
+                    shoot=start+V((.44*cos(angle),.44*sin(angle),u(-.19,.37)))
+                    tube(start,shoot,.009,.003,wood,3)
+                    for n in range(8):
+                        origin=start.lerp(shoot,(n+1)/8)
+                        az=angle+(-1 if n%2 else 1)*u(.45,1.44)
+                        direction=V((cos(az),sin(az),u(-.85,.53)))*u(.16,.31)
+                        width=V((-sin(az),cos(az),u(-.68,.68)))*u(.05,.094)
+                        mid=origin+direction*.46+V((0,0,.033))
+                        leaf=rng.choice(greens[:4])
+                        face([origin,mid-width,origin+direction,mid+width],leaf)
+        canopy(finish('Wind • leafy tree'),end,wind,anim,sign)

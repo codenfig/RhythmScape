@@ -3,7 +3,7 @@ import bpy as b, math, random, bisect
 from math import sin,cos,pi,tau,sqrt,atan2
 from mathutils import Vector as V, Matrix
 
-def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style="AUTO",world="CLASSIC",spotlight=True,circle=False):
+def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style="AUTO",world="CLASSIC",spotlight=True,circle=False,singer="OFF",singing_track=None):
     from . import dynamics
     physics=s.get("rs_dynamics",1)
     wind_scale=s.get("rs_wind",1)
@@ -26,11 +26,16 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      elif level<.16:activity='REST'
      elif level<.4:activity='SWAY'
      else:
-      pool=['WAVE','REPLY','STEP'] if speed<100 else ['STEP','CLAP','REPLY','WAVE']
-      if bassline>.55:pool+=['BOUNCE','BOUNCE']
-      if punch>.63:pool+=['CLAP']
-      if phrases:pool=[a for a in pool if a!=phrases[-1]]
-      activity=pool[int(100*level+37*bassline+11*punch+i)%len(pool)]
+      # Rank gestures by musical character, penalizing immediate repeats.
+      scores={'REPLY':.35+.4*punch,'CLAP':.24+.77*punch,
+              'WAVE':.49+.32*level if speed<103 else .34,
+              'STEP':.44+.27*(speed>103)+.15*level,
+              'BOUNCE':.64*bassline+.36*level+.12*(speed>118),
+              'GROOVE':.47+.46*bassline+.13*(speed<115),
+              'SHUFFLE':.37+.27*(speed>125)+.36*punch}
+      for lag,prev in enumerate(reversed(phrases[-3:])):
+       if prev in scores:scores[prev]-=(.58,.24,.11)[lag]
+      activity=max(scores,key=scores.get)
      phrases.append(activity)
     s['routine']=' / '.join(phrases)
     def highlights(count,spacing):
@@ -225,6 +230,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        tube((0,0,1.8),t,.135,.041,wood,6)
        orb(t,u(1,1.65),1.25,u(.9,1.5),pick([rose,cream,rose]) if i%4==0 else pick(greens[1:]),7,4)
       tree=finish('Flowering almond')
+      dynamics.canopy(tree,end,wind_scale,anim,i)
       for j in range(26):
        a=u(0,tau);radius=u(14,48)
        x=radius*cos(a);y=radius*sin(a)
@@ -232,7 +238,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        if y< -8 and abs(x)<16:x+=24 if x>0 else -24
        if y>10 and abs(x)<12 and j%3:x+=17 if x>0 else -17
        o=tree if j==0 else obj('Orchard',tree.data);o.location=(x,y,0);q=u(.58,1.45);o.scale=(q,q,q)
-       if j<5:motion(o,'rotation_euler',{1:(0,.022,a),48:(0,-.02,a),96:(0,.022,a)},True)
+       o.rotation_euler.z=.18*sin(a)
     else:
      from . import worlds
      group('02 • Scenic environment')
@@ -390,6 +396,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        tube(brow(j/5),brow((j+1)/5),.010-j*.0013,.009-j*.0013,haircol,8)
      orb((0,-.205,-.033),.031,.026,.026,skincol,12,8)
      # Curved smile, ivory tooth line and a sliver of tongue.
+     mouth_start=len(verts)
      def lip_point(t,u):
       z=-.103+.031*t*t-u*(.045+.011*(idx%3))*(1-t*t)**.75
       return (.083*t,-.212+.018*t*t+.42*(-z-.093),z)
@@ -397,6 +404,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       a=j/8-1;z=a+.125
       for top,bottom,m in [(0,.09,lip),(.09,.44,ivory),(.44,.74,ink),(.74,1,coral)]:
        face([lip_point(a,top),lip_point(a,bottom),lip_point(z,bottom),lip_point(z,top)],m)
+     mouth=range(mouth_start,len(verts))
      orb((0,.042,.152),.234,.221,.157,haircol,16,10)
      style_id=2 if idx==12 else idx%6
      # Side-swept fringe and layered temple locks
@@ -469,6 +477,9 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       v.z=.012+(v.z-.012)*.085
      delay=44+(idx*37)%80
      anim(mesh.data.shape_keys,'key_blocks["Blink"].value',0,[1,delay,delay+3,delay+5,delay+9,delay+45],[0,0,1,1,0,0],True)
+     if singing_track is not None and (idx==12 or (singer=='GROUP' and role=='dance')):
+      from .singing import bake
+      bake(mesh,mouth,singing_track,anim)
      rig=obj('Rig • %02d'%idx,d.armatures.new('Dance skeleton'))
      mesh.parent=root;rig.parent=root
      b.context.view_layer.objects.active=rig;rig.select_set(True)
@@ -510,6 +521,8 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       if physics:
        high,compression=dynamics.flight(f,beat,grid,energy,role,move,size)
       sway=(.038 if music else .09)*sin(t+.17*sin(phase))*power
+      if not music and move=='GROOVE':
+       sway+=.047*power*sin(2*t)
       hips=V((sway,.006,.887+power*(.076*spring-.048)+high-physics*compression))
       roll=.122*sin(t+.25*sin(phase))*power
       if physics:
@@ -523,6 +536,8 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       pose('Head',hips+V((roll*.55,0,.718+.023*power*sin(2*t))), (Matrix.Rotation(.21*power*sin(turn*.53),3,'Z')@Matrix.Rotation(.126*power*cos(t*2),3,'X')).to_quaternion())
       for h in [-1,1]:
        step=max(0,h*sin(t))**2*power*(.018 if music else .08+.116*bass)
+       if not music and move=='SHUFFLE':
+        step=.145*power*max(0,h*sin(2*t))**2
        ankle=V((h*(.155+.29*step),(-.66 if phrase%2 else -.27)*step,.096+high+step))
        hip=hips+V((h*.115,0,0));knee=solve(hip,ankle,V((h*.24,-1,0)),.457)
        link('Thigh'+str(h),hip,knee,.46);link('Calf'+str(h),knee,ankle,.46);pose('Shoe'+str(h),ankle)
@@ -530,6 +545,10 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        if music:
         lift=(1-h*cos(t))*.5*(.12+.88*power)
         hand=V((h*(.124+.06*lift),-.452+.112*lift,.971+.47*lift))
+       elif move=='GROOVE':
+        hand=hips+V((h*.32+.16*sin(t),-.32,.32+h*.19*cos(t)))
+       elif move=='SHUFFLE':
+        hand=hips+V((h*.32,-.23-.14*h*sin(2*t),.26+h*.19*cos(2*t)))
        elif move in ('REST','SWAY'):
         hand=hips+V((h*(.29+.07*power),-.14+.05*h*sin(turn),-.12+.22*power+.09*power*cos(turn)))
        elif move=='WAVE' or (move=='REPLY' and active):
@@ -582,6 +601,18 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
     group('07 • Flower shower')
     # Bake one parabolic path per colored fragment using a linear velocity
     # shape key and a quadratic gravity key. Drift the entire cloud in wind.
+    if effects:
+     sparkle=mat('Amber sparks','ffda84',5)
+     for i,cue in enumerate(bursts):
+      for side in (-1,1):
+       for j in range(18):
+        # Local ballistic arcs. A shrinking radius removes spent sparks.
+        a=tau*j/18
+        r=.018+.022*(j%4)/3
+        orb((cos(a)*1.25,sin(a),.32+(j%7)*.24),r,r,r*1.6,sparkle,5,3)
+       sparks=finish('Beat sparks')
+       motion(sparks,'scale',{cue-1:(0,)*3,cue+8:(.56,)*3,cue+23:(1,)*3,cue+40:(0,)*3})
+       motion(sparks,'location',{cue+k:(side*(4.4-k*.038)+wind_scale*.008*k,1.7,.12+7.2*k/30-4.905*(k/30)**2) for k in range(0,41,2)})
     for index,cue in enumerate(bursts if effects else []):
      speeds=[]
      for j in range(280):
@@ -597,7 +628,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      frames=list(range(cue,cue+73,2))
      for name,power in [('Impulse',1),('Gravity',2)]:
       anim(ob.data.shape_keys,'key_blocks["'+name+'"].value',0,frames,[((f-cue)/72)**power for f in frames])
-     motion(ob,'location',{cue:(0,0,0),cue+35:(.6,.3,0),cue+72:(1.65,-.2,0)})
+     motion(ob,'location',{cue:(0,0,0),cue+35:(.6*wind_scale,.3*wind_scale,0),cue+72:(1.65*wind_scale,-.2*wind_scale,0)})
      for f,flag in [(cue-1,True),(cue,False),(cue+72,False),(cue+73,True)]:
       ob.hide_render=flag;ob.keyframe_insert('hide_render',frame=f)
      for j in [-1,1]:
@@ -646,11 +677,13 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       motion(o,'location',{1+j*5:(0,23.35,8),26+j*5:(0,20.78,.14)},True)
     # Instance extra meadow plants without realizing their geometry.
     group('08 • Botanical instances')
+    dynamics.framing_trees(end,wind_scale,anim,tube,face,finish,wood,greens)
     for i in range(5):
      a=tau*i/5
      orb((.06*cos(a),.06*sin(a),.23),.056,.056,.033,cream,4,2)
     pillar((0,0,0),.23,.012,greens[2]);orb((0,0,.25),.05,.05,.04,yellow,5,2)
     flower=finish('Daisy specimen');flower.location.z=-14
+    dynamics.vegetation(flower,end,.45,wind_scale,anim)
     points=[]
     for i in range(850):
      a=u(0,tau);radius=u(6.4,24);x=radius*cos(a);y=radius*sin(a)

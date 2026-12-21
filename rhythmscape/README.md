@@ -1,4 +1,4 @@
-# RhythmScape 0.9.1 beta
+# RhythmScape 0.9.3 beta
 
 In the 3D Viewport press N → RhythmScape → Video template. Click a landscape in the list or press F3 and search for RhythmScape: Choose Video Template. Clear Your landscape to use the bundled image. Build a new project to apply changes.
 ## Choose one installer
@@ -32,7 +32,7 @@ The music tracker estimates local pulse, bass and intensity. Dance movement, alt
 
 ## Video templates
 
-Select a Video template before generation. Ngorongoro Dawn is the default. A thumbnail previews the source artwork. All twenty scenic templates use the supplied images on a curved distant backdrop, with animated 3D layers in front. Buildings and distant waterfalls in the artwork stay still. The selection applies to the concert for the duration of the track. An optional intro video plays before the concert. Choose Original Pop Festival for the original procedural environment. Generate again to switch settings. Existing projects are unaffected.
+Select a Video template before generation. Ngorongoro Dawn is the default. A thumbnail previews the source artwork. All twenty scenic templates use the supplied images on a curved distant backdrop, with animated 3D layers in front. Water-specific shaders animate selected parts of the bundled artwork. Buildings stay still. The selection applies to the concert for the duration of the track. An optional intro video plays before the concert. Choose Original Pop Festival for the original procedural environment. Generate again to switch settings. Existing projects are unaffected.
 
 - Cottage Falls, Deer Hollow, Stone Cottage Stream, Trento Alpine Bridge and Forest Rapids add a dimensional cascade and moving spray.
 - Emerald Lake, Golden Cliffs, Castle Shore, Blossom Harbor, White Cliffs, Turquoise Village and Mountain Fjord have travelling waves, ripples and moving sailboats.
@@ -42,7 +42,7 @@ Select a Video template before generation. Ngorongoro Dawn is the default. A thu
 - Golden Valley Lookout, Apple Orchard Valley and Trento Golden Sunset include windborne petals. All six new valley stages include split rail fences.
 
 ## Tanzania series
-Ngorongoro Dawn, Kilimanjaro Falls and Baobab Sunset feature the supplied artwork on a curved panorama, optional beat-lit stage edges, animated fireflies and original opening camera moves. Crater and savanna stages use animated grasses and umbrella trees. Falls adds moving tropical plants, foreground spray and stream ripples. Clouds and the main waterfall belong to the fixed artwork. To change the view select a new template and generate a new scene.
+Ngorongoro Dawn, Kilimanjaro Falls and Baobab Sunset feature the supplied artwork on a curved panorama, optional beat-lit stage edges, animated fireflies and original opening camera moves. Crater and savanna stages use animated grasses and umbrella trees. Falls adds moving tropical plants, foreground spray and stream ripples. The main waterfall has animated downward foam and water streaks. Clouds stay still. To change the view select a new template and generate a new scene.
 Performer close-ups is on by default. It adds portrait framing, backlighting and depth of field. Turn it off before generating to use wider stage views and lower render overhead.
 
 ## Choreography and animals
@@ -59,3 +59,24 @@ Choose Body and clothing and Wind strength before building a project. Both defau
 Jump height follows musical energy and available airtime. A gravity arc lifts both feet with the hips, followed by knee compression. The torso follows weight shifts through a damped spring. The drummers retain strike targets. Garment motion uses four baked shape keys per performer for tops, skirts or trousers, sleeves, cuffs and lace detail. Hard shoes, accessories and headgear stay rigged. The grass, wildflowers and tropical leaves use spatially varied gust and crosswind curves pinned at ground level.
 
 These are reduced-order dynamics, without full cloth collisions, body contacts with grass or a ragdoll solver. Check intense poses for intersections. The generated curves and shape keys are editable on the Festival scene. No external physics cache is required. Increased sampling uses extra memory on long songs. To change settings rebuild the scene. After manual edits choose a new frame cache.
+
+## Music and water in 0.9.2
+
+Set Dance to Follow music for automatic eight-beat phrases. Tempo, intensity, bass and accents affect the ranking of gestures including Groove and Shuffle. Beat VFX adds sparks, wind-drift confetti and color plumes on strong highlights. Secondary motion controls the damped body and fabric response. These features are generated when you build a new project.
+
+Lip sync defaults to the front singer. Choose All dancers for all eight dancers, or Off for instrumentals. Without lyrics the mouth follows frequency bands in the mix, including some instruments. For cleaner results use a separate isolated vocal guide of the same duration with exactly the same start and silence as the original song. Only Music is used for playback and final audio.
+
+For lyric timing choose a UTF-8 .lrc file under Timed lyrics. Use timestamps from the beginning of the original song, even with an intro. Example
+
+    [00:02.00]Hello <00:02.70>world
+    [00:03.85]
+    [00:07.10]Sing <00:07.80>along
+    [00:09.40]
+
+A blank timestamp ends a phrase. Inline tags time individual words. Vowels, lip closures and other letters are approximated within each cue using Latin spelling. Add extra timing tags for sustained sounds. This does not transcribe a song or detect phonemes. To refine the results, edit Sing • close and Sing • round on Pop crew • 12 in the Festival scene.
+
+Full includes localized shader motion in 18 panoramas, including the main waterfall in Kilimanjaro Falls. The masks follow the bundled artwork, so custom photos skip this effect. The 3D water in front of scenic templates still animates separately. This is procedural motion rather than a fluid simulation. Older generated scenes need a fresh build.
+
+## Wind in 0.9.3
+
+Set Secondary motion → Wind strength before building. Try 1.2 for visible gusts, or 0 for still vegetation. Build a new scene to change the baked motion. Existing projects and already rendered frames do not update. Preview in the Festival scene with Space. Trees use separate sway, branch and flutter curves. Grass, daisy instances, reeds, lavender and flowering plants bend with the same gusts. Trees inside the panoramic image remain part of the photograph.
