@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(0,9,0), "blender":(4,3,0), "category":"Animation",
+           "version":(0,9,1), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery
@@ -18,6 +18,7 @@ class Settings(bpy.types.PropertyGroup):
     wind: bpy.props.FloatProperty(name="Wind strength",default=1,min=0,max=1.5,description="Grass, flowers and clothing")
     circle: BoolProperty(name="Circular stage",default=False)
     spotlight: BoolProperty(name="Performer close-ups",default=True)
+    show_templates: BoolProperty(name="Show all templates",default=True)
     world: EnumProperty(name="Video template",items=worlds.ITEMS,default="CRATER" if BUNDLED else "CLASSIC")
     backdrop: StringProperty(name="Your landscape",subtype='FILE_PATH')
     song: StringProperty(name="Music",subtype='FILE_PATH')
@@ -158,22 +159,49 @@ class Build(bpy.types.Operator):
             return {'CANCELLED'}
 
 
+class ChooseTemplate(bpy.types.Operator):
+    bl_idname = 'rhythmscape.choose_template'
+    bl_label = 'RhythmScape: Choose Video Template'
+    bl_property = 'template'
+    template: EnumProperty(name="Video template",items=worlds.ITEMS)
+
+    def invoke(self,context,event):
+        context.window_manager.invoke_search_popup(self)
+        return {'RUNNING_MODAL'}
+
+    def execute(self,context):
+        o=context.window_manager.rhythmscape
+        o.world=self.template
+        o.show_templates=False
+        for window in context.window_manager.windows:
+            for area in window.screen.areas:
+                if area.type=='VIEW_3D':
+                    area.tag_redraw()
+        self.report({'INFO'},'Selected '+dict((k,n) for k,n,_ in worlds.ITEMS)[o.world])
+        return {'FINISHED'}
+
+
 class Panel(bpy.types.Panel):
     bl_idname = "RHYTHMSCAPE_PT_music"
-    bl_label = "RhythmScape"
+    bl_label = "RhythmScape 0.9.1"
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
     bl_category = 'RhythmScape'
     def draw(self,ctx):
         ui = self.layout
         o = ctx.window_manager.rhythmscape
-        ui.label(text="01   Soundtrack",icon='SOUND')
-        ui.prop(o,'song')
-        ui.prop(o,'automatic')
-        if not o.automatic:ui.prop(o,'bpm')
         box=ui.box()
-        box.label(text="02   Environment",icon='WORLD')
-        box.prop(o,'world',text='')
+        box.label(text="01   Video template")
+        box.prop(o,'world',text="Template")
+        box.operator(ChooseTemplate.bl_idname,text="Search 21 templates",icon='VIEWZOOM')
+        box.prop(o,'show_templates',toggle=True)
+        if o.show_templates:
+            options=box.column(align=True)
+            options.operator_context='EXEC_DEFAULT'
+            for key,title,_ in worlds.ITEMS:
+                options.operator(ChooseTemplate.bl_idname,text=title,depress=o.world==key).template=key
+        if o.world!='CLASSIC' and o.backdrop:
+            box.label(text="Custom image overrides scenery",icon='INFO')
         if o.world!='CLASSIC':
             scene=worlds.WORLDS[o.world]
             box.prop(o,'backdrop')
@@ -182,6 +210,10 @@ class Panel(bpy.types.Panel):
             if not o.backdrop and _thumbs and o.world in _thumbs:
                 box.template_icon(icon_value=_thumbs[o.world].icon_id,scale=6)
             box.label(text=scene[3].title()+'  /  '+scene[6].title())
+        ui.label(text="02   Soundtrack",icon='SOUND')
+        ui.prop(o,'song')
+        ui.prop(o,'automatic')
+        if not o.automatic:ui.prop(o,'bpm')
         ui.label(text='03   Performance',icon='ARMATURE_DATA')
         ui.prop(o,'circle')
         ui.prop(o,'spotlight')
@@ -226,14 +258,17 @@ class Panel(bpy.types.Panel):
             box.operator(delivery.Delivery.bl_idname,text='New cache after edits').fresh=True
 
 
-classes = (Settings,Build,delivery.Delivery,Panel)
+classes = (Settings,ChooseTemplate,Build,delivery.Delivery,Panel)
 def register():
     global _thumbs
     if BUNDLED and not bpy.app.background:
         _thumbs=bpy.utils.previews.new()
         for key,(_,image,cell,*_) in worlds.WORLDS.items():
             filename=(str(image) if cell is None else 'm'+str(cell))+'.jpg'
-            _thumbs.load(key,os.path.join(os.path.dirname(__file__),'thumbs',filename),'IMAGE')
+            try:
+                _thumbs.load(key,os.path.join(os.path.dirname(__file__),'thumbs',filename),'IMAGE')
+            except Exception as error:
+                print('RhythmScape thumbnail unavailable:',filename,error)
     for cls in classes: bpy.utils.register_class(cls)
     bpy.types.WindowManager.rhythmscape = bpy.props.PointerProperty(type=Settings)
 

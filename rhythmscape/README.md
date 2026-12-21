@@ -1,5 +1,6 @@
-# RhythmScape 0.9.0 beta
+# RhythmScape 0.9.1 beta
 
+In the 3D Viewport press N → RhythmScape → Video template. Click a landscape in the list or press F3 and search for RhythmScape: Choose Video Template. Clear Your landscape to use the bundled image. Build a new project to apply changes.
 ## Choose one installer
 
 Core includes the procedural festival and requires your own image for scenic presets. Full includes 20 scenic presets with artwork. Both install as RhythmScape. Use only one at a time. To replace a preset backdrop, choose Your landscape and select a 16:9 JPG, PNG or WebP without visible animals. The new image is packed into the generated project. Its lighting, foreground and wildlife follow the preset. Clear the field to restore bundled artwork in Full. Use only assets authorized for your intended distribution.

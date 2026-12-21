@@ -1,8 +1,10 @@
-# RhythmScape 0.9.0 beta
+# RhythmScape 0.9.1 beta
 
-[Download Core](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Core-0.9.0.zip) · [Download Full](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-0.9.0.zip)
+[Download Core 0.9.0](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Core-0.9.0.zip) · [Download Full 0.9.1](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-0.9.1.zip)
 
-Tested in Blender 4.3.2 with short EEVEE exports. Blender 4.5 compatibility and full-song performance still need verification.
+In Full 0.9.1, open the 3D Viewport sidebar with N and choose RhythmScape → Video template. Select a landscape from the list or press F3 and search for RhythmScape: Choose Video Template. Clear Your landscape to restore the bundled image, then build a new project.
+
+All 21 template selections were tested in Blender 4.3.2 in background mode. Blender 4.5 compatibility and full-song performance still need verification.
 
 ## Choose one installer
 
