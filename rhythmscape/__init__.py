@@ -1,0 +1,183 @@
+bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
+           "version":(0,7,0), "blender":(4,3,0), "category":"Animation",
+           "location":"3D View > Sidebar > RhythmScape"}
+import bpy, os
+from bpy.props import StringProperty, IntProperty, BoolProperty, EnumProperty
+from . import stage, worlds
+
+
+from .pulse import analyse
+import bpy.utils.previews
+_thumbs=None
+
+class Settings(bpy.types.PropertyGroup):
+    circle: BoolProperty(name="Circular stage",default=False)
+    spotlight: BoolProperty(name="Performer close-ups",default=True)
+    world: EnumProperty(name="Video template",items=worlds.ITEMS,default="CRATER")
+    song: StringProperty(name="Music",subtype='FILE_PATH')
+    intro: StringProperty(name="Optional intro",subtype='FILE_PATH')
+    seconds: IntProperty(name="Intro seconds",default=6,min=1,max=60)
+    automatic: BoolProperty(name="Detect tempo",default=True)
+    style: EnumProperty(name="Dance",items=[('AUTO','Follow music',''),('SWAY','Gentle sway',''),('STEP','Side steps',''),('BOUNCE','Bounce',''),('WAVE','Wave and cheer',''),('CLAP','Clap along',''),('REPLY','Call and response','')])
+    bpm: IntProperty(name="BPM",default=110,min=60,max=200)
+    crowd: IntProperty(name="Spectators",default=13,min=0,max=13)
+    effects: BoolProperty(name="Color bursts",default=True)
+    size: EnumProperty(name="Resolution",items=[(str(h),str(h)+'p','') for h in (720,1080,1440,2160)])
+    samples: EnumProperty(name="EEVEE samples",items=[(str(i),str(i),'') for i in (1,4,16,64)],default='4')
+    output: StringProperty(name="MP4",subtype='FILE_PATH',default=os.path.expanduser("~/RhythmScape.mp4"))
+    result: StringProperty()
+
+
+def strips(editor):
+    return editor.strips if hasattr(editor,'strips') else editor.sequences
+
+
+def generate(ctx, opts, path, end, bpm, grid,energy,bass,accents):
+    intro = os.path.abspath(bpy.path.abspath(opts.intro)) if opts.intro else None
+    if intro and (not os.path.isfile(intro) or opts.size!='720'):
+        raise ValueError("Use an existing intro clip and 720p. Clear intro for higher resolutions.")
+    output = os.path.abspath(bpy.path.abspath(opts.output))
+    if os.path.exists(output):
+        raise ValueError("Choose a new output filename to preserve the previous render")
+    if not output.lower().endswith('.mp4') or os.path.realpath(output) in [
+            os.path.realpath(p) for p in (path,intro) if p]:
+        raise ValueError("Choose a separate .mp4 output")
+    original_scene = ctx.window.scene
+    master = bpy.data.scenes.new("RhythmScape • Music video")
+    concert = bpy.data.scenes.new("RhythmScape • Festival")
+    try:
+        for scene in (master,concert):
+            scene.render.fps = 30
+            scene.render.fps_base = 1
+        master.frame_end = end
+        seq = strips(master.sequence_editor_create())
+        offset = 0
+        if intro:
+            clip = seq.new_movie("Opening flight",intro,2,1)
+            if abs(clip.fps-30)>.01:
+                raise ValueError("Choose a 30 fps intro")
+            offset = min(clip.frame_duration,opts.seconds*30)
+            if end-offset<300:
+                raise ValueError("Leave 10 seconds for the festival")
+            clip.frame_final_duration = offset
+            clip.transform.scale_x = clip.transform.scale_y = max(
+                1280/clip.elements[0].orig_width,720/clip.elements[0].orig_height)
+        ctx.window.scene = concert
+        active=[(f-offset,a) for f,a in zip(grid,accents) if offset<f<=end]
+        stage.build(concert,[f for f,a in active],end-offset,opts.crowd,opts.effects,
+                    energy[offset:],bass[offset:],[a for f,a in active],opts.style,opts.world,opts.spotlight,opts.circle)
+        for scene in (concert,master):
+            r = scene.render
+            r.engine = 'BLENDER_EEVEE_NEXT'
+            r.resolution_y = int(opts.size)
+            r.resolution_x = int(opts.size)*16//9
+            r.resolution_percentage = 100
+            scene.eevee.taa_render_samples = int(opts.samples)
+        master.view_settings.view_transform = 'Standard'
+        music = seq.new_sound("Original music",path,1,1)
+        music.sound.pack()
+        seq.new_scene("Live festival",concert,2,offset+1)
+        for m in concert.timeline_markers:
+            master.timeline_markers.new(m.name,frame=m.frame+offset)
+        master["estimated_bpm"] = float(bpm)
+        master["beat_frames"] = grid
+        r = master.render
+        r.use_sequencer = True
+        r.image_settings.file_format = 'FFMPEG'
+        r.ffmpeg.format = 'MPEG4'
+        r.ffmpeg.codec = 'H264'
+        r.ffmpeg.audio_codec = 'AAC'
+        r.ffmpeg.audio_mixrate = 48000
+        r.ffmpeg.audio_bitrate = 320
+        r.ffmpeg.constant_rate_factor = 'HIGH'
+        r.filepath = output
+        ctx.window.scene = master
+        master.frame_set(1)
+        return master
+    except Exception:
+        ctx.window.scene = original_scene
+        bpy.data.scenes.remove(master)
+        bpy.data.scenes.remove(concert)
+        raise
+
+
+class Build(bpy.types.Operator):
+    bl_idname = "rhythmscape.generate"
+    bl_label = "Generate music video"
+    export_now: BoolProperty(default=False)
+    analyze_only: BoolProperty(default=False)
+    def execute(self,ctx):
+        opts = ctx.window_manager.rhythmscape
+        try:
+            path = os.path.abspath(bpy.path.abspath(opts.song))
+            if not os.path.isfile(path):
+                raise ValueError("Select an audio file first")
+            end,bpm,grid,energy,bass,accents = analyse(path,0 if opts.automatic else opts.bpm)
+            opts.result = f"{bpm:.1f} BPM • {end} frames • {len(grid)} beats"
+            if not self.analyze_only:
+                generate(ctx,opts,path,end,bpm,grid,energy,bass,accents)
+            if self.export_now and not self.analyze_only:
+                bpy.ops.render.render('INVOKE_DEFAULT',animation=True)
+            self.report({'INFO'},opts.result)
+            return {'FINISHED'}
+        except Exception as exc:
+            import traceback
+            traceback.print_exc()
+            self.report({'ERROR'},str(exc))
+            return {'CANCELLED'}
+
+
+class Panel(bpy.types.Panel):
+    bl_idname = "RHYTHMSCAPE_PT_music"
+    bl_label = "RhythmScape"
+    bl_space_type = 'VIEW_3D'
+    bl_region_type = 'UI'
+    bl_category = 'RhythmScape'
+    def draw(self,ctx):
+        ui = self.layout
+        o = ctx.window_manager.rhythmscape
+        ui.prop(o,'song')
+        ui.prop(o,'automatic')
+        if not o.automatic:ui.prop(o,'bpm')
+        box=ui.box()
+        box.label(text="Scenic video template",icon='WORLD')
+        box.prop(o,'world',text='')
+        if o.world!='CLASSIC':
+            scene=worlds.WORLDS[o.world]
+            if _thumbs and o.world in _thumbs:
+                box.template_icon(icon_value=_thumbs[o.world].icon_id,scale=6)
+            box.label(text=scene[3].title()+'  /  '+scene[6].title())
+        ui.prop(o,'circle')
+        ui.prop(o,'spotlight')
+        ui.prop(o,'style')
+        ui.operator(Build.bl_idname,text="Analyze music",icon='SOUND').analyze_only=True
+        if o.result: ui.label(text=o.result)
+        ui.prop(o,'intro')
+        if o.intro: ui.prop(o,'seconds')
+        for key in ('crowd','effects','size','samples','output'):
+            ui.prop(o,key)
+        ui.operator(Build.bl_idname,icon='ARMATURE_DATA')
+        ui.operator(Build.bl_idname,text="Generate and render MP4",icon='RENDER_ANIMATION').export_now=True
+        if "beat_frames" in ctx.scene:
+            ui.operator("render.render",text="Render MP4",icon='RENDER_ANIMATION').animation=True
+
+
+classes = (Settings,Build,Panel)
+def register():
+    global _thumbs
+    if not bpy.app.background:
+        _thumbs=bpy.utils.previews.new()
+        for key,(_,image,cell,*_) in worlds.WORLDS.items():
+            filename=(str(image) if cell is None else 'm'+str(cell))+'.jpg'
+            _thumbs.load(key,os.path.join(os.path.dirname(__file__),'thumbs',filename),'IMAGE')
+    for cls in classes: bpy.utils.register_class(cls)
+    bpy.types.WindowManager.rhythmscape = bpy.props.PointerProperty(type=Settings)
+
+def unregister():
+    global _thumbs
+    if _thumbs is not None:
+        bpy.utils.previews.remove(_thumbs)
+        _thumbs=None
+    del bpy.types.WindowManager.rhythmscape
+    for cls in reversed(classes): bpy.utils.unregister_class(cls)
+

@@ -1,0 +1,729 @@
+"""Adapted from scene_video/festival/festival.py."""
+import bpy as b, math, random, bisect
+from math import sin,cos,pi,tau,sqrt,atan2
+from mathutils import Vector as V, Matrix
+
+def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style="AUTO",world="CLASSIC",spotlight=True,circle=False):
+    s["circle"]=circle
+    animals=world in ("STAG","CRATER","SAVANNA")
+    scenic=world!="CLASSIC"
+    energy=energy or [.8]*(end+1)
+    low=low or [.7]*(end+1)
+    accents=accents or [.8]*len(grid)
+    strength=dict(zip(grid,accents))
+    # Plan distinct eight-beat gestures from the dynamics of this recording.
+    phrases=[]
+    for i in range(0,len(grid),8):
+     section=grid[i:i+8]
+     level=sum(energy[k] for k in section)/len(section)
+     bassline=sum(low[k] for k in section)/len(section)
+     punch=sum(accents[i:i+8])/len(section)
+     speed=1800/max(1,(section[-1]-section[0])/max(1,len(section)-1))
+     if style!='AUTO':activity=style
+     elif level<.16:activity='REST'
+     elif level<.4:activity='SWAY'
+     else:
+      pool=['WAVE','REPLY','STEP'] if speed<100 else ['STEP','CLAP','REPLY','WAVE']
+      if bassline>.55:pool+=['BOUNCE','BOUNCE']
+      if punch>.63:pool+=['CLAP']
+      if phrases:pool=[a for a in pool if a!=phrases[-1]]
+      activity=pool[int(100*level+37*bassline+11*punch+i)%len(pool)]
+     phrases.append(activity)
+    s['routine']=' / '.join(phrases)
+    def highlights(count,spacing):
+     selected=[]
+     for f in sorted(grid,key=lambda k:energy[k]+strength[k]*.5+low[k]*.25,reverse=True):
+      if len(selected)>=count:break
+      if f<45 or f>end-65 or energy[f]<.35:continue
+      if all(abs(f-x)>spacing for x in selected):selected.append(f)
+     return sorted(selected)
+    spins=highlights(max(1,end//720),320) if style in ('AUTO','STEP','BOUNCE') else []
+    bursts=highlights(max(1,end//290),155)
+    d=b.data; r=s.render
+    r.engine='BLENDER_EEVEE_NEXT';r.resolution_x=3840;r.resolution_y=2160;r.resolution_percentage=100;r.fps=30
+    s.frame_start=1;s.frame_end=end;s.eevee.taa_render_samples=64
+    s.view_settings.view_transform='AgX';s.view_settings.look='AgX - Medium High Contrast'
+    s.world=d.worlds.new('Daybreak');s.world.use_nodes=True
+    bg=s.world.node_tree.nodes['Background'];bg.inputs[0].default_value=(.22,.57,.95,1);bg.inputs[1].default_value=.55
+    rng=random.Random(671);u=rng.uniform;pick=rng.choice
+    col=None
+    def at(frame):return 1+round((frame-1651)*(end-1)/2864)
+    def rhythm(f):
+     i=min(len(grid)-2,max(0,bisect.bisect_right(grid,f)-1))
+     return i+(f-grid[i])/(grid[i+1]-grid[i])
+    def group(n):
+     nonlocal col
+     col=d.collections.new(n);s.collection.children.link(col)
+    def obj(n,data=None):
+     ob=d.objects.new(n,data);col.objects.link(ob);return ob
+    def anim(o,path,index,frames,values,cycle=False):
+     if not o.animation_data:o.animation_data_create()
+     ad=o.animation_data
+     if not ad.action:
+      action=d.actions.new(o.name+' • baked')
+      if hasattr(action,'slots'):
+       slot=action.slots.new(id_type=o.id_type,name=o.name)
+       ad.action=action
+       ad.action_slot=slot
+      else:ad.action=action
+     fc=ad.action.fcurves.new(path,index=index)
+     fc.keyframe_points.add(len(frames))
+     fc.keyframe_points.foreach_set('co',[v for pair in zip(frames,values) for v in pair])
+     for p in fc.keyframe_points:p.interpolation='LINEAR'
+     fc.update()
+     if cycle:fc.modifiers.new('CYCLES')
+    def motion(o,path,data,cycle=False):
+     frames=list(data)
+     for axis in range(len(data[frames[0]])):anim(o,path,axis,frames,[data[f][axis] for f in frames],cycle)
+    def rgb(c):return tuple((int(c[i:i+2],16)/255)**2.2 for i in [0,2,4])+(1,)
+    def mat(n,c,k=0):
+     m=d.materials.new(n);m.diffuse_color=rgb(c);m.use_nodes=True
+     p=m.node_tree.nodes.get('Principled BSDF')
+     p.inputs['Base Color'].default_value=rgb(c);p.inputs['Roughness'].default_value=.8
+     p.inputs['Specular IOR Level'].default_value=.13
+     p.inputs['Emission Color'].default_value=rgb(c);p.inputs['Emission Strength'].default_value=k+.1
+     return m
+    def palette(string,name='Textile'):return [mat(name,x) for x in string.split()]
+    red,gold,aqua,navy,rose,yellow,cream,orange,blue,violet,lime=palette('de2138 f5a916 00bea9 162048 ff4282 ffdf41 fff2cf f75418 1476cf 813baf a4ce28')
+    bright=[red,aqua,rose,yellow,orange,blue,violet,lime]
+    skin=palette('efaf86 f5c6a0 e39c77 ffd2ae d79770 f5b799','Skin')
+    hair,umber,wood,rust,tan,shadow=palette('221721 48221a 945632 bb4822 e8a755 414e25','Timber')
+    ivory,iris,ink,lip,coral=palette('fff6e8 743311 160e1a 542027 e66663','Portrait')
+    glint=mat('Catchlight','ffffff',1.25)
+    coils=palette('75432d d69243 211d31 aa4323 4a2a21 f0bd6c 522756','Curls')
+    eyes=palette('335477 235243 654124 314a6e 573932','Iris')
+    pop=palette('146fad e95870 16aba7 673fbd f78b1d 335ac0 d34985 14a08e','Varsity')
+    greens=palette('728f28 9abb33 4a811d 2b6228 124637 97b736 579536','Leaf')
+    mint,water,foam,mtn,far,peak=palette('51d4bd 158ca6 d2ffff 50819a 87afca e9eded','Valley')
+    lamp=mat('Golden paper','ffb833',2.5);sunmat=mat('Sun','ffcb69',7)
+    verts=[];faces=[];colors=[];groups={}
+    bone=None
+    def face(points,m):
+     start=len(verts);ids=tuple(range(start,start+len(points)));verts.extend(points);faces.append(ids);colors.append(m)
+     if bone:groups.setdefault(bone,[]).extend(ids)
+    def finish(name):
+     me=d.meshes.new(name);me.from_pydata(verts,[],faces)
+     ids=dict.fromkeys(colors)
+     for i,m in enumerate(ids):me.materials.append(m);ids[m]=i
+     me.polygons.foreach_set('material_index',[ids[m] for m in colors])
+     for index in smooth_faces:me.polygons[index].use_smooth=True
+     smooth_faces.clear()
+     ob=obj(name,me)
+     for n,ls in groups.items():ob.vertex_groups.new(name=n).add(ls,1,'REPLACE')
+     verts.clear();faces.clear();colors.clear();groups.clear()
+     return ob
+    def ring(p,a,b,t):return V(p)+V((a*cos(t),b*sin(t),0))
+    def tube(p,q,a,h,m,N=9):
+     p=V(p);q=V(q);v=(q-p).normalized()
+     if v.length<.01:v=V((0,0,1))
+     x=v.orthogonal().normalized();y=v.cross(x)
+     vs=[x*cos(tau*i/N)+y*sin(tau*i/N) for i in range(N)]
+     for i,k in enumerate(vs):face([p+a*vs[i-1],p+a*k,q+h*k,q+h*vs[i-1]],m)
+     face([q+h*k for k in vs],m)
+     face([p+a*k for k in reversed(vs)],m)
+    smooth_faces=[]
+    def orb(p,a,b,c,m,N=8,L=5):
+     if bone:
+      # Shared rings reduce vertex counts and allow smooth cheeks and curls.
+      start=len(verts)
+      verts.append((p[0],p[1],p[2]-c))
+      for j in range(1,L):
+       angle=pi*(j/L-.5)
+       for i in range(N):
+        t=tau*i/N
+        verts.append((p[0]+a*cos(angle)*cos(t),p[1]+b*cos(angle)*sin(t),p[2]+c*sin(angle)))
+      top=len(verts)
+      verts.append((p[0],p[1],p[2]+c))
+      groups.setdefault(bone,[]).extend(range(start,top+1))
+      for i in range(N):
+       lo=start+1+i;hi=start+1+(i+1)%N
+       faces.append((start,hi,lo))
+       for _ in range(L-2):
+        faces.append((lo,hi,hi+N,lo+N))
+        lo+=N;hi+=N
+       faces.append((lo,hi,top))
+      colors.extend([m]*(N*L))
+      smooth_faces.extend(range(len(faces)-N*L,len(faces)))
+      return
+     rings=[[ring(V(p)+V((0,0,c*sin(t))),a*cos(t),b*cos(t),tau*i/N) for i in range(N)] for t in [pi*(j/L-.5) for j in range(L+1)]]
+     for r1,r2 in zip(rings,rings[1:]):
+      for i in range(N):face([r1[i-1],r1[i],r2[i],r2[i-1]],m)
+    def skirt(p,rows,N=16):
+     for (z,a,h,m),(zz,aa,hh,_) in zip(rows,rows[1:]):
+      for i in range(N):
+       t=tau*i/N;v=t+tau/N
+       face([ring(V(p)+V((0,0,z)),a,h,t),ring(V(p)+V((0,0,z)),a,h,v),ring(V(p)+V((0,0,zz)),aa,hh,v),ring(V(p)+V((0,0,zz)),aa,hh,t)],m)
+    def band(p,z,a,h,m,n=14,w=.054):
+     for i in range(n):
+      t=tau*i/n
+      face([ring(V(p)+V((0,0,z)),a,h,t-.18),ring(V(p)+V((0,0,z-w)),a,h,t),ring(V(p)+V((0,0,z)),a,h,t+.18),ring(V(p)+V((0,0,z+w)),a,h,t)],m)
+    def pillar(p,z,a,m):tube(p,V(p)+V((0,0,z)),a,a,m)
+    group('01 • Valley')
+    def light(n,kind,p,power,color):
+     ob=obj(n,d.lights.new(n,kind));ob.location=p;ob.data.energy=power;ob.data.color=color;return ob
+    sun=light('Afternoon','SUN',(6,-9,12),3.3,(1,.83,.62))
+    sun.rotation_euler=V((.52,.43,-.87)).to_track_quat('-Z','Y').to_euler();sun.data.angle=.14
+    fill=light('Sky fill','SUN',(0,0,9),1.15,(.66,.8,1))
+    fill.rotation_euler=V((-.38,-.2,-1)).to_track_quat('-Z','Y').to_euler();fill.data.use_shadow=False
+    bounce=light('Warm portrait fill','SUN',(0,-5,4),.98,(1,.79,.67))
+    bounce.rotation_euler=V((-.14,1,-.16)).to_track_quat('-Z','Y').to_euler()
+    bounce.data.use_shadow=False
+    for f,color,en in [(at(1651),(1,.86,.69),3.5),(at(3950),(1,.81,.58),3.5),(at(4515),(1,.45,.2),2.6)]:
+     sun.data.color=color;sun.data.energy=en
+     for path in ['color','energy']:sun.data.keyframe_insert(path,frame=f)
+    for f,color in [(at(1651),(.28,.77,1.45,1)),(at(4020),(.28,.77,1.45,1)),(at(4515),(2,.57,.32,1))]:
+     bg.inputs[0].default_value=color;bg.inputs[0].keyframe_insert('default_value',frame=f)
+    if spotlight:
+     edge=light('Sunset rim','SUN',(0,6,5),2.15,(1,.69,.43))
+     edge.rotation_euler=V((.36,-1,-.28)).to_track_quat('-Z','Y').to_euler()
+     edge.data.use_shadow=False
+     bounce.data.energy=1.42
+    # Smooth river banks with a gap for water.
+    def bank(y):return 15+2.8*sin(.17*y)+.042*y
+    if not scenic:
+     for y in range(-120,160,2):
+      for x1,x2 in [(-200,0),(6,200)]:
+       face([((bank(v) if abs(x)<10 else 0)+x,v,-.025) for x,v in [(x1,y),(x2,y),(x2,y+2),(x1,y+2)]],greens[0])
+      face([(bank(v)+x,v,-.09) for x,v in [(0,y),(6,y),(6,y+2),(0,y+2)]],water)
+     terrain=finish('Meadow and channel')
+     if not circle:terrain.location.z=.025
+     for i in range(240):
+      y=u(-45,75);x=bank(y)+u(.3,5.4)
+      orb((x,y,-.075),u(.025,.11),u(.08,.7),.012,pick([mint,foam]),5,2)
+     rip=finish('River glints')
+     motion(rip,'location',{1:(0,0,0),24:(.2,.84,0),48:(0,0,0)},True)
+     for i in range(75):
+      a=u(0,tau);rr=u(55,110);h=u(12,41);x,y=rr*cos(a),rr*sin(a)
+      tube((x,y,-6),(x+2,y,h),u(15,35),.65,far if rr>77 else mtn,10)
+      if h>30:tube((x+1.6,y,h*.79),(x+2,y,h+.35),5,.1,peak,9)
+     for i in range(32):
+      a=u(0,tau);rr=u(26,59);x,y=rr*cos(a),rr*sin(a)
+      orb((x,y,-1),u(7,21),u(8,18),u(3,12),pick(greens[2:5]),11,6)
+     finish('Highlands')
+     for i in range(24):
+      x=u(-85,85);y=u(50,84);z=u(15,37)
+      for j in range(8):orb((x+u(-10,10),y+u(-2,2),z+u(-1,1)),u(3,8),4,u(1,3.2),peak,8,4)
+     cloud=finish('Trade wind clouds')
+     motion(cloud,'location',{at(1651):(-8,0,0),at(4515):(10,0,0)})
+     orb((24,82,24),5,5,5,sunmat,18,10);disc=finish('Setting sun')
+     motion(disc,'location',{at(1651):(0,0,9),at(3920):(0,0,5),at(4515):(0,0,-7)})
+     for i,m in enumerate([rose,orange,yellow,lime,aqua,blue,violet]):
+      for j in range(65):
+       def arc(k,q):
+        t=pi*k/65;rr=31-i*.55-q
+        return (-18+rr*cos(t),73,rr*sin(t)-.4)
+       face([arc(j,0),arc(j+1,0),arc(j+1,.58),arc(j,.58)],m)
+     finish('Rainbow')
+     group('02 • Orchard')
+     for i in range(8):
+      pillar((0,0,0),3.4,.23,umber)
+      for j in range(8):
+       a=j*2.4;t=(cos(a)*1.22,sin(a)*1.22,u(3.2,5.1))
+       tube((0,0,1.8),t,.135,.041,wood,6)
+       orb(t,u(1,1.65),1.25,u(.9,1.5),pick([rose,cream,rose]) if i%4==0 else pick(greens[1:]),7,4)
+      tree=finish('Flowering almond')
+      for j in range(26):
+       a=u(0,tau);radius=u(14,48)
+       x=radius*cos(a);y=radius*sin(a)
+       if bank(y)-1<x<bank(y)+7:x+=10
+       if y< -8 and abs(x)<16:x+=24 if x>0 else -24
+       if y>10 and abs(x)<12 and j%3:x+=17 if x>0 else -17
+       o=tree if j==0 else obj('Orchard',tree.data);o.location=(x,y,0);q=u(.58,1.45);o.scale=(q,q,q)
+       if j<5:motion(o,'rotation_euler',{1:(0,.022,a),48:(0,-.02,a),96:(0,.022,a)},True)
+    else:
+     from . import worlds
+     group('02 • Scenic environment')
+     s["accent_frames"]=grid[::2]
+     worlds.build(world,s,end,obj,mat,face,finish,orb,tube,motion,anim,greens,wood,cream,rose,gold,sun)
+     direction=worlds.WORLDS[world][4]
+    # Flower clumps scattered along the edge of the dance ground.
+    for i in range(2200):
+     a=u(0,tau);rr=u(6.7,17);x=rr*cos(a);y=rr*sin(a)
+     if x>bank(y)-.3 or (scenic and y>6.7):continue
+     z=u(.11,.46)
+     for j in range(3):
+      dx=u(-.075,.075)
+      face([(x+dx-.036,y,0),(x+dx+.04,y,0),(x+dx+.1,y+.1,z)],pick(greens[:3]))
+     if i%4==0:
+      m=pick([yellow,cream,rose,orange])
+      for j in range(5):orb((x+.12+.085*cos(tau*j/5),y+.1+.085*sin(tau*j/5),z),.075,.073,.05,m,4,2)
+      orb((x+.12,y+.1,z+.05),.064,.06,.04,gold,5,3)
+    grass=finish('Wildflower bank')
+    grass.shape_key_add(name='Calm');wind=grass.shape_key_add(name='Breeze')
+    for p in wind.data:p.co.x+=p.co.z*.27*sin(p.co.y*.86+p.co.x*.42)
+    anim(grass.data.shape_keys,'key_blocks["Breeze"].value',0,[1,23,60,82],[0,1,.24,0],True)
+    group('03 • The gathering')
+    if not scenic:
+     for i in range(12):
+      if i in [8,9,10]:continue
+      a=tau*i/12
+      x,y=9.3*cos(a),9.3*sin(a)
+      pillar((x,y,0),5.2,.074,wood)
+      for j in range(3):pillar((x,y,4.65+j*.18),.08,.082,pick(bright))
+      orb((x,y,5.24),.14,.14,.2,gold)
+     for i in range(12):
+      if i in [7,8,9,10]:continue
+      def post(t):return V((9.3*cos(tau*t/12),9.3*sin(tau*t/12),5.1))
+      def line(t):return post(i).lerp(post(i+1),t)-V((0,0,.62*sin(t*pi)))
+      for j in range(10):
+       p=line(j/10);q=line((j+1)/10)
+       tube(p,q,.014,.014,umber,4)
+       if j==5:
+        tube(p,p-V((0,0,.86)),.012,.012,wood)
+        orb(p-V((0,0,1.07)),.25,.25,.34,lamp)
+        continue
+       face([p,q,(p+q)*.5-V((0,0,u(.35,.68)))],pick(bright))
+     flags=finish('Garlands')
+     flags.shape_key_add(name='Rest');flag=flags.shape_key_add(name='Flutter')
+     for p in flag.data:
+      if p.co.z>3.77 and p.co.z<4.78:p.co.y+=.13*sin(p.co.x*4)
+     anim(flags.data.shape_keys,'key_blocks["Flutter"].value',0,[1,13,23,37],[0,1,.7,0],True)
+    # Pop stage
+    local=world in ('CRATER','FALLS','SAVANNA')
+    if local:
+     trim=mat('Enamel trim',{'CRATER':'23574b','FALLS':'0c6872','SAVANNA':'863828'}[world])
+     tan=mat('Honey maple','cd904c' if world=='SAVANNA' else 'd3aa76')
+    if animals:
+     from . import wildlife
+     group('03 • Wildlife trail')
+     wildlife.build(world,end,obj,finish,face,tube,orb,mat,motion,anim)
+     group('03 • Performance')
+    if circle:
+     for i in range(96):
+      a=tau*i/96;q=tau*(i+1)/96
+      for j,(start,outer_radius,m) in enumerate([(0,4.95,tan),(4.95,5.12,cream),(5.12,5.25,navy),(5.25,5.81,trim if local else blue if i%2 else violet),(5.81,5.92,navy),(5.92,6,cream)]):
+       face([rad for rad in [ring((0,0,0),start,start,a),ring((0,0,0),outer_radius,outer_radius,a),ring((0,0,0),outer_radius,outer_radius,q),ring((0,0,0),start,start,q)]],m)
+      if i%2==0:face([ring((0,0,.006),rr,rr,t) for rr,t in [(5.53,a-.055),(5.31,a),(5.53,a+.055),(5.75,a)]],yellow)
+     finish('Dance circle')
+    if not scenic:
+     for i in range(19):
+      x,y=pick([-1,1])*u(5.6,8),u(1,7)
+      z=u(3.3,7)
+      tube((0,0,0),(.25,0,z),.009,.009,cream,4)
+      orb((.25,0,z),.31,.31,.42,pick(bright))
+      o=finish('Balloon');o.location=(x,y,0)
+      motion(o,'rotation_euler',{1:(0,-.11,0),45+i:(.06,.09,0),90+2*i:(0,-.11,0)},True)
+    def drum(x,y,q,style):
+     p=(0,0,0)
+     shell=blue if style else rose
+     rows=[(.415,.35,.35,navy),(.45,.35,.35,ivory),(.47,.345,.345,shell),(.81,.345,.345,ivory),(.835,.35,.35,navy),(.915,.35,.35,ivory)]
+     skirt(p,rows,32)
+     for j in range(10):
+      a=tau*j/10
+      tube(ring((0,0,.45),.35,.35,a),ring((0,0,.87),.35,.35,a),.012,.012,ivory,6)
+     for j in range(3):
+      a=tau*j/3
+      tube(ring((0,0,.02),.39,.39,a),ring((0,0,.53),.35,.35,a),.019,.019,navy)
+     pillar((0,0,.905),.015,.337,cream)
+     body=finish('Stage tom');body.location=(x,y,0);body.scale=(q,)*3
+     for j in range(22):face([(0,0,.93),ring((0,0,.928),.331,.331,tau*j/22),ring((0,0,.928),.331,.331,tau*(j+1)/22)],cream)
+     head=finish('Hide');head.location=(x,y,0);head.scale=(q,)*3
+     head.shape_key_add(name='Rest');key=head.shape_key_add(name='Resonance')
+     for p in key.data:
+      if p.co.xy.length<.02:p.co.z-=.024
+     times=[];values=[]
+     for f in grid:
+      times.extend([f-2,f,f+2,f+4]);values.extend([0,strength[f],.18*strength[f],0])
+     anim(head.data.shape_keys,'key_blocks["Resonance"].value',0,times,values)
+    def solve(a,b,normal,L):
+     axis=b-a;mid=(a+b)/2
+     v=axis.normalized();bend=normal-v*v.dot(normal)
+     return mid+bend.normalized()*sqrt(max(.0002,L*L-(axis.length*.5)**2))
+    # Bake inverse-kinematic two-link chains into named bones.
+    def performer(idx,x,y,size,role,heading):
+     nonlocal bone
+     skincol=skin[idx%len(skin)];main=pop[idx%8];accent=[ivory,navy,ivory,cream,navy,ivory,cream,navy][idx%8]
+     if idx==12:main=blue;accent=ivory
+     if idx==7:main=rose;accent=ivory
+     if idx==2:main=aqua;accent=navy
+     music=role=='drums';dress=idx%2 and not music
+     root=obj(role+' • '+str(idx))
+     root.location=(x,y,0);root.scale=(size,)*3;root.rotation_euler.z=heading
+     if music:drum(x+.53*size*sin(heading),y-.53*size*cos(heading),size,idx%2)
+     # All unposed parts use the same local origin and are attached to a bone.
+     bone='Chest'
+     skirt((0,0,0),[(-.08,.21,.166,navy),(-.06,.21,.166,ivory),(-.04,.211,.166,main),(.29,.237,.163,accent),(.314,.237,.163,main),(.435,.232,.149,main),(.5,.12,.11,accent),(.526,.106,.097,accent)],24)
+     pillar((0,0,.45),.18,.084,skincol)
+     if idx%2:
+      orb((0,.067,.462),.215,.146,.092,main,16,8)
+      for side in (-1,1):
+       tube((side*.055,-.132,.479),(side*.068,-.171,.263),.007,.007,ivory)
+       tube((side*.068,-.171,.263),(side*.068,-.172,.235),.008,.008,navy)
+     else:
+      tube((0,-.17,-.04),(0,-.168,.434),.008,.008,ivory)
+      for j in range(5):
+       orb((.02,-.168,.018+.086*j),.011,.009,.011,navy)
+     for j in range(10):
+      def point(k):
+       a=pi/2+pi*k/5
+       r=.05 if k%2==0 else .023
+       return (.126+r*cos(a),-.161,.185+r*sin(a))
+      face([(.126,-.161,.185),point(j),point(j+1)],yellow if idx%2 else ivory)
+     for h in [-1,1]:
+      orb((h*.226,0,.39),.102,.118,.115,main,10,6)
+     bone='Head'
+     haircol=coils[idx%len(coils)]
+     orb((0,0,.004),.219,.207,.25,skincol,24,16)
+
+     for h in [-1,1]:
+      orb((h*.21,-.007,-.019),.046,.042,.064,skincol,10,6)
+      orb((h*.224,-.043,-.021),.02,.009,.032,coral)
+      if dress:
+       orb((h*.225,-.042,-.078),.017,.014,.019,gold)
+       orb((h*.225,-.042,-.106),.018,.015,.025,accent)
+     eyelids=len(verts)
+     for h in [-1,1]:
+      cx=h*.083
+      orb((cx,-.192,.017),.062,.027,.058,hair,16,10)
+      orb((cx,-.196,.013),.059,.027,.054,ivory,16,10)
+      orb((cx-h*.006,-.215,.012),.037,.015,.043,eyes[idx%5],16,10)
+      orb((cx-h*.006,-.225,.015),.026,.01,.032,ink,12,8)
+      orb((cx-h*.006-.012,-.235,.033),.011,.005,.012,glint,8,5)
+      orb((cx-h*.006+.012,-.234,.004),.004,.004,.005,glint,6,4)
+     eyeend=len(verts)
+     for h in [-1,1]:
+      def brow(t):
+       return (h*(.034+.105*t),-.203+.047*t,.094+.024*sin(t*pi)-.003*t)
+      for j in range(5):
+       tube(brow(j/5),brow((j+1)/5),.010-j*.0013,.009-j*.0013,haircol,8)
+     orb((0,-.205,-.033),.031,.026,.026,skincol,12,8)
+     # Curved smile, ivory tooth line and a sliver of tongue.
+     def lip_point(t,u):
+      z=-.103+.031*t*t-u*(.045+.011*(idx%3))*(1-t*t)**.75
+      return (.083*t,-.212+.018*t*t+.42*(-z-.093),z)
+     for j in range(16):
+      a=j/8-1;z=a+.125
+      for top,bottom,m in [(0,.09,lip),(.09,.44,ivory),(.44,.74,ink),(.74,1,coral)]:
+       face([lip_point(a,top),lip_point(a,bottom),lip_point(z,bottom),lip_point(z,top)],m)
+     orb((0,.042,.152),.234,.221,.157,haircol,16,10)
+     style_id=2 if idx==12 else idx%6
+     # Side-swept fringe and layered temple locks
+     for side in [-1,1]:
+      orb((side*.197,.013,.089),.044,.141,.107,haircol,12,8)
+     for j in range(0 if style_id in (0,5) else 7):
+      x=(j-3)*.054
+      orb((x,-.133+.029*(j-3)**2/4,.218-.057*sin(.6*j+.5*idx)),.074,.089,.069,haircol,12,7)
+     if style_id in (1,3,4):
+      orb((0,.134,.041),.23,.127,.239,haircol,16,10)
+      for side in [-1,1]:
+       orb((side*.197,.058,.021),.065,.123,.195 if style_id==3 else .155,haircol,12,8)
+     if style_id==1:
+      orb((0,.186,.252),.088,.092,.093,main)
+      orb((0,.269,.132),.113,.114,.217,haircol,16,10)
+      for side in (-1,1):
+       orb((side*.061,-.011,.316),.078,.048,.05,main)
+      orb((0,-.046,.315),.031,.024,.032,ivory)
+     if style_id in (0,5):
+      orb((0,.007,.213),.255,.255,.151,main,20,10)
+      orb((0,-.203,.17),.224,.154,.019,accent,24,6)
+      orb((0,.007,.351),.024,.024,.014,accent)
+      orb((0,-.226,.242),.039,.011,.039,ivory)
+     if style_id in (2,4):
+      for j in range(14):
+       def arc(k):
+        return (.252*cos(pi*k/14),.012,.033+.307*sin(pi*k/14))
+       tube(arc(j),arc(j+1),.023,.023,navy,8)
+      for side in [-1,1]:
+       orb((side*.247,0,.017),.061,.102,.104,navy,14,8)
+       orb((side*.278,-.01,.017),.048,.088,.087,main,14,8)
+       orb((side*.313,-.01,.017),.02,.052,.052,ivory,12,8)
+       orb((side*.329,-.01,.017),.009,.034,.034,navy,12,8)
+       orb((side*.337,-.01,.017),.005,.019,.019,accent if idx!=2 else aqua,12,8)
+     bone='Fabric'
+     if dress:
+      skirt((0,0,0),[(-.397,.313,.272,navy),(-.374,.306,.265,ivory),(-.351,.299,.258,navy),(-.325,.294,.252,main),(.03,.192,.163,main)],24)
+     else:orb((0,0,-.03),.216,.161,.14,navy)
+     for h in [-1,1]:
+      for name,length,width,colr in [('Thigh',.46,.096,navy),('Calf',.46,.072,skincol),('Arm',.326,.069,skincol),('Forearm',.326,.055,skincol)]:
+       bone=name+str(h)
+       tube((0,0,0),(0,length,0),width,width*.83,colr)
+       orb((0,0,0),width,width,width,colr)
+       if name=='Forearm':
+        tube((0,.244,0),(0,.282,0),.058,.058,main)
+       if name=='Arm':
+        tube((0,0,0),(0,.128,0),.087,.08,main)
+        tube((0,.105,0),(0,.129,0),.083,.082,accent)
+        tube((0,.126,0),(0,.134,0),.083,.082,ivory)
+      bone='Hand'+str(h)
+      orb((0,0,0),.067,.095,.045,skincol)
+      bone='Shoe'+str(h)
+      orb((0,-.051,-.055),.099,.16,.04,ivory,12,6)
+      orb((0,-.064,-.013),.094,.148,.065,main,12,6)
+      for lace in range(3):
+       tube((-.045,-.115+lace*.023,.039),(.045,-.115+lace*.023,.039),.006,.006,ivory,6)
+     bone=None
+     names=list(groups)
+     mesh=finish('Pop crew • %02d'%idx)
+     mesh.shape_key_add(name='Rest')
+     blink=mesh.shape_key_add(name='Blink')
+     for point in range(eyelids,eyeend):
+      v=blink.data[point].co
+      v.z=.012+(v.z-.012)*.085
+     delay=44+(idx*37)%80
+     anim(mesh.data.shape_keys,'key_blocks["Blink"].value',0,[1,delay,delay+3,delay+5,delay+9,delay+45],[0,0,1,1,0,0],True)
+     rig=obj('Rig • %02d'%idx,d.armatures.new('Dance skeleton'))
+     mesh.parent=root;rig.parent=root
+     b.context.view_layer.objects.active=rig;rig.select_set(True)
+     b.ops.object.mode_set(mode='EDIT')
+     for name in names:
+      bn=rig.data.edit_bones.new(name);bn.head=(0,0,0);bn.tail=(0,.15,0)
+     b.ops.object.mode_set(mode='OBJECT');rig.select_set(False)
+     mod=mesh.modifiers.new('Articulation','ARMATURE');mod.object=rig
+     # Contact shadows for the software pass.
+     orb((x,y,.012),.47*size,.29*size,.009,shadow,12,3);finish('Grounding')
+     phase=idx*1.94
+     times=sorted(set(list(range(1,end+1,4))+[f for f in grid if 1<=f<=end]+[end]))
+     samples={name:[] for name in names}
+     def pose(name,p,rot=None,stretch=1):
+      if rot is None:rot=Matrix.Identity(3).to_quaternion()
+      if samples[name] and sum(a*b for a,b in zip(samples[name][-1][3:7],rot))<0:rot.negate()
+      samples[name].append((*p,*rot,stretch))
+     def link(name,p,q,l):
+      v=q-p;pose(name,p,V((0,1,0)).rotation_difference(v.normalized()),v.length/l)
+     for f in times:
+      beat=rhythm(f);t=pi*beat;turn=t+phase
+      drive=energy[f]; bass=low[f]
+      power=min(1,drive*1.18)
+      # Phrase changes occur at planted feet. The group shares timing but
+      # each dancer leads with a slightly different shoulder and arm phase.
+      phrase=int(max(0,beat)//8)
+      move=phrases[min(phrase,len(phrases)-1)]
+      active=((idx+int(max(0,beat)//2))%2==0)
+      if move=='REPLY' and not active:power*=.42
+      if move=='SWAY':power*=.68
+      if move=='REST':power*=.16
+      spring=(.5-.5*cos(2*t))
+      high=0 if music else spring**3*max(0,drive-.43)*(.32 if role=='dance' else .08)*(1 if move=="BOUNCE" else .06)
+      sway=(.038 if music else .09)*sin(t+.17*sin(phase))*power
+      hips=V((sway,.006,.887+power*(.076*spring-.048)+high))
+      roll=.122*sin(t+.25*sin(phase))*power
+      pose('Chest',hips,Matrix.Rotation(roll,3,'Y').to_quaternion())
+      pose('Fabric',hips,Matrix.Rotation(.11*power*sin(turn-.55),3,'Y').to_quaternion())
+      pose('Head',hips+V((roll*.55,0,.718+.023*power*sin(2*t))), (Matrix.Rotation(.21*power*sin(turn*.53),3,'Z')@Matrix.Rotation(.126*power*cos(t*2),3,'X')).to_quaternion())
+      for h in [-1,1]:
+       step=max(0,h*sin(t))**2*power*(.018 if music else .08+.116*bass)
+       ankle=V((h*(.155+.29*step),(-.66 if phrase%2 else -.27)*step,.096+high+step))
+       hip=hips+V((h*.115,0,0));knee=solve(hip,ankle,V((h*.24,-1,0)),.457)
+       link('Thigh'+str(h),hip,knee,.46);link('Calf'+str(h),knee,ankle,.46);pose('Shoe'+str(h),ankle)
+       shoulder=hips+V((h*.231+roll*.392,0,.395-h*roll*.21))
+       if music:
+        lift=(1-h*cos(t))*.5*(.12+.88*power)
+        hand=V((h*(.124+.06*lift),-.452+.112*lift,.971+.47*lift))
+       elif move in ('REST','SWAY'):
+        hand=hips+V((h*(.29+.07*power),-.14+.05*h*sin(turn),-.12+.22*power+.09*power*cos(turn)))
+       elif move=='WAVE' or (move=='REPLY' and active):
+        raised=move=='REPLY' or h==(-1 if idx%2 else 1)
+        hand=hips+V((h*(.41+.16*sin(2*t+.23*idx)),-.14,.86+.09*spring)) if raised else hips+V((h*.32,-.17,.11))
+       elif move=='CLAP' or role=='clap' or move=='REPLY':
+        hand=hips+V((h*(.067+.43*power*sin(t)**2),-.443+.145*sin(t)**2,.32+.16*power+.16*power*sin(t*.5+phase)))
+       else:
+        reach=(.24+.32*power)*(.88+.12*cos(turn))
+        pump=(.18+.22*bass)*sin(t+h*.76+phase*.18)
+        height=.03+power*(.51+pump)
+        if move=="SWAY":height=.06+.34*power+.12*power*sin(turn)
+        if move=="BOUNCE":height=.12+power*(.47+.32*spring)
+        hand=hips+V((h*reach,-.18+.16*h*sin(turn)*power,height))
+       if not music:
+        # Lower arms briefly across changes rather than popping to a new pose.
+        boundary=beat%8
+        amount=min(1,boundary/.48,(8-boundary)/.48)
+        if amount<1 and ((boundary<4 and phrase>0 and phrases[min(phrase-1,len(phrases)-1)]!=move) or (boundary>=4 and phrase+1<len(phrases) and phrases[phrase+1]!=move)):
+         hand=(hips+V((h*.355,-.23,.26))).lerp(hand,amount)
+       elbow=solve(shoulder,hand,V((h*.7,.17,-1)),.325)
+       link('Arm'+str(h),shoulder,elbow,.326);link('Forearm'+str(h),elbow,hand,.326);pose('Hand'+str(h),hand)
+     for name,rows in samples.items():
+      prefix='pose.bones["'+name+'"].'
+      for prop,count,start in [('location',3,0),('rotation_quaternion',4,3),('scale',1,7)]:
+       for axis in range(count):
+        values=[r[start+axis] for r in rows]
+        if prop=='scale' and max(values)-min(values)<.0001:continue
+        anim(rig,prefix+prop,1 if prop=='scale' else axis,times,values)
+     if role=='dance':
+      keys={1:heading}
+      for j,start in enumerate(spins):
+       if style=="SWAY":break
+       start+=idx%3*3
+       keys[start]=heading+tau*j
+       keys[start+36]=heading+tau*(j+1)
+      if len(keys)>1:anim(root,'rotation_euler',2,list(keys),list(keys.values()))
+    group('04 • Percussion')
+    for i in range(5):
+     x=(i-2)*1.76
+     performer(i,x,2.85-.098*x*x,1+.04*cos(i),'drums',-.11*x)
+    group('05 • Dancers')
+    for i,(x,y,size) in enumerate([(-2.95,-.38,1),(-1.41,-1.42,.73),(0,-.32,1.05),(1.51,-1.48,.76),(3,-.36,.98),(-3.54,-2.32,.85),(3.64,-2.28,1),(-.06,-3.01,.91)]):
+     performer(i+5,x,y,size,'dance',-.09*x)
+    group('06 • Chorus')
+    for i in range(spectators):
+     a=pi*(i-1)/10
+     performer(i+13,5.6*cos(a),5.55*sin(a),pick([.75,.93,1,1.12]),'clap',a-pi/2)
+    group('07 • Flower shower')
+    # Bake one parabolic path per colored fragment using a linear velocity
+    # shape key and a quadratic gravity key. Drift the entire cloud in wind.
+    for index,cue in enumerate(bursts if effects else []):
+     speeds=[]
+     for j in range(280):
+      x=pick([-1,1])*u(3.8,5.6);y=u(-2,3);p=V((x,y,.06))
+      vel=V((-x*u(.07,.54),u(-1.4,1.4),u(5.3,10.5)))
+      z=u(.02,.071);a=u(0,tau)
+      face([p+V((dx*cos(a),dx*sin(a),dy)) for dx,dy in [(-z,-z),(z,-z),(z,z),(-z,z)]],pick(bright+[cream]))
+      speeds.extend([vel]*4)
+     ob=finish('Confetti %02d'%index)
+     ob.shape_key_add(name='Launch');rise=ob.shape_key_add(name='Impulse');fall=ob.shape_key_add(name='Gravity')
+     for p,q,v in zip(rise.data,fall.data,speeds):
+      p.co+=v*2.4;q.co.z-=4.905*2.4**2
+     frames=list(range(cue,cue+73,2))
+     for name,power in [('Impulse',1),('Gravity',2)]:
+      anim(ob.data.shape_keys,'key_blocks["'+name+'"].value',0,frames,[((f-cue)/72)**power for f in frames])
+     motion(ob,'location',{cue:(0,0,0),cue+35:(.6,.3,0),cue+72:(1.65,-.2,0)})
+     for f,flag in [(cue-1,True),(cue,False),(cue+72,False),(cue+73,True)]:
+      ob.hide_render=flag;ob.keyframe_insert('hide_render',frame=f)
+     for j in [-1,1]:
+      m=pick([rose,orange,aqua,blue,violet])
+      for k in range(22):
+       h=u(.25,1.46);v=u(.13,.43)
+       orb((u(-.4,.4),u(-.3,.3),h),v,v,v*1.23,m,6,4)
+      o=finish('Color plume')
+      motion(o,'scale',{cue-1:(0,0,0),cue+12:(.89,.77,1.83),cue+23:(1.12,.92,1.24),cue+40:(0,0,0)})
+      motion(o,'location',{cue:(j*5.7,3,.01),cue+40:(j*5.5+.5,3.3,3)})
+    for k in range(15):
+     o=obj('Swallow')
+     x=u(-33,2);y=u(18,42);z=u(7,14)
+     motion(o,'location',{at(1651):(x,y,z),at(4515):(x+48,y-4,z+3)})
+     for j in [-1,1]:
+      face([(0,0,0),(.52*j,.18,.16),(.93*j,-.13,.02),(.44*j,-.1,.02),(0,-.13,0)],navy)
+      wing=finish('Wing');wing.parent=o
+      motion(wing,'rotation_euler',{1:(0,.55*j,0),9+k%3:(0,-.56*j,0),17+2*(k%3):(0,.55*j,0)},True)
+    for k in range(24):
+     a=tau*k/24
+     o=obj('Butterfly')
+     data={}
+     for f in range(1,end+1,19):
+      t=f/29+k
+      data[f]=(6.85*cos(a)+.8*sin(t*.6),6.85*sin(a)+.9*cos(t*.7),.89+.42*sin(2*t)+.19*cos(.8*t))
+     motion(o,'location',data)
+     m=pick(bright)
+     for side in [-1,1]:
+      orb((.062*side,0,0),.07,.11,.014,m,6,3)
+      part=finish('Flutter');part.parent=o
+      motion(part,'rotation_euler',{1:(0,-side*.14,0),4:(0,-side*1.17,0),7:(0,-side*.14,0)},True)
+    if not scenic:
+     group('08 • Spring')
+     for x in range(12,28):
+      h=8+u(-.6,.6)
+      tube((x,25,-.2),(x,25,h),2.5,1.2,mtn,7)
+     for i in range(27):
+      x=16+i*.21
+      tube((x,23.45,8),(x,20.8,0),.14,.18,pick([water,mint,foam]),5)
+      orb((x,20.8,.25),.55,.8,u(.35,.77),foam,6,4)
+     finish('Waterfall')
+     for j in range(5):
+      for k in range(14):
+       orb((u(16,21),u(-.1,.1),u(-.42,.42)),.054,.05,u(.13,.44),cream,4,3)
+      o=finish('Falling foam')
+      motion(o,'location',{1+j*5:(0,23.35,8),26+j*5:(0,20.78,.14)},True)
+    # Instance extra meadow plants without realizing their geometry.
+    group('08 • Botanical instances')
+    for i in range(5):
+     a=tau*i/5
+     orb((.06*cos(a),.06*sin(a),.23),.056,.056,.033,cream,4,2)
+    pillar((0,0,0),.23,.012,greens[2]);orb((0,0,.25),.05,.05,.04,yellow,5,2)
+    flower=finish('Daisy specimen');flower.location.z=-14
+    points=[]
+    for i in range(850):
+     a=u(0,tau);radius=u(6.4,24);x=radius*cos(a);y=radius*sin(a)
+     if x<bank(y)-.25 and (not scenic or y<6.7):points.append((x,y,0))
+    me=d.meshes.new('Seed bed');me.from_pydata(points,[],[]);bed=obj('Daisies',me)
+    ng=d.node_groups.new('Windflower scatter','GeometryNodeTree')
+    for kind in ['INPUT','OUTPUT']:ng.interface.new_socket(name='Geometry',in_out=kind,socket_type='NodeSocketGeometry')
+    src=ng.nodes.new('NodeGroupInput');dst=ng.nodes.new('NodeGroupOutput')
+    ins=ng.nodes.new('GeometryNodeInstanceOnPoints');info=ng.nodes.new('GeometryNodeObjectInfo')
+    info.inputs['Object'].default_value=flower
+    src.location=(-360,110);info.location=(-350,-100);dst.location=(275,0)
+    ng.links.new(src.outputs[0],ins.inputs['Points']);ng.links.new(info.outputs['Geometry'],ins.inputs['Instance']);ng.links.new(ins.outputs[0],dst.inputs[0])
+    bed.modifiers.new('Botanical scatter','NODES').node_group=ng
+    group('09 • Cameras')
+    cam=obj('Concert',d.cameras.new('Concert lens'));s.camera=cam
+    cam.data.clip_end=350
+    shots=[
+    (1651,1889,'Into the valley',(8,-32,19),(-4,-19,10),(0,0,2),(0,0,2),32),
+    (1890,2100,'The clearing',(-6,-14,5),(0,-8.6,2.6),(0,1,1.5),(0,1,1.2),32),
+    (2101,2320,'Drum circle',(-3.35,.06,2.06),(3.35,.06,1.92),(-2.25,2.4,1.12),(2.25,2.4,1.12),24),
+    (2321,2550,'Hands',(1.13,1.16,1.66),(-.65,1.25,1.38),(0,2.4,1.06),(0,2.37,1.17),31),
+    (2551,2770,'Call and response',(-3,-8,2.2),(3,-8,2.1),(0,-.6,1.12),(0,-.6,1.12),30),
+    (2771,3000,'The ring',(1,-6,10),(-4,-5,8),(0,0,.45),(0,0,.65),30),
+    (3001,3220,'Festival colors',(4,-11,2.35),(-3,-10,3.5),(0,0,1.82),(0,0,1.77),28),
+    (3221,3450,'On the beat',(-2,-6.5,1.36),(2,-6.5,1.7),(0,-2.8,1),(0,-2.8,1.1),40),
+    (3451,3650,'Friends',(-2.4,-4.3,1.2),(-2,-4,1.5),(-1.9,-1.15,1),(-1.92,-1,1.21),36),
+    (3651,3900,'Melody',(-2.91,.27,1.65),(-1.65,.32,1.44),(-1.8,2.5,1.36),(-1.65,2.5,1.35),31),
+    (3901,4140,'Together',(-3,-10,4),(3,-10,2.4),(0,0,1.3),(0,0,1.18),30),
+    (4141,4350,'Final chorus',(3,-9,3),(-2,-9,5),(0,0,1.6),(0,0,1.3),28),
+    (4351,4515,'Farewell',(-2,-10,4),(-8,-28,14),(0,0,1.3),(0,0,4),27)]
+    if scenic:
+     sign=direction
+     shots[0]=(1651,1889,'Landscape reveal',(sign*4,-16,3.4),(-sign*1.8,-10,2.3),(0,2,3.45),(0,1,1.92),29)
+     shots[1]=(1890,2100,'Arrive at the stage',(-sign*4,-11,2.9),(sign*1.3,-8.6,1.6),(0,1,2),(0,1,1.46),32)
+     shots[-1]=(4351,4515,'Scenic finale',(-sign*2,-10,2.1),(sign*4,-19,4.1),(0,0,1.62),(0,2,4.36),32)
+    if world=='CRATER':
+     shots[0]=(1651,1889,'Across the caldera',(2,-19,4.6),(-3,-10,2.05),(0,1,4.65),(0,0,1.75),30)
+    if world=='FALLS':
+     shots[0]=(1651,1889,'Beside the pool',(-4,-14,2.8),(2,-9,1.6),(-1,1,3.18),(0,0,1.55),29)
+    if world=='SAVANNA':
+     shots[0]=(1651,1889,'Sunset sweep',(4,-15,2.45),(-3,-10,1.85),(1,1,3.05),(0,0,1.61),30)
+     shots[-1]=(4351,4515,'Last light',(-2,-10,2.1),(0,-18,3.25),(0,0,1.62),(1,2,3.55),31)
+    if spotlight:
+     cam.data.dof.use_dof=True
+     cam.data.dof.aperture_fstop=1.65
+     cam.data.dof.aperture_blades=7
+     shots[1]=(1890,2100,'Lead singer',(-.64,-5.51,1.48),(.44,-5.33,1.41),(-.06,-3.04,1.32),(-.06,-3.04,1.38),43)
+     shots[2]=(2101,2320,'Percussion crew',(-1.41,-.06,1.57),(1.22,-.04,1.58),(0,2.68,1.35),(0,2.68,1.36),35)
+     shots[3]=(2321,2550,'Drummer portrait',(.52,.42,1.58),(-.42,.54,1.66),(0,2.78,1.49),(0,2.78,1.51),42)
+     shots[4]=(2551,2770,'Front row',(-1.8,-7,1.64),(1.4,-7,1.75),(-.06,-3,1),(-.06,-3,1.02),34)
+     shots[7]=(3221,3450,'Headliner',(-.66,-5.7,1.42),(.88,-5.85,1.44),(-.06,-3,1.17),(-.06,-3,1.16),38)
+     shots[8]=(3451,3650,'Pink hoodie',(-.34,-2.48,1.69),(.33,-2.37,1.72),(0,-.32,1.52),(0,-.32,1.55),38)
+     shots[9]=(3651,3900,'Backbeat',(-2.26,.16,1.67),(-1.45,.12,1.62),(-1.76,2.55,1.46),(-1.76,2.55,1.41),39)
+     shots[11]=(4141,4350,'Final chorus',(-1.55,-7.4,1.66),(1.41,-7.27,1.72),(0,-2.81,1.06),(0,-2.81,1.04),35)
+    # Keep enough screen time to read a shot, even on short recordings.
+    if end<1300:
+     count=max(3,end//100)
+     if spotlight:
+      indices=sorted([0,1,12]+[4,3,8,6,9,10,2,5,11][:count-3])
+      shots=[shots[i] for i in indices]
+     else:shots=[shots[round(i*12/(count-1))] for i in range(count)]
+    starts=[1]
+    for i,row in enumerate(shots[1:],1):
+     target=round(1+i*end/len(shots))
+     starts.append(min(grid,key=lambda k:abs(k-target)-5*strength[k]))
+    starts.append(end+1)
+    shots=[(starts[i],starts[i+1]-1,*row[2:]) for i,row in enumerate(shots)]
+    if animals:
+     # Follow the lead animal during a short insert at the first musical break.
+     start=min(grid,key=lambda g:abs(g-56))
+     stop=min(grid,key=lambda g:abs(g-130))
+     if stop-start>=27:
+      z={'STAG':1.03,'CRATER':1.38,'SAVANNA':2.0}[world]
+      def follow(f):
+       x=-3.4+(f-1)*.031
+       return (x+1,3.32,z+.84),(x+.28,7.8,z)
+      p,a=follow(start);q,z2=follow(stop-1)
+      original=shots[0]
+      shots[0]=(1,start-1,original[2],original[3],original[4],original[5],original[6],original[7])
+      shots=[shots[0],(start,stop-1,'Wildlife crossing',p,q,a,z2,17 if world=='SAVANNA' else 24)]+[(max(t,stop),last,*rest) for t,last,*rest in shots[1:] if last>=stop+12]
+      if len(shots)>2 and shots[2][0]>stop:shots[2]=(stop,*shots[2][1:])
+    for first,last,title,p,q,a,z,lens in shots:
+     s.timeline_markers.new(title,frame=first)
+     if animals:
+      cam.data.clip_start=3.05 if title=='Wildlife crossing' else .05
+      for boundary in (first,last):cam.data.keyframe_insert('clip_start',frame=boundary)
+     for f,loc,aim in [(first,p,a),(last,q,z)]:
+      cam.location=loc;cam.rotation_euler=(V(aim)-V(loc)).to_track_quat('-Z','Y').to_euler()
+      cam.data.lens=lens;cam.data.keyframe_insert('lens',frame=f)
+      cam.data.dof.focus_distance=(V(aim)-V(loc)).length;cam.data.keyframe_insert('dof.focus_distance',frame=f)
+      for prop in ('location','rotation_euler'):cam.keyframe_insert(prop,frame=f)
+    for block in [cam,cam.data]:
+     for fc in block.animation_data.action.fcurves:
+      for k in fc.keyframe_points:k.interpolation='CONSTANT' if k.co.x in [x[1] for x in shots] else 'LINEAR'
+    
+    s.frame_set(1)
+
+
