@@ -1,7 +1,8 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(0,7,0), "blender":(4,3,0), "category":"Animation",
+           "version":(0,9,0), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
-import bpy, os
+import bpy, os, uuid, shutil
+from . import delivery
 from bpy.props import StringProperty, IntProperty, BoolProperty, EnumProperty
 from . import stage, worlds
 
@@ -10,10 +11,15 @@ from .pulse import analyse
 import bpy.utils.previews
 _thumbs=None
 
+BUNDLED = os.path.isfile(worlds.image_path("CRATER"))
+
 class Settings(bpy.types.PropertyGroup):
+    dynamics: bpy.props.FloatProperty(name="Body and clothing",default=1,min=0,max=1.35,description="Spring response baked at generation. Zero restores the original choreography")
+    wind: bpy.props.FloatProperty(name="Wind strength",default=1,min=0,max=1.5,description="Grass, flowers and clothing")
     circle: BoolProperty(name="Circular stage",default=False)
     spotlight: BoolProperty(name="Performer close-ups",default=True)
-    world: EnumProperty(name="Video template",items=worlds.ITEMS,default="CRATER")
+    world: EnumProperty(name="Video template",items=worlds.ITEMS,default="CRATER" if BUNDLED else "CLASSIC")
+    backdrop: StringProperty(name="Your landscape",subtype='FILE_PATH')
     song: StringProperty(name="Music",subtype='FILE_PATH')
     intro: StringProperty(name="Optional intro",subtype='FILE_PATH')
     seconds: IntProperty(name="Intro seconds",default=6,min=1,max=60)
@@ -22,7 +28,8 @@ class Settings(bpy.types.PropertyGroup):
     bpm: IntProperty(name="BPM",default=110,min=60,max=200)
     crowd: IntProperty(name="Spectators",default=13,min=0,max=13)
     effects: BoolProperty(name="Color bursts",default=True)
-    size: EnumProperty(name="Resolution",items=[(str(h),str(h)+'p','') for h in (720,1080,1440,2160)])
+    aspect: EnumProperty(name="Canvas",items=[('WIDE','Landscape 16:9','YouTube'),('TALL','Portrait 9:16','Reels and Shorts'),('SQUARE','Square 1:1','Social feed')])
+    size: EnumProperty(name="Resolution",items=[(str(h),str(h)+'p','') for h in (360,720,1080,1440,2160)],default="720")
     samples: EnumProperty(name="EEVEE samples",items=[(str(i),str(i),'') for i in (1,4,16,64)],default='4')
     output: StringProperty(name="MP4",subtype='FILE_PATH',default=os.path.expanduser("~/RhythmScape.mp4"))
     result: StringProperty()
@@ -34,14 +41,21 @@ def strips(editor):
 
 def generate(ctx, opts, path, end, bpm, grid,energy,bass,accents):
     intro = os.path.abspath(bpy.path.abspath(opts.intro)) if opts.intro else None
-    if intro and (not os.path.isfile(intro) or opts.size!='720'):
-        raise ValueError("Use an existing intro clip and 720p. Clear intro for higher resolutions.")
+    if intro and (not os.path.isfile(intro) or opts.size!='720' or opts.aspect!='WIDE'):
+        raise ValueError("Use an existing intro clip and landscape 720p. Clear intro for higher resolutions.")
     output = os.path.abspath(bpy.path.abspath(opts.output))
     if os.path.exists(output):
         raise ValueError("Choose a new output filename to preserve the previous render")
     if not output.lower().endswith('.mp4') or os.path.realpath(output) in [
             os.path.realpath(p) for p in (path,intro) if p]:
         raise ValueError("Choose a separate .mp4 output")
+    delivery.validate_output(output)
+    if opts.world != 'CLASSIC' and (opts.backdrop or not BUNDLED):
+        image = os.path.abspath(bpy.path.abspath(opts.backdrop))
+        if not os.path.isfile(image) or not image.lower().endswith(('.jpg','.jpeg','.png','.webp')):
+            raise ValueError('Select a landscape JPG, PNG or WebP for this stage')
+    else:
+        image = ''
     original_scene = ctx.window.scene
     master = bpy.data.scenes.new("RhythmScape • Music video")
     concert = bpy.data.scenes.new("RhythmScape • Festival")
@@ -64,15 +78,24 @@ def generate(ctx, opts, path, end, bpm, grid,energy,bass,accents):
                 1280/clip.elements[0].orig_width,720/clip.elements[0].orig_height)
         ctx.window.scene = concert
         active=[(f-offset,a) for f,a in zip(grid,accents) if offset<f<=end]
+        concert["rs_wind"]=opts.wind
+        concert["rs_dynamics"]=opts.dynamics
+        concert["rs_shape"] = opts.aspect
+        if image: concert["rs_image"] = image
         stage.build(concert,[f for f,a in active],end-offset,opts.crowd,opts.effects,
                     energy[offset:],bass[offset:],[a for f,a in active],opts.style,opts.world,opts.spotlight,opts.circle)
         for scene in (concert,master):
             r = scene.render
             r.engine = 'BLENDER_EEVEE_NEXT'
-            r.resolution_y = int(opts.size)
-            r.resolution_x = int(opts.size)*16//9
+            r.resolution_x,r.resolution_y = dimensions(opts)
             r.resolution_percentage = 100
             scene.eevee.taa_render_samples = int(opts.samples)
+        master["rs_id"] = str(uuid.uuid4())
+        master["rs_output"] = output
+        master["rs_end"] = end
+        if opts.aspect!='WIDE':
+            concert.camera.data.sensor_fit='VERTICAL'
+            concert.camera.data.sensor_height=23 if opts.aspect=="SQUARE" else 25
         master.view_settings.view_transform = 'Standard'
         music = seq.new_sound("Original music",path,1,1)
         music.sound.pack()
@@ -101,6 +124,12 @@ def generate(ctx, opts, path, end, bpm, grid,energy,bass,accents):
         raise
 
 
+def dimensions(o):
+    h=int(o.size)
+    w=h*16//9
+    return {'WIDE':(w,h),'TALL':(h,w),'SQUARE':(h,h)}[o.aspect]
+
+
 class Build(bpy.types.Operator):
     bl_idname = "rhythmscape.generate"
     bl_label = "Generate music video"
@@ -112,6 +141,8 @@ class Build(bpy.types.Operator):
             path = os.path.abspath(bpy.path.abspath(opts.song))
             if not os.path.isfile(path):
                 raise ValueError("Select an audio file first")
+            if not self.analyze_only:
+                delivery.validate_output(os.path.abspath(bpy.path.abspath(opts.output)))
             end,bpm,grid,energy,bass,accents = analyse(path,0 if opts.automatic else opts.bpm)
             opts.result = f"{bpm:.1f} BPM • {end} frames • {len(grid)} beats"
             if not self.analyze_only:
@@ -136,17 +167,22 @@ class Panel(bpy.types.Panel):
     def draw(self,ctx):
         ui = self.layout
         o = ctx.window_manager.rhythmscape
+        ui.label(text="01   Soundtrack",icon='SOUND')
         ui.prop(o,'song')
         ui.prop(o,'automatic')
         if not o.automatic:ui.prop(o,'bpm')
         box=ui.box()
-        box.label(text="Scenic video template",icon='WORLD')
+        box.label(text="02   Environment",icon='WORLD')
         box.prop(o,'world',text='')
         if o.world!='CLASSIC':
             scene=worlds.WORLDS[o.world]
-            if _thumbs and o.world in _thumbs:
+            box.prop(o,'backdrop')
+            if not BUNDLED and not o.backdrop:
+                box.label(text="Choose your own 16:9 image",icon='INFO')
+            if not o.backdrop and _thumbs and o.world in _thumbs:
                 box.template_icon(icon_value=_thumbs[o.world].icon_id,scale=6)
             box.label(text=scene[3].title()+'  /  '+scene[6].title())
+        ui.label(text='03   Performance',icon='ARMATURE_DATA')
         ui.prop(o,'circle')
         ui.prop(o,'spotlight')
         ui.prop(o,'style')
@@ -154,18 +190,46 @@ class Panel(bpy.types.Panel):
         if o.result: ui.label(text=o.result)
         ui.prop(o,'intro')
         if o.intro: ui.prop(o,'seconds')
-        for key in ('crowd','effects','size','samples','output'):
+        physics=ui.box()
+        physics.label(text="Secondary motion",icon='PHYSICS')
+        physics.prop(o,'dynamics',slider=True)
+        physics.prop(o,'wind',slider=True)
+        for key in ('crowd','effects'):
             ui.prop(o,key)
-        ui.operator(Build.bl_idname,icon='ARMATURE_DATA')
-        ui.operator(Build.bl_idname,text="Generate and render MP4",icon='RENDER_ANIMATION').export_now=True
-        if "beat_frames" in ctx.scene:
-            ui.operator("render.render",text="Render MP4",icon='RENDER_ANIMATION').animation=True
+        box=ui.box()
+        box.label(text="04   Delivery",icon='OUTPUT')
+        for key in ('aspect','size','samples','output'):
+            box.prop(o,key)
+        w,h=dimensions(o)
+        box.label(text=f"{w} × {h}  •  30 fps")
+        if o.intro and (o.aspect!='WIDE' or o.size!='720'):
+            box.label(text="Intro requires landscape 720p",icon='ERROR')
+        if o.size=='360':
+            box.label(text="Draft size • try 1 sample")
+        box.operator(Build.bl_idname,text="Build editable project",icon='ARMATURE_DATA')
+        box.operator(Build.bl_idname,text="Build + direct MP4",icon='RENDER_ANIMATION').export_now=True
+        if 'rs_id' in ctx.scene:
+            s=ctx.scene
+            box=ui.box()
+            box.label(text="Active project • resumable",icon='FILE_MOVIE')
+            box.label(text=os.path.basename(s['rs_output']))
+            box.label(text=f"{s.render.resolution_x} × {s.render.resolution_y} • {s.frame_end} frames")
+            try:
+                free=shutil.disk_usage(os.path.dirname(s['rs_output'])).free/2**30
+                raw=s.render.resolution_x*s.render.resolution_y*3*s.frame_end/2**30
+                box.label(text=f"{free:.1f} GiB free • {raw:.1f} GiB raw RGB",icon='ERROR' if free<raw else 'INFO')
+            except OSError:
+                box.label(text="Check output drive",icon='ERROR')
+            box.label(text="Save .blend before rendering")
+            box.operator(delivery.Delivery.bl_idname,icon='RENDER_ANIMATION')
+            box.operator(delivery.Delivery.bl_idname,text='Assemble MP4',icon='FILE_MOVIE').finish=True
+            box.operator(delivery.Delivery.bl_idname,text='New cache after edits').fresh=True
 
 
-classes = (Settings,Build,Panel)
+classes = (Settings,Build,delivery.Delivery,Panel)
 def register():
     global _thumbs
-    if not bpy.app.background:
+    if BUNDLED and not bpy.app.background:
         _thumbs=bpy.utils.previews.new()
         for key,(_,image,cell,*_) in worlds.WORLDS.items():
             filename=(str(image) if cell is None else 'm'+str(cell))+'.jpg'

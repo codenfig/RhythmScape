@@ -47,7 +47,9 @@ def build(key,s,end,obj,mat,face,finish,orb,tube,motion,anim,greens,wood,cream,r
         sun.data.color=(1,.8,.63);sun.data.keyframe_insert('color',frame=end)
     # A curved panorama stays in world space. The camera passes through
     # physical depth layers without moving the mountains with the performers.
-    image=bpy.data.images.load(image_path(key),check_existing=True)
+    custom=s.get('rs_image')
+    image=bpy.data.images.load(custom or image_path(key),check_existing=not bool(custom))
+    if not image.size[0]:raise ValueError("Cannot decode this landscape image")
     if not image.packed_file:image.pack()
     panorama=bpy.data.materials.new(title+' • horizon')
     panorama.use_nodes=True
@@ -67,6 +69,7 @@ def build(key,s,end,obj,mat,face,finish,orb,tube,motion,anim,greens,wood,cream,r
     if key=='CRATER':y0,h=.54,.46
     if key=='SAVANNA':y0,h=.49,.51
     if key=='STAG':x0,w=.365,.635
+    if custom:x0,y0,w,h=0,0,1,1
     uv=[]
     def column(i):
         a=i*pi/72
@@ -77,7 +80,8 @@ def build(key,s,end,obj,mat,face,finish,orb,tube,motion,anim,greens,wood,cream,r
     for i in range(-72,72):
         x,y,v=column(i);xx,yy,vv=column(i+1)
         bottom=-3 if key in ('CRATER','SAVANNA') else -27
-        face([(x,y,bottom),(xx,yy,bottom),(xx,yy,37),(x,y,37)],panorama)
+        top=37 if s.get("rs_shape","WIDE")=="WIDE" else 56
+        face([(x,y,bottom),(xx,yy,bottom),(xx,yy,top),(x,y,top)],panorama)
         uv.extend([(v,y0),(vv,y0),(vv,y0+h),(v,y0+h)])
     wall=finish(title+' • curved scenery')
     wall.visible_shadow=False
@@ -182,9 +186,8 @@ def build(key,s,end,obj,mat,face,finish,orb,tube,motion,anim,greens,wood,cream,r
         face([(x-.04,y,0),(x+.04,y,0),(x+.065,y,z)],rng.choice(greens))
         if i%3==0:orb((x+.065,y,z),.057,.048,.085,rng.choice([rose,accent,cream,gold]),5,3)
     plants=finish('Wildflower drift')
-    plants.shape_key_add(name='Rooted');bend=plants.shape_key_add(name='Wind')
-    for p in bend.data:p.co.x+=p.co.z*.3*sin(p.co.x*.7+p.co.y)
-    anim(plants.data.shape_keys,'key_blocks["Wind"].value',0,[1,41,89],[0,1,0],True)
+    from .dynamics import vegetation
+    vegetation(plants,end,.35,s.get("rs_wind",1),anim)
     # Trees at the edges frame the stage while leaving a view through the center.
     for sign in ([-1,1] if num<13 else []):
         for j in range(6 if tone=='forest' else 3):
@@ -256,13 +259,7 @@ def build(key,s,end,obj,mat,face,finish,orb,tube,motion,anim,greens,wood,cream,r
     # Wind moves leaf tips and seed heads, leaving the bases fixed.
     def wind(name,amount):
         plant=finish(name)
-        plant.shape_key_add(name='Still')
-        keyframe=plant.shape_key_add(name='Breeze')
-        keyframe.slider_min=-1
-        for pt in keyframe.data:
-            x,y,z=pt.co
-            pt.co.x+=max(0,z)*amount*(.53+.47*sin(1.8*x+.7*y))
-        anim(plant.data.shape_keys,'key_blocks["Breeze"].value',0,[1,29,50,87,109],[0,1,.28,-.6,0],True)
+        vegetation(plant,end,amount,s.get("rs_wind",1),anim)
     ochre=mat('Seed heads','efb74f')
     reed=mat('Reeds','b88136' if key=='SAVANNA' else '78882c')
     bark=mat('Acacia bark','543421')

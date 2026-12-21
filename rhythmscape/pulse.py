@@ -6,12 +6,16 @@ import subprocess
 import numpy as np
 
 
-def analyse(path, override=0):
+def ffmpeg():
     exe = shutil.which("ffmpeg") or next((p for p in (
         "/usr/local/bin/ffmpeg", "/opt/homebrew/bin/ffmpeg", "/opt/local/bin/ffmpeg"
     ) if os.access(p, os.X_OK)), None)
     if not exe:
         raise ValueError("FFmpeg not found. Ensure Blender can access its executable.")
+    return exe
+
+def analyse(path, override=0):
+    exe = ffmpeg()
     result = subprocess.run([exe, "-v", "error", "-nostdin", "-i", path,
                              "-map", "0:a:0", "-ac", "1", "-ar", "8000", "-f", "f32le", "-"],
                             capture_output=True)

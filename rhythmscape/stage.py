@@ -4,6 +4,9 @@ from math import sin,cos,pi,tau,sqrt,atan2
 from mathutils import Vector as V, Matrix
 
 def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style="AUTO",world="CLASSIC",spotlight=True,circle=False):
+    from . import dynamics
+    physics=s.get("rs_dynamics",1)
+    wind_scale=s.get("rs_wind",1)
     s["circle"]=circle
     animals=world in ("STAG","CRATER","SAVANNA")
     scenic=world!="CLASSIC"
@@ -249,9 +252,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       for j in range(5):orb((x+.12+.085*cos(tau*j/5),y+.1+.085*sin(tau*j/5),z),.075,.073,.05,m,4,2)
       orb((x+.12,y+.1,z+.05),.064,.06,.04,gold,5,3)
     grass=finish('Wildflower bank')
-    grass.shape_key_add(name='Calm');wind=grass.shape_key_add(name='Breeze')
-    for p in wind.data:p.co.x+=p.co.z*.27*sin(p.co.y*.86+p.co.x*.42)
-    anim(grass.data.shape_keys,'key_blocks["Breeze"].value',0,[1,23,60,82],[0,1,.24,0],True)
+    dynamics.vegetation(grass,end,.34,wind_scale,anim)
     group('03 • The gathering')
     if not scenic:
      for i in range(12):
@@ -341,6 +342,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      root.location=(x,y,0);root.scale=(size,)*3;root.rotation_euler.z=heading
      if music:drum(x+.53*size*sin(heading),y-.53*size*cos(heading),size,idx%2)
      # All unposed parts use the same local origin and are attached to a bone.
+     parts={}
      bone='Chest'
      skirt((0,0,0),[(-.08,.21,.166,navy),(-.06,.21,.166,ivory),(-.04,.211,.166,main),(.29,.237,.163,accent),(.314,.237,.163,main),(.435,.232,.149,main),(.5,.12,.11,accent),(.526,.106,.097,accent)],24)
      pillar((0,0,.45),.18,.084,skincol)
@@ -438,19 +440,25 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        bone=name+str(h)
        tube((0,0,0),(0,length,0),width,width*.83,colr)
        orb((0,0,0),width,width,width,colr)
+       begin=len(verts)
        if name=='Forearm':
         tube((0,.244,0),(0,.282,0),.058,.058,main)
        if name=='Arm':
         tube((0,0,0),(0,.128,0),.087,.08,main)
         tube((0,.105,0),(0,.129,0),.083,.082,accent)
         tube((0,.126,0),(0,.134,0),.083,.082,ivory)
+       if name in ('Arm','Forearm'):
+        parts[('Sleeve' if name=='Arm' else 'Cuff')+str(h)]=range(begin,len(verts))
       bone='Hand'+str(h)
       orb((0,0,0),.067,.095,.045,skincol)
       bone='Shoe'+str(h)
       orb((0,-.051,-.055),.099,.16,.04,ivory,12,6)
       orb((0,-.064,-.013),.094,.148,.065,main,12,6)
+      begin=len(verts)
       for lace in range(3):
-       tube((-.045,-.115+lace*.023,.039),(.045,-.115+lace*.023,.039),.006,.006,ivory,6)
+       for side in (-1,1):tube((0,-.115+lace*.023,.043),(side*.045,-.115+lace*.023,.039),.006,.006,ivory,6)
+      parts['Lace'+str(h)]=range(begin,len(verts))
+     for part in ('Chest','Fabric','Thigh1','Thigh-1'):parts[part]=groups[part]
      bone=None
      names=list(groups)
      mesh=finish('Pop crew • %02d'%idx)
@@ -473,7 +481,11 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      orb((x,y,.012),.47*size,.29*size,.009,shadow,12,3);finish('Grounding')
      phase=idx*1.94
      times=sorted(set(list(range(1,end+1,4))+[f for f in grid if 1<=f<=end]+[end]))
+     if physics:
+      times=sorted(set(times).union(range(1,end+1,2)))
      samples={name:[] for name in names}
+     body=velocity=0.
+     previous=1
      def pose(name,p,rot=None,stretch=1):
       if rot is None:rot=Matrix.Identity(3).to_quaternion()
       if samples[name] and sum(a*b for a,b in zip(samples[name][-1][3:7],rot))<0:rot.negate()
@@ -494,9 +506,18 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       if move=='REST':power*=.16
       spring=(.5-.5*cos(2*t))
       high=0 if music else spring**3*max(0,drive-.43)*(.32 if role=='dance' else .08)*(1 if move=="BOUNCE" else .06)
+      compression=0
+      if physics:
+       high,compression=dynamics.flight(f,beat,grid,energy,role,move,size)
       sway=(.038 if music else .09)*sin(t+.17*sin(phase))*power
-      hips=V((sway,.006,.887+power*(.076*spring-.048)+high))
+      hips=V((sway,.006,.887+power*(.076*spring-.048)+high-physics*compression))
       roll=.122*sin(t+.25*sin(phase))*power
+      if physics:
+       for tick in range(4*(f-previous)):
+        velocity+=(210*(roll-body)-16*velocity)/120
+        body+=velocity/120
+       previous=f
+       roll+=physics*.56*(body-roll)
       pose('Chest',hips,Matrix.Rotation(roll,3,'Y').to_quaternion())
       pose('Fabric',hips,Matrix.Rotation(.11*power*sin(turn-.55),3,'Y').to_quaternion())
       pose('Head',hips+V((roll*.55,0,.718+.023*power*sin(2*t))), (Matrix.Rotation(.21*power*sin(turn*.53),3,'Z')@Matrix.Rotation(.126*power*cos(t*2),3,'X')).to_quaternion())
@@ -531,6 +552,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
          hand=(hips+V((h*.355,-.23,.26))).lerp(hand,amount)
        elbow=solve(shoulder,hand,V((h*.7,.17,-1)),.325)
        link('Arm'+str(h),shoulder,elbow,.326);link('Forearm'+str(h),elbow,hand,.326);pose('Hand'+str(h),hand)
+     if physics:dynamics.clothing(mesh,parts,times,samples,idx,dress,wind_scale,physics,anim)
      for name,rows in samples.items():
       prefix='pose.bones["'+name+'"].'
       for prop,count,start in [('location',3,0),('rotation_quaternion',4,3),('scale',1,7)]:
