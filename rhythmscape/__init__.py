@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(0,9,5), "blender":(4,3,0), "category":"Animation",
+           "version":(0,9,6), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery
@@ -18,7 +18,10 @@ class Settings(bpy.types.PropertyGroup):
     wind: bpy.props.FloatProperty(name="Wind strength",default=1,min=0,max=1.5,description="Trees, grass, flowers and clothing")
     circle: BoolProperty(name="Circular stage",default=False)
     spotlight: BoolProperty(name="Performer close-ups",default=True)
-    show_templates: BoolProperty(name="Show all templates",default=True)
+    music_open: BoolProperty(name="Voice and tempo",default=False)
+    cast_open: BoolProperty(name="Dance and effects",default=False)
+    scene_open: BoolProperty(name="Background and intro",default=False)
+    render_open: BoolProperty(name="Render options",default=False)
     world: EnumProperty(name="Video template",items=worlds.ITEMS,default="CRATER" if BUNDLED else "CLASSIC")
     backdrop: StringProperty(name="Your landscape",subtype='FILE_PATH')
     singing: EnumProperty(name="Lip sync",items=[('LEAD','Lead singer','Front performer'),('GROUP','All dancers','Group vocals'),('OFF','Off','Instrumental')])
@@ -192,7 +195,7 @@ class Analyze(bpy.types.Operator):
 
 class Export(bpy.types.Operator):
     bl_idname="rhythmscape.export_video"
-    bl_label="Generate and render MP4"
+    bl_label="Create MP4"
     bl_description="Build a new project and start rendering to the selected MP4 file"
     def execute(self,ctx):
         return run_build(self,ctx,'EXPORT')
@@ -221,7 +224,6 @@ class ChooseTemplate(bpy.types.Operator):
     def execute(self,context):
         o=context.window_manager.rhythmscape
         o.world=self.template
-        o.show_templates=False
         for window in context.window_manager.windows:
             for area in window.screen.areas:
                 if area.type=='VIEW_3D':
@@ -232,76 +234,76 @@ class ChooseTemplate(bpy.types.Operator):
 
 class Panel(bpy.types.Panel):
     bl_idname = "RHYTHMSCAPE_PT_music"
-    bl_label = "RhythmScape 0.9.5"
+    bl_label = "RhythmScape 0.9.6"
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
     bl_category = 'RhythmScape'
     def draw(self,ctx):
         ui = self.layout
         o = ctx.window_manager.rhythmscape
-        box=ui.box()
-        box.label(text="01   Video template")
-        box.prop(o,'world',text="Template")
-        box.operator(ChooseTemplate.bl_idname,text="Search 21 templates",icon='VIEWZOOM')
-        box.prop(o,'show_templates',toggle=True)
-        if o.show_templates:
-            options=box.column(align=True)
-            options.operator_context='EXEC_DEFAULT'
-            for key,title,_ in worlds.ITEMS:
-                options.operator(ChooseTemplate.bl_idname,text=title,depress=o.world==key).template=key
-        if o.world!='CLASSIC' and o.backdrop:
-            box.label(text="Custom image overrides scenery",icon='INFO')
+        ui.use_property_decorate=False
+        ui.prop(o,'song',text='Song')
+        row=ui.row(align=True)
+        row.prop(o,'world',text='Template')
+        row.operator_context='INVOKE_DEFAULT'
+        row.operator(ChooseTemplate.bl_idname,text='',icon='VIEWZOOM')
         if o.world!='CLASSIC':
-            scene=worlds.WORLDS[o.world]
-            box.prop(o,'backdrop')
-            if not BUNDLED and not o.backdrop:
-                box.label(text="Choose your own 16:9 image",icon='INFO')
-            if not o.backdrop and _thumbs and o.world in _thumbs:
-                box.template_icon(icon_value=_thumbs[o.world].icon_id,scale=6)
-            box.label(text=scene[3].title()+'  /  '+scene[6].title())
-        ui.label(text="02   Soundtrack",icon='SOUND')
-        ui.prop(o,'song')
-        ui.prop(o,'singing')
-        if o.singing!='OFF':
-            ui.prop(o,'vocals')
-            ui.prop(o,'lyrics')
-            ui.label(text='Optional vocal track and .lrc')
-
-        ui.prop(o,'automatic')
-        if not o.automatic:ui.prop(o,'bpm')
-        ui.label(text='03   Performance',icon='ARMATURE_DATA')
-        ui.prop(o,'circle')
-        ui.prop(o,'spotlight')
-        ui.prop(o,'style')
-        ui.operator(Analyze.bl_idname,icon='SOUND')
-        if o.result: ui.label(text=o.result)
-        ui.prop(o,'intro')
-        if o.intro: ui.prop(o,'seconds')
-        physics=ui.box()
-        physics.label(text="Secondary motion",icon='PHYSICS')
-        physics.prop(o,'dynamics',slider=True)
-        physics.prop(o,'wind',slider=True)
-        for key in ('crowd','effects'):
-            ui.prop(o,key)
-        box=ui.box()
-        box.label(text="04   Delivery",icon='OUTPUT')
-        for key in ('aspect','size','samples','output'):
-            box.prop(o,key)
+            if o.backdrop:
+                ui.prop(o,'backdrop',text='Custom image')
+            elif not BUNDLED:
+                ui.prop(o,'backdrop',text='Landscape')
+            elif _thumbs and o.world in _thumbs:
+                row=ui.row()
+                row.alignment='CENTER'
+                row.template_icon(icon_value=_thumbs[o.world].icon_id,scale=4)
+        ui.prop(o,'output',text='Save to')
+        ui.prop(o,'size',text='Resolution')
         w,h=dimensions(o)
-        box.label(text=f"{w} × {h}  •  30 fps")
+        ui.label(text=f"{w} × {h}  •  30 fps")
         if o.intro and (o.aspect!='WIDE' or o.size!='720'):
-            box.label(text="Intro requires landscape 720p",icon='ERROR')
-        if o.size=='360':
-            box.label(text="Draft size • try 1 sample")
-        row=box.row()
+            ui.label(text='Intro needs landscape 720p',icon='ERROR')
+        row=ui.row()
         row.scale_y=1.5
         row.operator(Export.bl_idname,icon='RENDER_ANIMATION')
-        box.operator(Build.bl_idname,text="Build project only",icon='ARMATURE_DATA')
-        if o.result:box.label(text=o.result)
+        if o.result:
+            import textwrap
+            for line in textwrap.wrap(o.result,width=max(18,int(ctx.region.width/8))):
+                ui.label(text=line)
+        ui.separator()
+
+        def expand(key):
+            opened=getattr(o,key)
+            ui.prop(o,key,emboss=False,icon='TRIA_DOWN' if opened else 'TRIA_RIGHT')
+            return opened
+
+        if expand('music_open'):
+            box=ui.box()
+            box.prop(o,'singing')
+            if o.singing!='OFF':
+                box.prop(o,'vocals')
+                box.prop(o,'lyrics')
+            box.prop(o,'automatic')
+            if not o.automatic:box.prop(o,'bpm')
+            box.operator(Analyze.bl_idname,icon='SOUND')
+        if expand('cast_open'):
+            box=ui.box()
+            for key in ('style','crowd','effects','circle','spotlight','dynamics','wind'):
+                box.prop(o,key)
+        if expand('scene_open'):
+            box=ui.box()
+            if o.world!='CLASSIC' and BUNDLED and not o.backdrop:
+                box.prop(o,'backdrop',text='Custom image')
+            box.prop(o,'intro')
+            if o.intro:box.prop(o,'seconds')
+        if expand('render_open'):
+            box=ui.box()
+            box.prop(o,'aspect')
+            box.prop(o,'samples')
+            box.operator(Build.bl_idname,text="Build project only",icon='ARMATURE_DATA')
         if 'rs_id' in ctx.scene:
             s=ctx.scene
             box=ui.box()
-            box.label(text="Active project • resumable",icon='FILE_MOVIE')
+            box.label(text="Resume saved frames",icon='FILE_MOVIE')
             box.label(text=os.path.basename(s['rs_output']))
             box.label(text=f"{s.render.resolution_x} × {s.render.resolution_y} • {s.frame_end} frames")
             try:
