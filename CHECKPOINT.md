@@ -4,6 +4,7 @@
 - [ ] Test direct and resumable export on Blender 4.5 LTS EEVEE, including interruption, timing, audio sync and portrait output.
 - [x] Add dependency checks and setup help and short preview.
 - [x] Add progress and ETA for resumable frames.
+- [x] Add opt-in Light and Automatic profiles and test their caps without mutating settings.
 - [ ] Benchmark Intel Mac settings.
 - [ ] Verify English and Swahili controls and thumbnails, wardrobe, character appearance, dance and lip sync in rendered clips.
 - [ ] Test semantic lyric direction and multiple locations per song with manual overrides.
@@ -12,7 +13,12 @@
 
 ## Resume here
 
-Start from current main. Next verify the progress UI on Blender 4.5 EEVEE and benchmark Intel Mac settings. tests/progress.py verified Blender 4.3.2 frame writes, resume and simulated cancellation. Run tests/preview.py in Blender background mode like recovery.py. Its portrait encode uses a sequencer color strip and packed audio. Nested scene cancellation is simulated. Actual nested EEVEE rendering and Whisper transcription remain unverified. Run tests/recovery.py as described in its docstring with FFmpeg and ffprobe available. The first check covers a synthetic frame sequence and packed WAV in Blender 4.3.2, including a simulated FFmpeg failure. It does not establish EEVEE compatibility. Test direct export separately.
+Start from current main. Next implement English/Swahili panel controls and wardrobe choices if Mac testing is still unavailable. Blender 4.5 EEVEE progress UI and Intel Mac benchmarking remain open.
+
+Run tests/profile.py with Blender background mode and factory defaults. In one sequential Blender 4.3.2 Linux run with a synthetic six-second portrait project, Custom (16 samples, 13 spectators) had 543564 mesh vertices and Light (4 samples, 4 spectators) had 462851. Build times were 54.04 and 116.57 seconds respectively in the same process with both projects retained. This is not a render speed measurement. No speedup established.
+
+For hardware validation save separate masters from the same song and seed, one per profile, with identical resolution. On Blender 4.5 LTS on an Intel Mac run each in a fresh process with blender -b project.blend --python-exit-code 1 -P tests/benchmark.py. Compare repeated runs in alternating order. Record Mac model, GPU, RAM, OS, Blender version, timing, visible aliasing and errors. The script measures concert frames without encoding. Verify complete MP4 playback, progress UI and cancellation separately.
+ tests/progress.py verified Blender 4.3.2 frame writes, resume and simulated cancellation. Run tests/preview.py in Blender background mode like recovery.py. Its portrait encode uses a sequencer color strip and packed audio. Nested scene cancellation is simulated. Actual nested EEVEE rendering and Whisper transcription remain unverified. Run tests/recovery.py as described in its docstring with FFmpeg and ffprobe available. The first check covers a synthetic frame sequence and packed WAV in Blender 4.3.2, including a simulated FFmpeg failure. It does not establish EEVEE compatibility. Test direct export separately.
 
 ## Distribution review
 

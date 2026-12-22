@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,3), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,4), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery, studio, progress
@@ -53,6 +53,10 @@ class Settings(bpy.types.PropertyGroup):
     effects: BoolProperty(name="Beat VFX",default=True)
     aspect: EnumProperty(name="Canvas",items=[('WIDE','Landscape 16:9','YouTube'),('TALL','Portrait 9:16','Reels and Shorts'),('SQUARE','Square 1:1','Social feed')])
     size: EnumProperty(name="Resolution",items=[(str(h),str(h)+'p','') for h in (360,720,1080,1440,2160)],default="720")
+    budget: EnumProperty(name="Render profile",default="CUSTOM",items=[
+        ("CUSTOM","Custom","Keep selected samples and crowd"),
+        ("AUTO","Automatic","Use Light on macOS x86_64, including Rosetta"),
+        ("LIGHT","Light","Limit EEVEE to 4 samples and 4 spectators without changing resolution")])
     samples: EnumProperty(name="EEVEE samples",items=[(str(i),str(i),'') for i in (1,4,16,64)],default='4')
     output: StringProperty(name="MP4",subtype='FILE_PATH',default=os.path.expanduser("~/RhythmScape.mp4"))
     result: StringProperty()
@@ -126,14 +130,15 @@ def generate(ctx, opts, path, end, bpm, grid,energy,bass,accents):
                 if image:world=opts.world
             master['storyboard']=json.dumps(story)
             master['direction']=story['theme']+' / '+world+' / '+actor
-        stage.build(concert,[f for f,a in active],end-offset,opts.crowd,opts.effects,
+        samples,crowd=studio.budget(opts)
+        stage.build(concert,[f for f,a in active],end-offset,crowd,opts.effects,
                     energy[offset:],bass[offset:],[a for f,a in active],opts.style,world,opts.spotlight,opts.circle,opts.singing,singing_track,actor,opts.companion,fx,opts.glow,story)
         for scene in (concert,master):
             r = scene.render
             r.engine = 'BLENDER_EEVEE_NEXT'
             r.resolution_x,r.resolution_y = dimensions(opts)
             r.resolution_percentage = 100
-            scene.eevee.taa_render_samples = int(opts.samples)
+            scene.eevee.taa_render_samples = samples
         master["rs_id"] = str(uuid.uuid4())
         master["rs_output"] = output
         master["rs_end"] = end
@@ -267,7 +272,7 @@ class ChooseTemplate(bpy.types.Operator):
 
 class Panel(bpy.types.Panel):
     bl_idname = "RHYTHMSCAPE_PT_music"
-    bl_label = "RhythmScape Studio 1.1.3"
+    bl_label = "RhythmScape Studio 1.1.4"
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
     bl_category = 'RhythmScape'
@@ -303,6 +308,9 @@ class Panel(bpy.types.Panel):
         ui.prop(o,'size',text='Resolution')
         w,h=dimensions(o)
         ui.label(text=f"{w} × {h}  •  30 fps")
+        if o.budget!="CUSTOM":
+            samples,crowd=studio.budget(o)
+            ui.label(text=f"{samples} samples • {crowd} spectators")
         if o.intro and (o.aspect!='WIDE' or o.size!='720'):
             ui.label(text='Intro needs landscape 720p',icon='ERROR')
         row=ui.row()
@@ -344,6 +352,7 @@ class Panel(bpy.types.Panel):
         if expand('render_open'):
             box=ui.box()
             box.prop(o,'aspect')
+            box.prop(o,"budget")
             box.prop(o,'samples')
             box.operator(studio.CheckSetup.bl_idname,icon="INFO")
             box.operator(Build.bl_idname,text="Build project only",icon='ARMATURE_DATA')

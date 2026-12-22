@@ -111,3 +111,14 @@ class Preview(bpy.types.Operator):
         ctx.window_manager.rhythmscape.result='Saved '+str(target)
         self.report({'INFO'},'Saved '+str(target))
         return {'FINISHED'}
+
+
+def budget(options):
+    """Resolve caps without modifying the artist's requested settings."""
+    mode=getattr(options,'budget','CUSTOM')
+    light=mode=='LIGHT' or (mode=='AUTO' and platform.system()=='Darwin'
+                            and platform.machine() in ('x86_64','amd64'))
+    samples=int(options.samples)
+    if light:
+        return min(samples,4),min(options.crowd,4)
+    return samples,options.crowd

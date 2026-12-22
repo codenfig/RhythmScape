@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.3 Commercial Beta
+# RhythmScape Studio 1.1.4 Commercial Beta
 
-[Download RhythmScape Full 1.1.3 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.3.zip)
+[Download RhythmScape Full 1.1.4 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.4.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).\n\n## AI Director beta
 
@@ -133,3 +133,7 @@ Choose AI Story, supply timed lyrics and rebuild. Journey cues such as “We exp
 Build an editable project, save it, then choose Render or resume frames. Watch the sidebar for frame completion and estimated time remaining. The estimate starts after the first new frame and covers frame rendering only. Resume rechecks the cache. Choose Assemble MP4 to validate and encode. Direct export and preview use Blender’s own progress display.
 
 This development build has outstanding rights checks and has not been cleared for commercial distribution.
+
+### Render profiles in 1.1.4
+
+Choose Render options → Render profile before building. Custom preserves the previous behavior. Light limits EEVEE to four samples and four spectators. Smaller settings stay unchanged. Automatic uses Light when Blender reports macOS x86_64 (including Rosetta) and Custom elsewhere. This detection does not measure the GPU. Resolution, duration, lead performers and audio are unchanged. Expect fewer background characters and potentially more edge shimmer. The sidebar shows the effective settings. Rebuild to apply a profile, and use a new output name.

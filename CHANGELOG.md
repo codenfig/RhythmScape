@@ -1,6 +1,11 @@
 # RhythmScape Studio
 
  
+## 1.1.4 Commercial Beta
+
+- Add Custom, Automatic and Light render profiles. Cap background cast and samples on request without changing the chosen resolution.
+- Display effective settings and include profile regression and hardware benchmark scripts.
+
 ## 1.1.3 Commercial Beta
 
 - Show resumable render progress, remaining time and cancellation status.
