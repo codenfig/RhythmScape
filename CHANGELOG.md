@@ -1,6 +1,11 @@
 # RhythmScape Studio
 
  
+## 1.1.3 Commercial Beta
+
+- Show resumable render progress, remaining time and cancellation status.
+- Inventory bundled images and block commercial packaging when documentation is missing or stale.
+ 
 ## 1.1.2 Commercial Beta
 
 - Add Journey tracking shots, walking, lookout gestures and companion motion to AI Story. Hide other performers in adventure renders.

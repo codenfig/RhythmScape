@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.2 Commercial Beta
+# RhythmScape Studio 1.1.3 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -140,3 +140,9 @@ Choose Build project only, move the master playhead to the desired frame and cli
 ### Adventure shots in 1.1.2
 
 Choose AI Story, supply timed lyrics and rebuild. Journey cues such as “We explore the forest” or “Twende safari” can trigger a tracking shot. The lead walks forward, pauses, scans the landscape and points. Pip travels alongside when enabled. Other performers leave the render until the next shot. Use a scenic template and allow several seconds per line. The director combines short cues and splits longer walks into separate shots. This is a staged walk in the selected setting with a cut back to the music performance. Performance mode keeps the original dance routine.
+
+### Studio 1.1.3 beta
+
+Build an editable project, save it, then choose Render or resume frames. Watch the sidebar for frame completion and estimated time remaining. The estimate starts after the first new frame and covers frame rendering only. Resume rechecks the cache. Choose Assemble MP4 to validate and encode. Direct export and preview use Blender’s own progress display.
+
+This development build has outstanding rights checks and has not been cleared for commercial distribution.

@@ -1,8 +1,8 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,2), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,3), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
-from . import delivery, studio
+from . import delivery, studio, progress
 from bpy.props import StringProperty, IntProperty, BoolProperty, EnumProperty
 from . import stage, worlds
 
@@ -267,7 +267,7 @@ class ChooseTemplate(bpy.types.Operator):
 
 class Panel(bpy.types.Panel):
     bl_idname = "RHYTHMSCAPE_PT_music"
-    bl_label = "RhythmScape Studio 1.1.2"
+    bl_label = "RhythmScape Studio 1.1.3"
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
     bl_category = 'RhythmScape'
@@ -361,6 +361,10 @@ class Panel(bpy.types.Panel):
             except OSError:
                 box.label(text="Check output drive",icon='ERROR')
             box.label(text="Save .blend before rendering")
+            info=progress.summary(s)
+            if info:
+                box.progress(factor=info[0],text=info[1])
+                box.label(text=info[2])
             box.operator(delivery.Delivery.bl_idname,icon='RENDER_ANIMATION')
             box.operator(delivery.Delivery.bl_idname,text='Assemble MP4',icon='FILE_MOVIE').finish=True
             box.operator(delivery.Delivery.bl_idname,text='New cache after edits').fresh=True
@@ -379,8 +383,10 @@ def register():
                 print('RhythmScape thumbnail unavailable:',filename,error)
     for cls in classes: bpy.utils.register_class(cls)
     bpy.types.WindowManager.rhythmscape = bpy.props.PointerProperty(type=Settings)
+    progress.install(True)
 
 def unregister():
+    progress.install(False)
     global _thumbs
     if _thumbs is not None:
         bpy.utils.previews.remove(_thumbs)

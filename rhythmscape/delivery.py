@@ -8,6 +8,7 @@ import uuid
 from pathlib import Path
 import bpy
 from .pulse import ffmpeg
+from . import progress
 
 
 def validate_output(path):
@@ -139,9 +140,11 @@ class Delivery(bpy.types.Operator):
                 if missing:
                     raise ValueError(f'{missing} frames missing or incomplete. Resume first.')
                 encode(s,folder,out)
+                progress.reset()
                 self.report({'INFO'}, 'Saved '+str(out))
             elif missing:
                 self.report({'INFO'},f'{missing} frames remaining')
+                progress.start(s,missing)
                 result = bpy.ops.render.render('INVOKE_DEFAULT', animation=True)
                 if 'CANCELLED' in result:
                     raise ValueError('Blender could not start the render')
@@ -149,5 +152,6 @@ class Delivery(bpy.types.Operator):
                 self.report({'INFO'},'All frames ready. Choose Assemble MP4.')
             return {'FINISHED'}
         except Exception as exc:
+            if not bpy.app.is_job_running("RENDER"):progress.cancelled(s)
             self.report({'ERROR'},str(exc))
             return {'CANCELLED'}

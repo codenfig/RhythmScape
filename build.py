@@ -1,4 +1,5 @@
 """Build the Full installer and retire earlier versions in this directory."""
+import sys
 import ast
 from pathlib import Path
 import re
@@ -13,6 +14,12 @@ info = next(ast.literal_eval(node.value) for node in tree.body
 version = tuple(info["version"])
 name = "RhythmScape-Full-" + ".".join(map(str, version)) + ".zip"
 files = [addon / "README.md", *sorted(addon.glob("*.py"))]
+for notice in ("LICENSE","NOTICE.md"):
+    if (addon/notice).is_file(): files.append(addon/notice)
+if "--commercial" in sys.argv:
+    from release_check import issues
+    errors=list(issues())
+    if errors: raise SystemExit(f"Commercial build blocked by {len(errors)} documentation checks. Run python release_check.py")
 for folder, pattern, minimum in (("views", "*.webp", 15), ("thumbs", "*.jpg", 20)):
     assets = sorted((addon / folder).glob(pattern))
     if len(assets) < minimum:
