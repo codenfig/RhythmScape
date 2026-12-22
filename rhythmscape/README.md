@@ -1,4 +1,8 @@
-# RhythmScape 0.9.6 beta
+# RhythmScape 0.9.7 beta
+
+## Wildlife in 0.9.7
+
+Choose Baobab Sunset, Ngorongoro Dawn or Deer Hollow and generate a new scene to see the revised wildlife. Previously generated scenes keep their original meshes. The animals use procedural coat patterns, articulated limbs and species-specific walk cycles.
 
 In the 3D Viewport press N → RhythmScape → Video template. Choose a landscape from the Template dropdown or press F3 and search for RhythmScape: Choose Video Template. Clear Custom image to use the bundled image. Build a new project to apply changes.
 ## Quick start

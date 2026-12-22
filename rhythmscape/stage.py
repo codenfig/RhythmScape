@@ -858,7 +858,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      start=min(grid,key=lambda g:abs(g-56))
      stop=min(grid,key=lambda g:abs(g-130))
      if stop-start>=27:
-      z={'STAG':1.03,'CRATER':1.38,'SAVANNA':2.0}[world]
+      z={'STAG':1.21,'CRATER':1.38,'SAVANNA':2.27}[world]
       def follow(f):
        x=-3.4+(f-1)*.031
        return (x+1,3.32,z+.84),(x+.28,7.8,z)
