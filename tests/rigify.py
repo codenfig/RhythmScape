@@ -30,6 +30,21 @@ a=finger.rotation_euler.x
 assert rig.pose.bones['Head'].matrix.translation.z>1
 s.frame_set(18)
 assert abs(finger.rotation_euler.x-a)>.001
+lead=s.objects['Pop crew • 12']
+soles=[]
+for h in (-1,1):
+    group=lead.vertex_groups['Shoe'+str(h)].index
+    soles.append([v.index for v in lead.data.vertices if any(g.group==group for g in v.groups)])
+angles=[]
+worst=0
+for f in range(1,121):
+    s.frame_set(f)
+    ev=lead.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    levels=[min((ev.matrix_world @ ev.data.vertices[i].co).z for i in ids) for ids in soles]
+    worst=max(worst,abs(min(levels)))
+    angles.append(rig.pose.bones['Shoe1'].rotation_quaternion.to_euler().x)
+print('Ground error',worst,'pitch range',min(angles),max(angles),flush=True)
+assert worst<.003 and min(angles)<-.1 and max(angles)>.2
 print('PASS Rigify',len(actors))
 import tempfile
 with tempfile.TemporaryDirectory() as folder:

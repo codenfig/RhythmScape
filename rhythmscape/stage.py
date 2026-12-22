@@ -4,7 +4,7 @@ from math import sin,cos,pi,tau,sqrt,atan2
 from mathutils import Vector as V, Matrix
 
 def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style="AUTO",world="CLASSIC",spotlight=True,circle=False,singer="OFF",singing_track=None,character="CLASSIC",companion=False,vfx_mode="FESTIVAL",glow=1,story=None):
-    from . import dynamics
+    from . import dynamics, stride
     if story:
      from . import director
      sections=story['sections']
@@ -613,7 +613,10 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        pivots[bone]=('Hand'+str(h),(-h*.042,.008,0),.055)
       orb((-h*.052,-.013,.017),.025,.045,.026,skincol,10,6)
       bone='Shoe'+str(h)
+      start_sole=len(verts)
       orb((0,-.051,-.055),.099,.16,.04,ivory,12,6)
+      if articulated and idx==12 and h==1:
+       sole_profile=set((y0,z0) for _,y0,z0 in verts[start_sole:])
       orb((0,-.064,-.013),.094,.148,.065,main,18,10)
       if articulated:
        bone='Toe'+str(h)
@@ -753,8 +756,15 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         contact=before+(n+1-before)*q*q*(3-2*q) if moving else n
         if look and not moving:contact=n+min(1,look*3)**2*(3-2*min(1,look*3))
         ankle=V((h*.114,(phase_walk-contact)*.46/size,.096+(.12*sin(pi*q)**2 if moving else .09*sin(pi*min(1,look*3))**2)))
+       foot_rot=None
+       if trek and articulated:
+        pitch=stride.pitch(moving,q,n,steps,look)
+        clearance,shift=stride.support(sole_profile,pitch)
+        ankle.z+=clearance-.096
+        ankle.y+=shift
+        foot_rot=Matrix.Rotation(pitch,3,'X').to_quaternion()
        hip=hips+V((h*.115,0,0));knee=solve(hip,ankle,V((h*.24,-1,0)),.457)
-       link('Thigh'+str(h),hip,knee,.46);link('Calf'+str(h),knee,ankle,.46);pose('Shoe'+str(h),ankle)
+       link('Thigh'+str(h),hip,knee,.46);link('Calf'+str(h),knee,ankle,.46);pose('Shoe'+str(h),ankle,foot_rot)
        shoulder=hips+V((h*.231+roll*.392,0,.395-h*roll*.21))
        if music:
         lift=(1-h*cos(t))*.5*(.12+.88*power)

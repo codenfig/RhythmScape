@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.6 Commercial Beta
+# RhythmScape Studio 1.1.7 Commercial Beta
 
-[Download RhythmScape Full 1.1.6 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.6.zip)
+[Download RhythmScape Full 1.1.7 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.7.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).\n\n## AI Director beta
 
@@ -149,3 +149,7 @@ Chagua Kiswahili juu ya paneli, kisha chagua Mavazi kabla ya kuunda mradi. Ili k
 Enable Rigify in Blender Preferences, then turn on Dance and effects → Rigify controls before building a new project. The original rig remains the default. The optional generated layout uses Rigify basic.raw_copy with individual pose actions, four finger controls and one thumb per hand, and a toe-cap control per shoe. Select the performer armature in the concert scene and use Pose Mode. Edit pose keys independently. Editing the shared rest skeleton affects the cast. The hidden template and generator target are retained for inspection. Avoid regenerating in place.
 
 This first integration retains the segmented meshes, baked limb solutions and facial shape keys. It does not provide the standard human metarig, live IK/FK switches or full foot roll.
+
+### Walking in 1.1.7
+
+Enable Rigify controls and build an AI Story with a Journey cue. The lead rolls through heel contact, flat stance and toe-off before settling at the lookout. Shoe pitch and ankle height are baked from the sole geometry on flat ground. Existing scenes, other performers and Performance mode retain their previous motion. This does not add terrain collision or live IK/FK switching.
