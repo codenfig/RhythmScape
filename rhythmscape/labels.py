@@ -1,5 +1,5 @@
 """Sidebar labels independent from the audio transcription language."""
-fields=dict(song='Wimbo',mode='Aina ya video',script_file='Maneno ya wimbo (.lrc)',
+fields=dict(rigify="Vidhibiti vya Rigify",song='Wimbo',mode='Aina ya video',script_file='Maneno ya wimbo (.lrc)',
  language='Lugha ya Whisper',auto_scene='Chagua mandhari, mhusika na athari kiotomatiki',
  world='Mandhari',backdrop='Picha ya mandhari',character='Mhusika mkuu',outfit='Mavazi',
  companion='Ndege Pip',output='Hifadhi kwenye',size='Mwonekano',music_open='Sauti na tempo',

@@ -1,0 +1,51 @@
+import os,sys,bpy
+sys.path.insert(0,os.getcwd())
+import rhythmscape as rs
+from rhythmscape import director
+rs.register()
+s=bpy.context.scene
+import addon_utils;addon_utils.enable('rigify',default_set=True);s['rs_rigify']=True
+bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete()
+grid=list(range(1,181,15));e=[.65]*181
+plan=director.plan([(0,4,'We explore the forest'),(4,6,'Dance party')],0,180,grid,e)
+print(plan,flush=True)
+rs.stage.build(s,grid,180,0,False,e,e,[.7]*12,'AUTO','STAG',character='MIRA',companion=True,story=plan)
+s.render.resolution_x=480;s.render.resolution_y=270
+for f in [1,56,106,130]:
+ s.frame_set(f)
+ assert s.objects["Pop crew • 07"].hide_render==(f<121)
+ y=s.objects['dance • 12'].location.y
+ print(f,y,flush=True)
+ if f==106:assert y<-4
+ if f==130:assert abs(y+3.01)<.01
+actors=[o for o in s.objects if o.get('rs_rig')]
+assert len(actors)==13
+rig=next(o for o in actors if o.name=='Rig • 12')
+print(list(rig.pose.bones.keys()),flush=True)
+assert rig.pose.bones['Finger0.1'].parent.name=='Hand1'
+assert rig.pose.bones['Toe-1'].parent.name=='Shoe-1'
+s.frame_set(10)
+finger=rig.pose.bones['Finger0.1']
+a=finger.rotation_euler.x
+assert rig.pose.bones['Head'].matrix.translation.z>1
+s.frame_set(18)
+assert abs(finger.rotation_euler.x-a)>.001
+print('PASS Rigify',len(actors))
+import tempfile
+with tempfile.TemporaryDirectory() as folder:
+    path=os.path.join(folder,'rig.blend')
+    bpy.ops.wm.save_as_mainfile(filepath=path)
+    bpy.ops.wm.open_mainfile(filepath=path)
+    s=bpy.context.scene
+    s.frame_set(18)
+    rig=s.objects['Rig • 12']
+    assert rig.pose.bones['Head'].matrix.translation.z>1
+    assert abs(rig.pose.bones['Finger0.1'].rotation_euler.x-a)>.001
+    print('PASS reopen',flush=True)
+if '--render-test' in sys.argv:
+    s.render.engine='CYCLES'
+    s.cycles.samples=6
+    s.cycles.use_denoising=False
+    s.cycles.max_bounces=1
+    s.render.filepath=os.path.abspath('rigcheck.png')
+    bpy.ops.render.render(write_still=True)

@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,5), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,6), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery, studio, progress
@@ -38,6 +38,7 @@ class Settings(bpy.types.PropertyGroup):
     style: EnumProperty(name="Dance",items=[('AUTO','Follow music',''),('GROOVE','Groove',''),('SHUFFLE','Shuffle',''),('SWAY','Gentle sway',''),('STEP','Side steps',''),('BOUNCE','Bounce',''),('WAVE','Wave and cheer',''),('CLAP','Clap along',''),('REPLY','Call and response','')])
     bpm: IntProperty(name="BPM",default=110,min=60,max=200)
     ui_language: EnumProperty(name="Interface / Lugha",items=[('EN','English',''),('SW','Kiswahili','')])
+    rigify: BoolProperty(name="Rigify controls",default=False,description="Requires enabled Rigify. Generate shared raw-copy bones with finger and toe channels")
     outfit: EnumProperty(name="Lead outfit",items=[('DEFAULT','Original',''),('TRAIL','Trail hoodie / Hoodie',''),('GALA','Sunset skirt / Sketi',''),('SPORT','Ocean jacket / Jaketi','')])
     character: EnumProperty(name="Lead character",items=[
         ('MIRA','Mira • Sunburst','Copper twin buns and gold flower pins'),
@@ -69,6 +70,8 @@ def strips(editor):
 
 
 def generate(ctx, opts, path, end, bpm, grid,energy,bass,accents):
+    if opts.rigify and not hasattr(bpy.types.PoseBone, "rigify_type"):
+        raise ValueError("Enable Rigify in Blender Preferences or turn off Rigify controls.")
     intro = os.path.abspath(bpy.path.abspath(opts.intro)) if opts.intro else None
     if intro and (not os.path.isfile(intro) or opts.size!='720' or opts.aspect!='WIDE'):
         raise ValueError("Use an existing intro clip and landscape 720p. Clear intro for higher resolutions.")
@@ -132,6 +135,7 @@ def generate(ctx, opts, path, end, bpm, grid,energy,bass,accents):
                 if image:world=opts.world
             master['storyboard']=json.dumps(story)
             master['direction']=story['theme']+' / '+world+' / '+actor
+        concert['rs_rigify']=opts.rigify
         concert['rs_outfit']=opts.outfit
         samples,crowd=studio.budget(opts)
         stage.build(concert,[f for f,a in active],end-offset,crowd,opts.effects,
@@ -275,7 +279,7 @@ class ChooseTemplate(bpy.types.Operator):
 
 class Panel(bpy.types.Panel):
     bl_idname = "RHYTHMSCAPE_PT_music"
-    bl_label = "RhythmScape Studio 1.1.5"
+    bl_label = "RhythmScape Studio 1.1.6"
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
     bl_category = 'RhythmScape'
@@ -351,7 +355,7 @@ class Panel(bpy.types.Panel):
             box.operator(Analyze.bl_idname,text=tr(Analyze.bl_label),icon='SOUND')
         if expand('cast_open'):
             box=ui.box()
-            for key in ('style','crowd','effects','circle','spotlight','dynamics','wind'):
+            for key in ('style','crowd','rigify','effects','circle','spotlight','dynamics','wind'):
                 field(box,key)
                 if key=='effects' and o.effects:
                     field(box,'vfx')

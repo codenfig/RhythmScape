@@ -1,6 +1,10 @@
 # RhythmScape Studio
 
  
+## 1.1.6 Commercial Beta
+
+- Optional Rigify raw-copy layout with finger, thumb and toe-cap channels. Original rig remains available.
+ 
 ## 1.1.5 Commercial Beta
 
 - Add English and Swahili sidebar labels and three selectable lead outfits. Existing costumes remain the default.

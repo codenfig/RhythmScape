@@ -11,6 +11,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      cuts=[r[0] for r in sections]
     travel=director.excursions(story,end) if story else {}
     route=sorted({k for f in travel for k in (f-1,f,f+1) if 1<=k<=end})
+    articulated=s.get('rs_rigify',False)
     physics=s.get("rs_dynamics",1)
     wind_scale=s.get("rs_wind",1)
     s["circle"]=circle
@@ -585,6 +586,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      if dress:
       skirt((0,0,0),[(-.397,.313,.272,navy),(-.374,.306,.265,ivory),(-.351,.299,.258,navy),(-.325,.294,.252,main),(.03,.192,.163,main)],24)
      else:orb((0,0,-.03),.216,.161,.14,navy)
+     pivots={}
      for h in [-1,1]:
       for name,length,width,colr in [('Thigh',.46,.096,navy),('Calf',.46,.072,skincol),('Arm',.326,.069,skincol),('Forearm',.326,.055,skincol)]:
        bone=name+str(h)
@@ -602,12 +604,22 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       bone='Hand'+str(h)
       orb((0,.014,0),.059,.065,.041,skincol,12,8)
       for finger in range(4):
+       if articulated:
+        bone=f'Finger{finger}.{h}'
+        pivots[bone]=('Hand'+str(h),((finger-1.5)*.026,-.012,0),.075)
        orb(((finger-1.5)*.026,-.043,.002),.016,.047-.005*abs(finger-1),.022,skincol,8,6)
+      if articulated:
+       bone='Thumb'+str(h)
+       pivots[bone]=('Hand'+str(h),(-h*.042,.008,0),.055)
       orb((-h*.052,-.013,.017),.025,.045,.026,skincol,10,6)
       bone='Shoe'+str(h)
       orb((0,-.051,-.055),.099,.16,.04,ivory,12,6)
       orb((0,-.064,-.013),.094,.148,.065,main,18,10)
+      if articulated:
+       bone='Toe'+str(h)
+       pivots[bone]=('Shoe'+str(h),(0,-.109,-.026),.08)
       orb((0,-.16,-.026),.079,.061,.036,ivory,14,8)
+      bone='Shoe'+str(h)
       orb((0,.003,.016),.092,.093,.044,accent,16,8)
       for side in (-1,1):
        tube((side*.091,-.053,-.026),(side*.087,-.016,.008),.009,.009,ivory,7)
@@ -617,7 +629,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       parts['Lace'+str(h)]=range(begin,len(verts))
      for part in ('Chest','Fabric','Thigh1','Thigh-1'):parts[part]=groups[part]
      bone=None
-     names=list(groups)
+     names=[name for name in groups if name not in pivots]
      mesh=finish('Pop crew • %02d'%idx)
      if idx==12:mesh['outfit']=outfit
      mesh.shape_key_add(name='Rest')
@@ -646,6 +658,11 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      b.ops.object.mode_set(mode='EDIT')
      for name in names:
       bn=rig.data.edit_bones.new(name);bn.head=(0,0,0);bn.tail=(0,.15,0)
+     for name,(parent,origin,length) in pivots.items():
+      bn=rig.data.edit_bones.new(name)
+      bn.parent=rig.data.edit_bones[parent]
+      bn.head=origin
+      bn.tail=V(origin)+V((0,length,0))
      b.ops.object.mode_set(mode='OBJECT');rig.select_set(False)
      mod=mesh.modifiers.new('Articulation','ARMATURE');mod.object=rig
      # Contact shadows for the software pass.
@@ -800,6 +817,22 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         values=[r[start+axis] for r in rows]
         if prop=='scale' and max(values)-min(values)<.0001:continue
         anim(rig,prefix+prop,1 if prop=='scale' else axis,times,values)
+     for name in pivots:
+      pb=rig.pose.bones[name]
+      pb.rotation_mode='XYZ'
+      side=int(name.split('.')[-1]) if name.startswith('Finger') else int(name[-2:]) if '-' in name else 1
+      values=[]
+      for frame in times:
+       angle=pi*rhythm(frame)
+       if name.startswith('Toe'):
+        value=-.14*max(0,side*sin(angle))**2 if frame not in travel else 0
+       elif music:
+        value=.26*(1-side*cos(angle))*.5
+       else:
+        value=.13+.23*energy[frame]*(.5+.5*sin(angle+idx*.4))
+       if name.startswith('Thumb'):value*=.55
+       values.append(value)
+      anim(rig,pb.path_from_id('rotation_euler'),0,times,values)
      if role=='dance' and not hiking:
       keys={1:heading}
       for j,start in enumerate(spins):
@@ -1070,4 +1103,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      for fc in block.animation_data.action.fcurves:
       for k in fc.keyframe_points:k.interpolation='CONSTANT' if k.co.x in [x[1] for x in shots] else 'LINEAR'
     
+    if articulated:
+     from .rigs import upgrade
+     upgrade(s)
     s.frame_set(1)
