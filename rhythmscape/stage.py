@@ -9,6 +9,8 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      from . import director
      sections=story['sections']
      cuts=[r[0] for r in sections]
+    travel=director.excursions(story,end) if story else {}
+    route=sorted({k for f in travel for k in (f-1,f,f+1) if 1<=k<=end})
     physics=s.get("rs_dynamics",1)
     wind_scale=s.get("rs_wind",1)
     s["circle"]=circle
@@ -416,6 +418,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        'LUMI':(5,1,3,skin[0],pop[3],cream,False)}[character]
      root=obj(role+' • '+str(idx))
      root.location=(x,y,0);root.scale=(size,)*3;root.rotation_euler.z=heading
+     before_cast=set(col.objects) if travel and idx!=12 else None
      if music:drum(x+.53*size*sin(heading),y-.53*size*cos(heading),size,idx%2)
      # All unposed parts use the same local origin and are attached to a bone.
      parts={}
@@ -641,11 +644,23 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      b.ops.object.mode_set(mode='OBJECT');rig.select_set(False)
      mod=mesh.modifiers.new('Articulation','ARMATURE');mod.object=rig
      # Contact shadows for the software pass.
-     orb((x,y,.012),.47*size,.29*size,.009,shadow,12,3);finish('Grounding')
+     orb((x,y,.012),.47*size,.29*size,.009,shadow,12,3);ground=finish('Grounding')
+     if before_cast is not None:
+      for extra in set(col.objects)-before_cast:
+       if extra.type!='MESH':continue
+       for cut,theme,_ in story['shots']:
+        extra.hide_render=theme=='Journey'
+        extra.keyframe_insert('hide_render',frame=cut)
      phase=idx*1.94
      times=sorted(set(list(range(1,end+1,4))+[f for f in grid if 1<=f<=end]+[end]))
      if physics:
       times=sorted(set(times).union(range(1,end+1,2)))
+     hiking=idx==12 and bool(travel)
+     if hiking:
+      times=sorted(set(times).union(route))
+      ys=[travel[f][0] if f in travel else y for f in route]
+      anim(root,'location',1,route,ys)
+      anim(ground,'location',1,route,[v-y for v in ys])
      samples={name:[] for name in names}
      body=velocity=0.
      previous=1
@@ -691,14 +706,31 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         body+=velocity/120
        previous=f
        roll+=physics*.56*(body-roll)
+      trek=travel.get(f) if hiking else None
+      if trek:
+       _,phase_walk,look,steps=trek
+       swing=sin(pi*phase_walk)
+       hips=V((.027*swing,.006,.853+.035*swing*swing))
+       roll=.04*swing
       pose('Chest',hips,Matrix.Rotation(roll,3,'Y').to_quaternion())
       pose('Fabric',hips,Matrix.Rotation(.11*power*sin(turn-.55),3,'Y').to_quaternion())
-      pose('Head',hips+V((roll*.55,0,.718+.023*power*sin(2*t))), (Matrix.Rotation(.21*power*sin(turn*.53),3,'Z')@Matrix.Rotation(.126*power*cos(t*2),3,'X')).to_quaternion())
+      if trek:
+       yaw=.12*sin(phase_walk*1.6)+.62*sin(look*pi*1.4)
+       pose('Head',hips+V((0,0,.718)),(Matrix.Rotation(yaw,3,'Z')@Matrix.Rotation(-.13*look,3,'X')).to_quaternion())
+      else:pose('Head',hips+V((roll*.55,0,.718+.023*power*sin(2*t))), (Matrix.Rotation(.21*power*sin(turn*.53),3,'Z')@Matrix.Rotation(.126*power*cos(t*2),3,'X')).to_quaternion())
       for h in [-1,1]:
        step=max(0,h*sin(t))**2*power*(.018 if music else .08+.116*bass)
        if not music and move=='SHUFFLE':
         step=.145*power*max(0,h*sin(2*t))**2
        ankle=V((h*(.155+.29*step),(-.66 if phrase%2 else -.27)*step,.096+high+step))
+       if trek:
+        n=min(int(phase_walk),steps-1)
+        q=phase_walk-n
+        moving=(h==1)==(n%2==0)
+        before=max(0,n-1)
+        contact=before+(n+1-before)*q*q*(3-2*q) if moving else n
+        if look and not moving:contact=n+min(1,look*3)**2*(3-2*min(1,look*3))
+        ankle=V((h*.114,(phase_walk-contact)*.46/size,.096+(.12*sin(pi*q)**2 if moving else .09*sin(pi*min(1,look*3))**2)))
        hip=hips+V((h*.115,0,0));knee=solve(hip,ankle,V((h*.24,-1,0)),.457)
        link('Thigh'+str(h),hip,knee,.46);link('Calf'+str(h),knee,ankle,.46);pose('Shoe'+str(h),ankle)
        shoulder=hips+V((h*.231+roll*.392,0,.395-h*roll*.21))
@@ -736,6 +768,9 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         amount=min(1,boundary/.48,(8-boundary)/.48)
         if amount<1 and ((boundary<4 and phrase>0 and phrases[min(phrase-1,len(phrases)-1)]!=move) or (boundary>=4 and phrase+1<len(phrases) and phrases[phrase+1]!=move)):
          hand=(hips+V((h*.355,-.23,.26))).lerp(hand,amount)
+       if trek:
+        hand=hips+V((h*.312,h*.27*swing-.09,-.12+.085*abs(swing)))
+        if h==1:hand=hand.lerp(hips+V((.51,-.47,.66)),sin(pi*look)**2)
        elbow=solve(shoulder,hand,V((h*.7,.17,-1)),.325)
        link('Arm'+str(h),shoulder,elbow,.326);link('Forearm'+str(h),elbow,hand,.326);pose('Hand'+str(h),hand)
      if physics:dynamics.clothing(mesh,parts,times,samples,idx,dress,wind_scale,physics,anim)
@@ -760,7 +795,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         values=[r[start+axis] for r in rows]
         if prop=='scale' and max(values)-min(values)<.0001:continue
         anim(rig,prefix+prop,1 if prop=='scale' else axis,times,values)
-     if role=='dance':
+     if role=='dance' and not hiking:
       keys={1:heading}
       for j,start in enumerate(spins):
        if style=="SWAY":break
@@ -810,6 +845,11 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       path[f]=(.69+.09*cos(t*1.6),-3.24+.09*sin(t*1.6),1.58+.16*sin(t*2)+.06*energy[f]*cos(tau*beat))
       gaze[f]=(.14*sin(pi*beat),.12*cos(t*3),-.43+.41*sin(t*1.7))
       bird_bank[f]=(.11*sin(t*2),.17*cos(t*1.6),-.47+.27*sin(t))
+     if travel:
+      for f in route:
+       y=travel[f][0] if f in travel else -3.01
+       path[f]=(.69+.09*cos(f*1.6/30),y-.23+.09*sin(f*1.6/30),1.58+.16*sin(f/15)+.06*energy[f]*cos(tau*rhythm(f)))
+      path=dict(sorted(path.items()))
      motion(bird,'location',path);motion(head,'rotation_euler',gaze);motion(bird,'rotation_euler',bird_bank)
     group('06 • Chorus')
     for i in range(spectators):
@@ -1026,5 +1066,3 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       for k in fc.keyframe_points:k.interpolation='CONSTANT' if k.co.x in [x[1] for x in shots] else 'LINEAR'
     
     s.frame_set(1)
-
-

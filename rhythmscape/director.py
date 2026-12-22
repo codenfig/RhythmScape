@@ -9,7 +9,7 @@ THEMES = {
  'Heartbreak':('LAKE','REST','DUSK','LUMI','alone lonely heartbreak broken tears cry crying goodbye sad huzuni machozi upweke kwaheri nalia'),
  'Faith':('GOLDEN','WAVE','DUSK','MIRA','god jesus lord praise worship amen grace prayer pray mungu yesu bwana sifa neema omba'),
  'Love':('DUSK','SWAY','DUSK','LUMI','love darling kiss sweetheart heart forever romance nakupenda ninakupenda mapenzi upendo mpenzi moyo'),
- 'Journey':('BRIDGE','STEP','NEON','FINN','bridge bridges road roads journey travel travelling mountain cross bags adventure walking walk njia safari daraja mlima barabara tembea'),
+ 'Journey':('BRIDGE','STEP','NEON','FINN','bridge bridges road roads journey travel travelling mountain cross bags adventure walking walk explore exploring hiking trail hike forest river discover discovery wander trekking traveling running run travel safari msitu mto kutembea tunatembea twende njia safari daraja mlima barabara tembea'),
  'Dawn':('CRATER','WAVE','DUSK','LUMI','morning dawn sunrise sun light sunshine asubuhi alfajiri jua mwanga'),
  'Play':('STAG','BOUNCE','SHOW','MIRA','children kids toys playground play watoto kucheza mchezo'),
  'Unity':('APPLE','CLAP','FESTIVAL','MIRA','friends friend friendship together unity family ours united rafiki pamoja umoja familia yetu'),
@@ -85,6 +85,7 @@ def plan(rows,offset,end,grid,energy):
     return dict(theme=dominant,sections=sections,shots=shots)
 
 def camera(plan,end,energy,close):
+    travel=excursions(plan,end)
     rows=[]
     for i,(start,theme,label) in enumerate(plan['shots']):
         stop=plan['shots'][i+1][0]-1 if i+1<len(plan['shots']) else end
@@ -92,7 +93,14 @@ def camera(plan,end,energy,close):
             last=start+209 if stop-start>270 else stop
             j=len(rows);side=1 if j%2 else -1
             wide=theme in ('Dawn','Journey','Hope','Instrumental') or label=='Refrain'
-            if wide and (j%2==0 or theme!='Instrumental'):
+            if theme=='Journey':
+                last=start
+                while last<stop and travel[last+1][1]>0:last+=1
+                y=travel[start][0]
+                dest=travel[last][0]
+                shot=((side*2,y-3.7,1.23),(side*.87,dest-3.45,1.51),
+                      (0,y,1.02),(.15,dest,1.04),32)
+            elif wide and (j%2==0 or theme!='Instrumental'):
                 shot=((side*4,-15,3.6),(-side*1.7,-10,2.3),(0,1,3.28),(0,1,1.52),30)
             elif close and (theme in ('Heartbreak','Love','Rain','Faith') or (not wide and j%3==1)):
                 shot=((side*.62,-5.8,1.56),(-side*.52,-5.43,1.44),(-.06,-3,1.28),(-.06,-3,1.35),39)
@@ -102,3 +110,23 @@ def camera(plan,end,energy,close):
             rows.append((start,last,theme+' • '+label,*shot))
             start=last+1
     return rows
+
+
+def excursions(plan,end):
+    """Map adventure frames to distance, stride phase and lookout progress."""
+    travel={}
+    for i,(start,theme,_) in enumerate(plan['shots']):
+        if theme!='Journey':
+            continue
+        stop=plan['shots'][i+1][0]-1 if i+1<len(plan['shots']) else end
+        while start<=stop:
+            length=stop-start+1
+            duration=length if length<=195 else length//((length+194)//195)
+            steps=max(2,min(8,round(duration*.75/14)))
+            walking=max(1,int(duration*.76))
+            for k in range(duration):
+                phase=steps*min(1,k/walking)
+                look=max(0,(k-walking)/max(1,duration-1-walking))
+                travel[start+k]=(-1.94-.46*phase,phase,look,steps)
+            start+=duration
+    return travel

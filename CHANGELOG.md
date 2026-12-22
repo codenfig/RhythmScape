@@ -1,6 +1,11 @@
 # RhythmScape Studio
 
  
+## 1.1.2 Commercial Beta
+
+- Add Journey tracking shots, walking, lookout gestures and companion motion to AI Story. Hide other performers in adventure renders.
+
+ 
 ## 1.1.1 Commercial Beta • 2026-12-22
 
 - Add FFmpeg encoder checks, optional ffprobe and Whisper discovery, and Intel Mac guidance.

@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.1 Commercial Beta
+# RhythmScape Studio 1.1.2 Commercial Beta
 
-[Download RhythmScape Full 1.1.1 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.1.zip)
+[Download RhythmScape Full 1.1.2 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.2.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).\n\n## AI Director beta
 
@@ -123,3 +123,7 @@ Save the generated master project. Use Render or resume frames, then Assemble MP
 Open Render options → Check setup. Install FFmpeg with libx264 and AAC plus ffprobe in the same folder. On Macs with Homebrew use `brew install ffmpeg` and restart Blender. For Story, use a timed LRC file or install the optional OpenAI Whisper CLI. The setup check detects its executable only. It does not download models or test transcription.
 
 Choose Build project only, move the master playhead to the desired frame and click Preview up to 2 seconds. Blender waits while rendering up to 60 frames with a 640-pixel maximum edge and one EEVEE sample for scene strips. Find the numbered MP4 next to the intended output on a local drive supporting hard links. Preview uses the built project, so rebuild after changing sidebar settings. Final quality and render time may differ substantially.
+
+### Adventure shots in 1.1.2
+
+Choose AI Story, supply timed lyrics and rebuild. Journey cues such as “We explore the forest” or “Twende safari” can trigger a tracking shot. The lead walks forward, pauses, scans the landscape and points. Pip travels alongside when enabled. Other performers leave the render until the next shot. Use a scenic template and allow several seconds per line. The director combines short cues and splits longer walks into separate shots. This is a staged walk in the selected setting with a cut back to the music performance. Performance mode keeps the original dance routine.
