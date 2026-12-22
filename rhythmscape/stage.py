@@ -3,8 +3,12 @@ import bpy as b, math, random, bisect
 from math import sin,cos,pi,tau,sqrt,atan2
 from mathutils import Vector as V, Matrix
 
-def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style="AUTO",world="CLASSIC",spotlight=True,circle=False,singer="OFF",singing_track=None):
+def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style="AUTO",world="CLASSIC",spotlight=True,circle=False,singer="OFF",singing_track=None,character="CLASSIC",companion=False,vfx_mode="FESTIVAL",glow=1,story=None):
     from . import dynamics
+    if story:
+     from . import director
+     sections=story['sections']
+     cuts=[r[0] for r in sections]
     physics=s.get("rs_dynamics",1)
     wind_scale=s.get("rs_wind",1)
     s["circle"]=circle
@@ -110,6 +114,9 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       shader.inputs['Roughness'].default_value=rough
       shader.inputs['Specular IOR Level'].default_value=spec
       if material in pop:shader.inputs['Sheen Weight'].default_value=.19
+      if material in skin:
+       shader.inputs['Subsurface Weight'].default_value=.065
+       shader.inputs['Subsurface Scale'].default_value=.012
     greens=palette('728f28 9abb33 4a811d 2b6228 124637 97b736 579536','Leaf')
     mint,water,foam,mtn,far,peak=palette('51d4bd 158ca6 d2ffff 50819a 87afca e9eded','Valley')
     lamp=mat('Golden paper','ffb833',2.5);sunmat=mat('Sun','ffcb69',7)
@@ -401,6 +408,12 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      if idx==7:main=rose;accent=ivory
      if idx==2:main=aqua;accent=navy
      music=role=='drums';dress=idx%2 and not music
+     lead=idx==12 and character!='CLASSIC'
+     if lead:
+      tone_id,look,eye_id,skincol,main,accent,dress={
+       'MIRA':(3,3,1,skin[1],rose,yellow,True),
+       'FINN':(2,2,0,skin[2],aqua,navy,False),
+       'LUMI':(5,1,3,skin[0],pop[3],cream,False)}[character]
      root=obj(role+' • '+str(idx))
      root.location=(x,y,0);root.scale=(size,)*3;root.rotation_euler.z=heading
      if music:drum(x+.53*size*sin(heading),y-.53*size*cos(heading),size,idx%2)
@@ -433,7 +446,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      for h in [-1,1]:
       orb((h*.226,0,.39),.102,.118,.115,main,10,6)
      bone='Head'
-     tone=2 if idx==8 else idx%len(coils)
+     tone=tone_id if lead else 2 if idx==8 else idx%len(coils)
      haircol=coils[tone]
      detail=idx<13
      start=len(verts)
@@ -459,7 +472,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       orb((cx,-.192,.017),.062,.027,.058,hair,16,10)
       orb((cx,-.196,.013),.059,.027,.054,ivory,16,10)
       orb((cx-h*.006,-.214,.012),.040,.015,.045,limbal,20,12)
-      orb((cx-h*.006,-.217,.012),.036,.015,.041,eyes[idx%5],20,12)
+      orb((cx-h*.006,-.217,.012),.036,.015,.041,eyes[eye_id if lead else idx%5],20,12)
       if detail:
        for j in range(10):
         angle=pi*(1.13+.74*j/9)
@@ -468,11 +481,17 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       orb((cx-h*.006-.012,-.238,.033),.011,.005,.012,glint,8,5)
       orb((cx-h*.006+.012,-.238,.004),.004,.004,.005,glint,6,4)
      eyeend=len(verts)
+     if lead:
+      for k in range(eyelids,eyeend):
+       xx,yy,zz=verts[k]
+       cx=.083 if xx>0 else -.083
+       verts[k]=(cx+(xx-cx)*1.095,yy,.012+(zz-.012)*1.13)
      for h in [-1,1]:
       def brow(t):
        return (h*(.034+.105*t),-.203+.047*t,.094+.024*sin(t*pi)-.003*t)
       for j in range(5):
        tube(brow(j/5),brow((j+1)/5),.010-j*.0013,.009-j*.0013,haircol,8)
+     brows=range(eyeend,len(verts))
      orb((0,-.205,-.033),.031,.026,.026,skincol,12,8)
      # Curved smile, ivory tooth line and a sliver of tongue.
      mouth_start=len(verts)
@@ -485,7 +504,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        face([lip_point(a,top),lip_point(a,bottom),lip_point(z,bottom),lip_point(z,top)],m)
      mouth=range(mouth_start,len(verts))
      orb((0,.042,.152),.234,.221,.157,haircol,16,10)
-     style_id=2 if idx==12 else idx%6
+     style_id=look if lead else 2 if idx==12 else idx%6
      # Side-swept fringe and layered temple locks
      for side in [-1,1]:
       orb((side*.197,.013,.089),.044,.141,.107,haircol,12,8)
@@ -504,7 +523,16 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        for h in (-1,1):
         orb((h*.177,.049,.235),.103,.101,.104,haircol,16,10)
         orb((h*.158,.028,.19),.088,.091,.03,main,12,8)
-     if idx==8:
+     if lead and look==3:
+      for h in (-1,1):
+       for j in range(9):
+        a=tau*j/9
+        orb((h*.177+.078*cos(a),.029,.236+.078*sin(a)),.039,.069,.037,shine if j%3==0 else haircol,12,8)
+       for j in range(5):
+        a=tau*j/5
+        orb((h*.206+.025*cos(a),-.062,.216+.025*sin(a)),.017,.012,.017,ivory,10,6)
+       orb((h*.206,-.075,.216),.016,.013,.016,gold)
+     if idx==8 or (lead and look==2):
       for j in range(7):
        q=(j-3)/3
        lock((q*.15,-.071,.185),(q*.21,-.196,.318),(q*.216+.063,-.104,.385-.096*q*q),.046,.054,haircol if j%3 else shine)
@@ -534,6 +562,18 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        orb((side*.313,-.01,.017),.02,.052,.052,ivory,12,8)
        orb((side*.329,-.01,.017),.009,.034,.034,navy,12,8)
        orb((side*.337,-.01,.017),.005,.019,.019,accent if idx!=2 else aqua,12,8)
+     locks=len(verts)
+     if lead:
+      for h in (-1,1):
+       for j in range(3):
+        length=(.26 if look==1 else .19 if look==3 else .076)-j*.014
+        lock((h*.159,-.087,.171),(h*(.212+j*.007),-.151+j*.02,.093),
+             (h*(.176+j*.014),-.117+j*.016,.13-length),.023,.022,shine if j==1 else haircol)
+      if look==1:
+       for j in range(9):
+        a=tau*j/9
+        lock((0,.19,.247),(.13*cos(a),.45+.08*sin(a),.221),(.105*cos(a),.36+.09*sin(a),-.188+.04*sin(a)),.061,.06,shine if j%3==0 else haircol)
+     strands=range(locks,len(verts))
      bone='Fabric'
      if dress:
       skirt((0,0,0),[(-.397,.313,.272,navy),(-.374,.306,.265,ivory),(-.351,.299,.258,navy),(-.325,.294,.252,main),(.03,.192,.163,main)],24)
@@ -582,6 +622,16 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      if singing_track is not None and (idx==12 or (singer=='GROUP' and role=='dance')):
       from .singing import bake
       bake(mesh,mouth,singing_track,anim)
+     if lead:
+      mesh['character']=character
+      expression=mesh.shape_key_add(name='Bright eyes',from_mix=False)
+      for k in brows:
+       v=expression.data[k].co
+       v.z+=.019 if v.x>0 else .013
+       v.y+=.007
+      from numpy import array,clip
+      cues=array([.52*energy[f]+.32*low[f]+.15*sin(pi*rhythm(f)) for f in range(1,end+1)])
+      anim(mesh.data.shape_keys,expression.path_from_id('value'),0,range(1,end+1),clip(dynamics.spring(cues,3,.78),0,1))
      rig=obj('Rig • %02d'%idx,d.armatures.new('Dance skeleton'))
      mesh.parent=root;rig.parent=root
      b.context.view_layer.objects.active=rig;rig.select_set(True)
@@ -613,6 +663,14 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       # each dancer leads with a slightly different shoulder and arm phase.
       phrase=int(max(0,beat)//8)
       move=phrases[min(phrase,len(phrases)-1)]
+      cue='';blend=0
+      if story:
+       ix=bisect.bisect_right(cuts,f)-1
+       start,cue,label=sections[ix]
+       blend=min(1,(f-start)/7,((cuts[ix+1] if ix+1<len(cuts) else end+8)-f)/7)
+       if style=='AUTO' and cue in director.THEMES:
+        move=director.THEMES[cue][1]
+        if label=='Refrain' and cue in ('Unity','Party'):move='BOUNCE' if drive>.65 else 'CLAP'
       active=((idx+int(max(0,beat)//2))%2==0)
       if move=='REPLY' and not active:power*=.42
       if move=='SWAY':power*=.68
@@ -666,6 +724,13 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         if move=="BOUNCE":height=.12+power*(.47+.32*spring)
         hand=hips+V((h*reach,-.18+.16*h*sin(turn)*power,height))
        if not music:
+        if story and role=='dance' and style=='AUTO':
+         target=None
+         if cue=='Love':target=(h*.065,-.26,.325+.018*cos(t*2))
+         if cue in ('Faith','Hope','Dawn'):target=(h*(.475+.05*sin(t)),-.12,.88+.04*cos(t))
+         if cue=='Journey':target=(h*.32,-.22-.21*h*cos(t),.12+.11*h*cos(t))
+         if cue=='Heartbreak':target=(h*.19,-.24,.28 if h==1 else .015)
+         if target:hand=hand.lerp(hips+V(target),blend)
         # Lower arms briefly across changes rather than popping to a new pose.
         boundary=beat%8
         amount=min(1,boundary/.48,(8-boundary)/.48)
@@ -674,6 +739,20 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        elbow=solve(shoulder,hand,V((h*.7,.17,-1)),.325)
        link('Arm'+str(h),shoulder,elbow,.326);link('Forearm'+str(h),elbow,hand,.326);pose('Hand'+str(h),hand)
      if physics:dynamics.clothing(mesh,parts,times,samples,idx,dress,wind_scale,physics,anim)
+     if lead and physics:
+      import numpy as np
+      frames=np.arange(1,end+1)
+      track=np.interp(frames,times,[row[0] for row in samples['Head']])
+      for axis,hz in [(0,2.5),(2,3.7)]:
+       key=mesh.shape_key_add(name='Locks • '+('sway' if not axis else 'bounce'),from_mix=False)
+       key.slider_min=-1
+       for k in strands:
+        v=key.data[k].co
+        v[axis]+=(.046 if not axis else .024)*min(1,max(0,(.17-v.z)*4+max(0,v.y-.21)))
+       source=track if not axis else np.interp(frames,times,[row[2] for row in samples['Head']])
+       lag=dynamics.spring(source,hz,.51)-source
+       values=physics*(lag*9+.25*wind_scale*dynamics.breeze(frames/30))
+       anim(mesh.data.shape_keys,key.path_from_id('value'),0,frames,np.clip(values,-1,1))
      for name,rows in samples.items():
       prefix='pose.bones["'+name+'"].'
       for prop,count,start in [('location',3,0),('rotation_quaternion',4,3),('scale',1,7)]:
@@ -696,6 +775,42 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
     group('05 • Dancers')
     for i,(x,y,size) in enumerate([(-2.95,-.38,1),(-1.41,-1.42,.73),(0,-.32,1.05),(1.51,-1.48,.76),(3,-.36,.98),(-3.54,-2.32,.85),(3.64,-2.28,1),(-.06,-3.01,.91)]):
      performer(i+5,x,y,size,'dance',-.09*x)
+    if companion:
+     group('05b • Pip')
+     orb((0,0,0),.089,.136,.091,aqua,20,12)
+     orb((0,-.049,-.021),.078,.102,.075,cream,18,10)
+     for h in (-1,0,1):
+      tube((0,.085,0),(.045*h,.233-.022*abs(h),.047),.026,.009,blue,10)
+     bird=finish('Pip • flight')
+     orb((0,0,0),.092,.087,.086,aqua,22,14)
+     pip_eyes=[]
+     for h in (-1,1):
+      first_eye=len(verts)
+      orb((.038*h,-.064,.006),.036,.023,.041,ivory,16,10)
+      orb((.035*h,-.081,.007),.022,.013,.028,ink,16,10)
+      orb((.035*h-.006,-.094,.017),.007,.005,.007,glint)
+      pip_eyes.extend(range(first_eye,len(verts)))
+      tube((0,0,.059),(.033*h,.04,.122-.018*h),.023,.003,blue,10)
+     tube((0,-.079,-.016),(0,-.146,-.024),.025,.002,orange,12)
+     head=finish('Pip • gaze');head.parent=bird;head.location=(0,-.079,.083)
+     head.shape_key_add(name='Rest')
+     blink=head.shape_key_add(name='Pip blink',from_mix=False)
+     for i in pip_eyes:
+      v=blink.data[i].co
+      v.z=.006+(v.z-.006)*.07
+     anim(head.data.shape_keys,blink.path_from_id('value'),0,[1,57,60,62,66,112],[0,0,1,1,0,0],True)
+     for h in (-1,1):
+      for j in range(6):
+       tube((0,.012*j,0),(h*(.221-.017*j),.008+j*.022,.004*j),.024,.006,blue if j<4 else aqua,10)
+      wing=finish('Pip • feathers');wing.parent=bird;wing.location=(h*.056,-.046,.029)
+      anim(wing,'rotation_euler',1,list(range(7)),[h*.92*cos(tau*f/6) for f in range(7)],True)
+     path={};gaze={};bird_bank={}
+     for f in range(1,end+1,3):
+      t=f/30;beat=rhythm(f)
+      path[f]=(.69+.09*cos(t*1.6),-3.24+.09*sin(t*1.6),1.58+.16*sin(t*2)+.06*energy[f]*cos(tau*beat))
+      gaze[f]=(.14*sin(pi*beat),.12*cos(t*3),-.43+.41*sin(t*1.7))
+      bird_bank[f]=(.11*sin(t*2),.17*cos(t*1.6),-.47+.27*sin(t))
+     motion(bird,'location',path);motion(head,'rotation_euler',gaze);motion(bird,'rotation_euler',bird_bank)
     group('06 • Chorus')
     for i in range(spectators):
      a=pi*(i-1)/10
@@ -704,6 +819,11 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
     # Bake one parabolic path per colored fragment using a linear velocity
     # shape key and a quadratic gravity key. Drift the entire cloud in wind.
     if effects:
+     from . import vfx
+     vfx.build(s,vfx_mode,glow,grid,energy,accents,wind_scale,group,obj,mat,orb,finish,anim)
+     group('07c • Celebration')
+    festival=effects and vfx_mode in ('SHOW','FESTIVAL')
+    if festival:
      sparkle=mat('Amber sparks','ffda84',5)
      for i,cue in enumerate(bursts):
       for side in (-1,1):
@@ -715,7 +835,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        sparks=finish('Beat sparks')
        motion(sparks,'scale',{cue-1:(0,)*3,cue+8:(.56,)*3,cue+23:(1,)*3,cue+40:(0,)*3})
        motion(sparks,'location',{cue+k:(side*(4.4-k*.038)+wind_scale*.008*k,1.7,.12+7.2*k/30-4.905*(k/30)**2) for k in range(0,41,2)})
-    for index,cue in enumerate(bursts if effects else []):
+    for index,cue in enumerate(bursts if festival else []):
      speeds=[]
      for j in range(280):
       x=pick([-1,1])*u(3.8,5.6);y=u(-2,3);p=V((x,y,.06))
@@ -867,6 +987,30 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       shots[0]=(1,start-1,original[2],original[3],original[4],original[5],original[6],original[7])
       shots=[shots[0],(start,stop-1,'Wildlife crossing',p,q,a,z2,17 if world=='SAVANNA' else 24)]+[(max(t,stop),last,*rest) for t,last,*rest in shots[1:] if last>=stop+12]
       if len(shots)>2 and shots[2][0]>stop:shots[2]=(stop,*shots[2][1:])
+    if story:
+     shots=director.camera(story,end,energy,spotlight)
+     cool={'Rain','Heartbreak'}
+     if effects and any(k=='Rain' for _,k,_ in sections):
+      group('Story • showers')
+      drops=mat('Silver rain','a1cce6',.42)
+      rain_rng=random.Random(52)
+      for layer in range(5):
+       for _ in range(125):
+        x=rain_rng.uniform(-8,8);y=rain_rng.uniform(-2.4,6);z=rain_rng.uniform(0,8)
+        tube((x,y,z),(x+.017,y,z-.145),.005,.002,drops,4)
+       rain=finish('Shower')
+       phase=layer*5
+       anim(rain,'location',2,[1-phase,30-phase,31-phase],[4,-8,4],True)
+       for frame,k,_ in sections:
+        rain.hide_render=rain.hide_viewport=k!='Rain'
+        for prop in ('hide_render','hide_viewport'):rain.keyframe_insert(prop,frame=frame)
+     for frame,k,label in sections:
+      s.timeline_markers.new('Action • '+k,frame=frame)
+      color=(.35,.57,1) if k in cool else (1,.58,.38) if k in ('Love','Dawn') else (.95,.89,.76)
+      fill.data.color=color;fill.data.energy=.72 if k in cool else 1.4
+      for prop in ('color','energy'):
+       fill.data.keyframe_insert(prop,frame=frame)
+       fill.data.keyframe_insert(prop,frame=min(frame+12,end))
     for first,last,title,p,q,a,z,lens in shots:
      s.timeline_markers.new(title,frame=first)
      if animals:

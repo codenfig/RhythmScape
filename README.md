@@ -1,6 +1,12 @@
-# RhythmScape 0.9.7 beta
+# RhythmScape 1.0.0 beta
 
-[Download RhythmScape Full 0.9.7 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-0.9.7.zip)
+[Download RhythmScape Full 1.0.0 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.0.0.zip)
+
+## AI Director beta
+
+Choose **AI Story** and supply [timed lyrics](example.lrc) or install the optional local Whisper CLI. English and Swahili keyword rules guide gestures, lighting and camera cuts. Automatic casting picks a lead, environment and effects preset for the performance. See the [director guide](rhythmscape/README.md) for setup and limitations.
+
+This release also includes Mira, Finn, Lumi, Pip the songbird, timed mouth cues and four VFX presets.
 
 In the 3D Viewport press N → RhythmScape → Video template. Choose a landscape from the Template dropdown or press F3 and search for RhythmScape: Choose Video Template. Clear Custom image to use the bundled image. Build a new project to apply changes.
 
@@ -99,7 +105,7 @@ Set Dance and effects → Wind strength before building. Try 1.2 for visible gus
 
 Build a new project for the updated cast. Existing scenes keep their original meshes. Performer close-ups enable a soft portrait light. The featured performers have higher-resolution faces, layered hair, new iris details, shaped hands and detailed shoes. The hand bones move the fingers together. The new character meshes keep the original rig names and generated singing and fabric controls.
 
-## Export in 0.9.7
+## Export in 1.0.0
 
 In the sidebar choose a new .mp4 filename and click Create MP4. Analysis is optional. Wait for Blender to finish building the scenes and rendering the animation. Build project only creates editable scenes without exporting. For a saved master with its original movie settings, use Render → Render Animation. If already rendering PNG frames, use Render or resume frames followed by Assemble MP4.
 

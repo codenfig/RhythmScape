@@ -34,6 +34,8 @@ def timed(path,end):
 
 
 def cues(path,lyrics,end,offset):
+    if lyrics and Path(lyrics).suffix.lower()==".json":
+        return mouth_cues(lyrics,end,offset)
     result=subprocess.run([ffmpeg(),'-v','error','-nostdin','-i',path,'-map','0:a:0',
                            '-ac','1','-ar','12000','-f','f32le','-'],capture_output=True)
     if result.returncode or not result.stdout:raise ValueError('Cannot decode the vocal guide')
@@ -74,3 +76,24 @@ def bake(mesh,indices,track,anim):
         v.y-=.012
     for key,data in ((close,1-jaw),(round_key,rounded)):
         anim(mesh.data.shape_keys,key.path_from_id('value'),0,range(1,len(data)+1),data)
+
+
+def mouth_cues(path,end,offset):
+    """Read full-song Rhubarb JSON, with half-frame transitions at boundaries."""
+    import json
+    shapes={'X':(0,0),'A':(0,.1),'B':(.22,-.25),'C':(.59,-.35),
+            'D':(1,0),'E':(.62,.55),'F':(.32,1),'G':(.16,-.1),'H':(.44,.04)}
+    rows=json.loads(Path(path).read_text(encoding='utf-8-sig'))['mouthCues']
+    values=np.zeros((2,end+1))
+    last=0
+    for cue in rows:
+        start,stop=float(cue['start']),float(cue['end'])
+        shape=cue['value']
+        if not last<=start<stop or not np.isfinite(stop) or shape not in shapes:
+            raise ValueError("Check mouth cue order, times and shape codes A–H or X")
+        last=stop
+        lo,hi=round(start*30),round(stop*30)
+        values[:,lo:hi]=np.asarray(shapes[shape])[:,None]
+    if not rows or not values[0,:end].any():
+        raise ValueError('No active mouth cues in song range')
+    return tuple(np.convolve(row,[.12,.76,.12],'same')[offset:end] for row in values)

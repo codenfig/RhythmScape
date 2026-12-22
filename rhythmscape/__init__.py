@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(0,9,7), "blender":(4,3,0), "category":"Animation",
+           "version":(1,0,0), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery
@@ -14,7 +14,11 @@ _thumbs=None
 BUNDLED = os.path.isfile(worlds.image_path("CRATER"))
 
 class Settings(bpy.types.PropertyGroup):
-    dynamics: bpy.props.FloatProperty(name="Body and clothing",default=1,min=0,max=1.35,description="Spring response baked at generation. Zero restores the original choreography")
+    mode: EnumProperty(name="Video mode",items=[('LIVE','Performance','Use dance and audio settings'),('STORY','AI Story','Timed lyrics or local Whisper, then rule-based direction')])
+    script_file: StringProperty(name="Story lyrics (.lrc)",subtype='FILE_PATH')
+    language: EnumProperty(name="Whisper language",items=[('auto','Automatic',''),('en','English',''),('sw','Swahili','')])
+    auto_scene: BoolProperty(name="Auto template, lead and VFX",default=True)
+    dynamics: bpy.props.FloatProperty(name="Body, hair and clothing",default=1,min=0,max=1.35,description="Spring response baked at generation. Zero restores the original choreography")
     wind: bpy.props.FloatProperty(name="Wind strength",default=1,min=0,max=1.5,description="Trees, grass, flowers and clothing")
     circle: BoolProperty(name="Circular stage",default=False)
     spotlight: BoolProperty(name="Performer close-ups",default=True)
@@ -26,14 +30,26 @@ class Settings(bpy.types.PropertyGroup):
     backdrop: StringProperty(name="Your landscape",subtype='FILE_PATH')
     singing: EnumProperty(name="Lip sync",items=[('LEAD','Lead singer','Front performer'),('GROUP','All dancers','Group vocals'),('OFF','Off','Instrumental')])
     vocals: StringProperty(name="Vocal guide",subtype='FILE_PATH')
-    lyrics: StringProperty(name="Timed lyrics",subtype='FILE_PATH')
+    lyrics: StringProperty(name="LRC or mouth JSON",subtype='FILE_PATH')
     song: StringProperty(name="Music",subtype='FILE_PATH')
     intro: StringProperty(name="Optional intro",subtype='FILE_PATH')
     seconds: IntProperty(name="Intro seconds",default=6,min=1,max=60)
     automatic: BoolProperty(name="Detect tempo",default=True)
     style: EnumProperty(name="Dance",items=[('AUTO','Follow music',''),('GROOVE','Groove',''),('SHUFFLE','Shuffle',''),('SWAY','Gentle sway',''),('STEP','Side steps',''),('BOUNCE','Bounce',''),('WAVE','Wave and cheer',''),('CLAP','Clap along',''),('REPLY','Call and response','')])
     bpm: IntProperty(name="BPM",default=110,min=60,max=200)
+    character: EnumProperty(name="Lead character",items=[
+        ('MIRA','Mira • Sunburst','Copper twin buns and gold flower pins'),
+        ('FINN','Finn • Tide','Tousled midnight hair and turquoise headphones'),
+        ('LUMI','Lumi • Orchid','Golden ponytail and a violet jacket'),
+        ('CLASSIC','Original lead','Blue varsity look')])
+    companion: BoolProperty(name="Pip • songbird",default=True)
     crowd: IntProperty(name="Spectators",default=13,min=0,max=13)
+    vfx: EnumProperty(name="VFX",items=[
+        ('SHOW','Full show','Festival bursts, fireflies and light trails'),
+        ('DUSK','Fireflies','Warm drifting lights'),
+        ('NEON','Light trails','Three-color light sweeps'),
+        ('FESTIVAL','Festival','Original sparks, confetti and powder')])
+    glow: bpy.props.FloatProperty(name="Light intensity",default=1,min=0,max=2)
     effects: BoolProperty(name="Beat VFX",default=True)
     aspect: EnumProperty(name="Canvas",items=[('WIDE','Landscape 16:9','YouTube'),('TALL','Portrait 9:16','Reels and Shorts'),('SQUARE','Square 1:1','Social feed')])
     size: EnumProperty(name="Resolution",items=[(str(h),str(h)+'p','') for h in (360,720,1080,1440,2160)],default="720")
@@ -96,10 +112,22 @@ def generate(ctx, opts, path, end, bpm, grid,energy,bass,accents):
                 name=os.path.abspath(bpy.path.abspath(value))
                 if not os.path.isfile(name):raise ValueError("Missing file: "+name)
                 return name
+            guide=opts.lyrics or (opts.script_file if opts.mode=='STORY' else '')
             singing_track=cues(local_file(opts.vocals) if opts.vocals else path,
-                               local_file(opts.lyrics) if opts.lyrics else None,end,offset)
+                               local_file(guide) if guide else None,end,offset)
+        story=None
+        world,actor,fx=opts.world,opts.character,opts.vfx
+        if opts.mode=='STORY':
+            import json
+            from . import director
+            story=director.plan(director.source(opts,path),offset,end-offset,[f for f,a in active],energy[offset:])
+            if opts.auto_scene and story['theme'] in director.THEMES:
+                world,_,fx,actor,_=director.THEMES[story['theme']]
+                if image:world=opts.world
+            master['storyboard']=json.dumps(story)
+            master['direction']=story['theme']+' / '+world+' / '+actor
         stage.build(concert,[f for f,a in active],end-offset,opts.crowd,opts.effects,
-                    energy[offset:],bass[offset:],[a for f,a in active],opts.style,opts.world,opts.spotlight,opts.circle,opts.singing,singing_track)
+                    energy[offset:],bass[offset:],[a for f,a in active],opts.style,world,opts.spotlight,opts.circle,opts.singing,singing_track,actor,opts.companion,fx,opts.glow,story)
         for scene in (concert,master):
             r = scene.render
             r.engine = 'BLENDER_EEVEE_NEXT'
@@ -161,9 +189,14 @@ def run_build(operator,ctx,action):
         stats=f"{bpm:.1f} BPM • {end} frames • {len(grid)} beats"
         if action=='ANALYZE':
             opts.result="Analysis only • "+stats
+            if opts.mode=='STORY':
+                from . import director
+                plan=director.plan(director.source(opts,path),0,end,grid,data[3])
+                opts.result+=' • Full song: '+' → '.join(k for f,k,label in plan['sections'][:8])
+
         else:
             master=generate(ctx,opts,path,*data)
-            opts.result="Project built • no MP4 yet"
+            opts.result=master.get("direction","Project built")+" • no MP4 yet"
             if action=='EXPORT':
                 opts.result="Starting MP4 • "+os.path.basename(master.render.filepath)
                 result=bpy.ops.render.render('EXEC_DEFAULT' if bpy.app.background else 'INVOKE_DEFAULT',
@@ -234,7 +267,7 @@ class ChooseTemplate(bpy.types.Operator):
 
 class Panel(bpy.types.Panel):
     bl_idname = "RHYTHMSCAPE_PT_music"
-    bl_label = "RhythmScape 0.9.7"
+    bl_label = "RhythmScape 1.0.0"
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
     bl_category = 'RhythmScape'
@@ -243,6 +276,14 @@ class Panel(bpy.types.Panel):
         o = ctx.window_manager.rhythmscape
         ui.use_property_decorate=False
         ui.prop(o,'song',text='Song')
+        ui.prop(o,'mode')
+        if o.mode=='STORY':
+            ui.prop(o,'script_file')
+            if not o.script_file and not o.lyrics.lower().endswith('.lrc'):
+                ui.label(text='Uses local Whisper small model')
+                ui.prop(o,'language')
+            ui.prop(o,'auto_scene')
+            if o.auto_scene:ui.label(text='Selections below are fallbacks')
         row=ui.row(align=True)
         row.prop(o,'world',text='Template')
         row.operator_context='INVOKE_DEFAULT'
@@ -256,6 +297,8 @@ class Panel(bpy.types.Panel):
                 row=ui.row()
                 row.alignment='CENTER'
                 row.template_icon(icon_value=_thumbs[o.world].icon_id,scale=4)
+        ui.prop(o,'character')
+        ui.prop(o,'companion')
         ui.prop(o,'output',text='Save to')
         ui.prop(o,'size',text='Resolution')
         w,h=dimensions(o)
@@ -289,6 +332,9 @@ class Panel(bpy.types.Panel):
             box=ui.box()
             for key in ('style','crowd','effects','circle','spotlight','dynamics','wind'):
                 box.prop(o,key)
+                if key=='effects' and o.effects:
+                    box.prop(o,'vfx')
+                    if o.vfx!='FESTIVAL':box.prop(o,'glow')
         if expand('scene_open'):
             box=ui.box()
             if o.world!='CLASSIC' and BUNDLED and not o.backdrop:

@@ -1,4 +1,29 @@
-# RhythmScape 0.9.7 beta
+# RhythmScape 1.0.0 beta • AI Director
+
+Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
+
+    [00:00.00]Early in the morning
+    [00:06.00]We crossed the bridge
+    [00:12.00]We danced in the rain
+    [00:18.00]Pamoja na rafiki
+
+If Story lyrics is blank, the director uses an LRC from Voice and tempo or runs the optional OpenAI Whisper command locally. Install the whisper CLI separately and make it accessible to Blender. The multilingual small model may download on first use. An isolated vocal guide with the same timing can improve recognition. Choose English or Swahili for Whisper if auto detection struggles. Transcription may take several minutes and Blender may appear busy. No audio is sent to a transcription service.
+
+Use Voice and tempo → Analyze music only for a full-song preview of up to eight cues. Build editable project to inspect the timeline markers. Intro footage is excluded from the generated performance. The dominant theme selects one environment, lead and VFX preset for continuity. Turn off Auto template, lead and VFX to choose your own. Custom images take precedence. Keep Dance set to Follow music for contextual gestures. Beat VFX controls rain as well as particle effects.
+
+Direction uses English and Swahili keywords, repeated lines, timestamp gaps and music energy. Themes include dawn, journey, love, faith, hope, unity, rain, heartbreak, play and party. Unknown phrases use the existing dance routine. Repeated lines are estimates of refrains. This is a staged performance with mood lighting and camera changes, not a literal reconstruction of every lyric. Check ambiguous words and timestamps. Lip sync can use a separate mouth JSON in Voice and tempo.
+
+## Beat VFX
+
+Open Dance and effects, enable Beat VFX and choose Full show, Fireflies, Light trails or Festival. Rebuild the scene to apply changes. Light intensity controls the new emissive lights. Trails sweep over four beats, with brightness driven by song energy and accents. Fireflies drift with the wind. Festival keeps the original bursts on strong musical highlights. For lighter rendering use Fireflies alone or disable Beat VFX.
+
+## Choose a lead
+
+Select Mira, Finn, Lumi or Original lead in the RhythmScape sidebar. Toggle Pip to add a flying songbird. Choose Auto for music-driven choreography. Build a new scene to change performers. Existing projects keep their previous cast.
+
+Voice and tempo supports audio analysis, a matching isolated vocal guide, timed LRC lyrics or a Rhubarb JSON mouth cue file in LRC or mouth JSON. Use full-song timestamps in seconds, including any intro. JSON overrides audio analysis for the mouth. Shapes A–H and X map to jaw opening and lip rounding. Mixed audio and LRC alone only estimate vocal shapes.
+
+Body, hair and clothing controls baked spring motion on the new lead's locks and clothing. Set it to zero to disable it. For faster EEVEE previews reduce spectators and render samples.
 
 ## Wildlife in 0.9.7
 
