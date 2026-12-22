@@ -9,7 +9,9 @@ bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete()
 grid=list(range(1,181,15));e=[.65]*181
 plan=director.plan([(0,4,'We explore the forest'),(4,6,'Dance party')],0,180,grid,e)
 print(plan,flush=True)
-rs.stage.build(s,grid,180,0,False,e,e,[.7]*12,'AUTO','STAG',character='MIRA',companion=True,story=plan)
+import numpy as np
+track=(np.linspace(0,1,180),np.linspace(0,.4,180))
+rs.stage.build(s,grid,180,0,False,e,e,[.7]*12,'AUTO','STAG',character='MIRA',companion=True,story=plan,singer="LEAD",singing_track=track)
 s.render.resolution_x=480;s.render.resolution_y=270
 for f in [1,56,106,130]:
  s.frame_set(f)
@@ -56,6 +58,15 @@ with tempfile.TemporaryDirectory() as folder:
     rig=s.objects['Rig • 12']
     assert rig.pose.bones['Head'].matrix.translation.z>1
     assert abs(rig.pose.bones['Finger0.1'].rotation_euler.x-a)>.001
+    face=s.objects["Pop crew • 12"].data.shape_keys.key_blocks
+    assert abs(face["Sing • close"].value-(1-track[0][17]))<.001
+    assert abs(face["Gaze horizontal"].value)>.05
+    s.frame_set(91)
+    assert face["Blink"].value>.99 and abs(face["Gaze vertical"].value)<.001
+    s.frame_set(130)
+    assert face["Smile corners"].value>.9
+    print("PASS gaze, blink, smile and vocals",flush=True)
+    s.frame_set(18)
     print('PASS reopen',flush=True)
 if '--render-test' in sys.argv:
     s.render.engine='CYCLES'

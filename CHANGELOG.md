@@ -1,6 +1,10 @@
 # RhythmScape Studio
 
  
+## 1.1.8 Commercial Beta
+
+- Add editable gaze, brow and smile channels to the articulated cast and preserve separate singing channels.
+ 
 ## 1.1.7 Commercial Beta
 
 - Bake heel strike and toe-off for the Rigify lead on Journey shots. Test world-space ground contact over 120 frames and check the saved project.

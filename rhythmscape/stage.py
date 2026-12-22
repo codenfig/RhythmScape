@@ -475,10 +475,12 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        orb((h*.225,-.042,-.078),.017,.014,.019,gold)
        orb((h*.225,-.042,-.106),.018,.015,.025,accent)
      eyelids=len(verts)
+     irises=[]
      for h in [-1,1]:
       cx=h*.083
       orb((cx,-.192,.017),.062,.027,.058,hair,16,10)
       orb((cx,-.196,.013),.059,.027,.054,ivory,16,10)
+      iris_start=len(verts)
       orb((cx-h*.006,-.214,.012),.040,.015,.045,limbal,20,12)
       orb((cx-h*.006,-.217,.012),.036,.015,.041,eyes[eye_id if lead else idx%5],20,12)
       if detail:
@@ -488,6 +490,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       orb((cx-h*.006,-.226,.015),.025,.011,.031,ink,20,12)
       orb((cx-h*.006-.012,-.238,.033),.011,.005,.012,glint,8,5)
       orb((cx-h*.006+.012,-.238,.004),.004,.004,.005,glint,6,4)
+      irises.extend(range(iris_start,len(verts)))
      eyeend=len(verts)
      if lead:
       for k in range(eyelids,eyeend):
@@ -655,6 +658,9 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       from numpy import array,clip
       cues=array([.52*energy[f]+.32*low[f]+.15*sin(pi*rhythm(f)) for f in range(1,end+1)])
       anim(mesh.data.shape_keys,expression.path_from_id('value'),0,range(1,end+1),clip(dynamics.spring(cues,3,.78),0,1))
+     if articulated:
+      from . import expressions
+      expressions.bake(mesh,irises,brows,mouth,idx,end,delay,grid,energy,story,travel,anim)
      rig=obj('Rig • %02d'%idx,d.armatures.new('Dance skeleton'))
      mesh.parent=root;rig.parent=root
      b.context.view_layer.objects.active=rig;rig.select_set(True)

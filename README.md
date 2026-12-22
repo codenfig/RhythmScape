@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.7 Commercial Beta
+# RhythmScape Studio 1.1.8 Commercial Beta
 
-[Download RhythmScape Full 1.1.7 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.7.zip)
+[Download RhythmScape Full 1.1.8 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.8.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).\n\n## AI Director beta
 
@@ -153,3 +153,7 @@ This first integration retains the segmented meshes, baked limb solutions and fa
 ### Walking in 1.1.7
 
 Enable Rigify controls and build an AI Story with a Journey cue. The lead rolls through heel contact, flat stance and toe-off before settling at the lookout. Shoe pitch and ankle height are baked from the sole geometry on flat ground. Existing scenes, other performers and Performance mode retain their previous motion. This does not add terrain collision or live IK/FK switching.
+
+### Facial expressions in 1.1.8
+
+Enable Rigify controls and rebuild. Select a Pop crew mesh in the performance scene, then open Object Data Properties → Shape Keys. Gaze horizontal and Gaze vertical control both eyes. Brow L and Brow R lift independently. Smile corners responds to AI Story themes while the singing channels continue to control vowel rounding and jaw opening. Edit the baked curves in the Graph Editor. These controls animate the face mesh independently of the armature. They do not track arbitrary scene objects.
