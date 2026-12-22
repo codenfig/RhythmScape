@@ -1,8 +1,8 @@
-# RhythmScape 1.0.0 beta
+# RhythmScape Studio 1.1.0 Commercial Beta
 
-[Download RhythmScape Full 1.0.0 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.0.0.zip)
+[Download RhythmScape Full 1.1.0 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.0.zip)
 
-## AI Director beta
+See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).\n\n## AI Director beta
 
 Choose **AI Story** and supply [timed lyrics](example.lrc) or install the optional local Whisper CLI. English and Swahili keyword rules guide gestures, lighting and camera cuts. Automatic casting picks a lead, environment and effects preset for the performance. See the [director guide](rhythmscape/README.md) for setup and limitations.
 
@@ -105,10 +105,15 @@ Set Dance and effects → Wind strength before building. Try 1.2 for visible gus
 
 Build a new project for the updated cast. Existing scenes keep their original meshes. Performer close-ups enable a soft portrait light. The featured performers have higher-resolution faces, layered hair, new iris details, shaped hands and detailed shoes. The hand bones move the fingers together. The new character meshes keep the original rig names and generated singing and fabric controls.
 
-## Export in 1.0.0
+## Export in 1.1.0
 
 In the sidebar choose a new .mp4 filename and click Create MP4. Analysis is optional. Wait for Blender to finish building the scenes and rendering the animation. Build project only creates editable scenes without exporting. For a saved master with its original movie settings, use Render → Render Animation. If already rendering PNG frames, use Render or resume frames followed by Assemble MP4.
 
 ## Building the installer
 
 Run `python3 build.py` from the repository root. The script reads the version from the add-on, validates the new Full ZIP, then removes older versioned RhythmScape installers. Commit the new installer and the deletions together. Earlier versions remain available in Git history.
+
+
+### Resuming in Studio 1.1
+
+Save the generated master project. Use Render or resume frames, then Assemble MP4. The cache scan now reads complete PNG files to check their integrity, which can take time on a large project. Resume moves corrupt files aside with a .partial suffix and renders replacements. After a failed assembly, correct the error and retry Assemble MP4. Use a local filesystem supporting hard links for this workflow. Direct MP4 export is unchanged. After editing the scene, select a new cache before rendering.

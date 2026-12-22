@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,0,0), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,0), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery
@@ -267,7 +267,7 @@ class ChooseTemplate(bpy.types.Operator):
 
 class Panel(bpy.types.Panel):
     bl_idname = "RHYTHMSCAPE_PT_music"
-    bl_label = "RhythmScape 1.0.0"
+    bl_label = "RhythmScape Studio 1.1.0"
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
     bl_category = 'RhythmScape'

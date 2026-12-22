@@ -1,4 +1,4 @@
-# RhythmScape 1.0.0 beta • AI Director
+# RhythmScape Studio 1.1.0 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -126,3 +126,7 @@ Build a new project for the updated cast. Existing scenes keep their original me
 ## Export in 0.9.6
 
 In the sidebar choose a new .mp4 filename and click Create MP4. Analysis is optional. Wait for Blender to finish building the scenes and rendering the animation. Build project only creates editable scenes without exporting. For a saved master with its original movie settings, use Render → Render Animation. If already rendering PNG frames, use Render or resume frames followed by Assemble MP4.
+
+### Resuming in Studio 1.1
+
+Save the generated master project. Use Render or resume frames, then Assemble MP4. The cache scan now reads complete PNG files to check their integrity, which can take time on a large project. Resume moves corrupt files aside with a .partial suffix and renders replacements. After a failed assembly, correct the error and retry Assemble MP4. Use a local filesystem supporting hard links for this workflow. Direct MP4 export is unchanged. After editing the scene, select a new cache before rendering.

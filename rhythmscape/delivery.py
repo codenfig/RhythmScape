@@ -1,6 +1,7 @@
 """Checkpointed rendering for the original generated master."""
 import os
 import struct
+import zlib
 import subprocess
 import tempfile
 import uuid
@@ -37,11 +38,36 @@ def complete(path, width, height):
     if not path.is_file() or path.stat().st_size < 45:
         return False
     with path.open('rb') as f:
-        header = f.read(24)
-        f.seek(-12, 2)
-        return (header[:8] == b'\x89PNG\r\n\x1a\n' and
-                header[16:] == struct.pack('>II', width, height) and
-                f.read() == b'\0\0\0\0IEND\xaeB`\x82')
+        if f.read(8) != b'\x89PNG\r\n\x1a\n':
+            return False
+        first = True
+        pixels = False
+        while True:
+            header = f.read(8)
+            if len(header) != 8:
+                return False
+            size, kind = struct.unpack('>I4s', header)
+            if first != (kind == b'IHDR'):
+                return False
+            if first and size != 13:
+                return False
+            crc = zlib.crc32(kind)
+            remaining = size
+            while remaining:
+                chunk = f.read(min(remaining, 262144))
+                if not chunk:
+                    return False
+                if first and chunk[:8] != struct.pack('>II', width, height):
+                    return False
+                crc = zlib.crc32(chunk, crc)
+                remaining -= len(chunk)
+            if f.read(4) != struct.pack('>I', crc):
+                return False
+            first = False
+            if kind == b'IDAT' and size:
+                pixels = True
+            if kind == b'IEND':
+                return pixels and not size and not f.read(1)
 
 
 def prepare(scene, folder, repair):
@@ -74,13 +100,22 @@ def encode(scene, folder, out):
     with tempfile.TemporaryDirectory(dir=folder) as temp:
         src = Path(temp)/'sound'
         src.write_bytes(audio[0].sound.packed_file.data)
+        movie = Path(temp)/"finished.mp4"
         result = subprocess.run([ffmpeg(), '-nostdin','-v','error','-xerror','-n',
             '-framerate','30','-start_number','1','-i',str(folder).replace('%','%%')+'/f%06d.png',
             '-i',str(src),'-map','0:v:0','-map','1:a:0','-t',str(scene.frame_end/30),
             '-c:v','libx264','-crf','17','-pix_fmt','yuv420p','-c:a','aac','-ar','48000',
-            '-b:a','320k','-movflags','+faststart',str(out)],capture_output=True)
-        if result.returncode:
+            '-b:a','320k','-movflags','+faststart',str(movie)],capture_output=True)
+        if result.returncode or not movie.is_file() or not movie.stat().st_size:
             raise ValueError('Encoding failed. Check disk space and FFmpeg. '+result.stderr.decode(errors='replace')[-240:])
+
+        # Publish only after FFmpeg closes the file. Never replace a competing output.
+        try:
+            os.link(movie, out)
+        except FileExistsError:
+            raise ValueError('Output appeared during encoding. Choose a new filename.')
+        except OSError as exc:
+            raise ValueError('Cannot publish MP4. Use a writable local drive supporting hard links. '+str(exc))
 
 
 class Delivery(bpy.types.Operator):
