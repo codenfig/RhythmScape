@@ -13,7 +13,7 @@
 
 ## Resume here
 
-Start from current main. Next implement English/Swahili panel controls and wardrobe choices if Mac testing is still unavailable. Blender 4.5 EEVEE progress UI and Intel Mac benchmarking remain open.
+Start from current main. Next verify wardrobe renders and panel layout visually, localize remaining status and dropdown text, and test multiple environments. tests/wardrobe.py checks the panel with a mock layout and builds the three outfit meshes. Blender 4.5 EEVEE progress UI and Intel Mac benchmarking remain open.
 
 Run tests/profile.py with Blender background mode and factory defaults. In one sequential Blender 4.3.2 Linux run with a synthetic six-second portrait project, Custom (16 samples, 13 spectators) had 543564 mesh vertices and Light (4 samples, 4 spectators) had 462851. Build times were 54.04 and 116.57 seconds respectively in the same process with both projects retained. This is not a render speed measurement. No speedup established.
 

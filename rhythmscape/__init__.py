@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,4), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,5), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery, studio, progress
@@ -37,6 +37,8 @@ class Settings(bpy.types.PropertyGroup):
     automatic: BoolProperty(name="Detect tempo",default=True)
     style: EnumProperty(name="Dance",items=[('AUTO','Follow music',''),('GROOVE','Groove',''),('SHUFFLE','Shuffle',''),('SWAY','Gentle sway',''),('STEP','Side steps',''),('BOUNCE','Bounce',''),('WAVE','Wave and cheer',''),('CLAP','Clap along',''),('REPLY','Call and response','')])
     bpm: IntProperty(name="BPM",default=110,min=60,max=200)
+    ui_language: EnumProperty(name="Interface / Lugha",items=[('EN','English',''),('SW','Kiswahili','')])
+    outfit: EnumProperty(name="Lead outfit",items=[('DEFAULT','Original',''),('TRAIL','Trail hoodie / Hoodie',''),('GALA','Sunset skirt / Sketi',''),('SPORT','Ocean jacket / Jaketi','')])
     character: EnumProperty(name="Lead character",items=[
         ('MIRA','Mira • Sunburst','Copper twin buns and gold flower pins'),
         ('FINN','Finn • Tide','Tousled midnight hair and turquoise headphones'),
@@ -130,6 +132,7 @@ def generate(ctx, opts, path, end, bpm, grid,energy,bass,accents):
                 if image:world=opts.world
             master['storyboard']=json.dumps(story)
             master['direction']=story['theme']+' / '+world+' / '+actor
+        concert['rs_outfit']=opts.outfit
         samples,crowd=studio.budget(opts)
         stage.build(concert,[f for f,a in active],end-offset,crowd,opts.effects,
                     energy[offset:],bass[offset:],[a for f,a in active],opts.style,world,opts.spotlight,opts.circle,opts.singing,singing_track,actor,opts.companion,fx,opts.glow,story)
@@ -272,7 +275,7 @@ class ChooseTemplate(bpy.types.Operator):
 
 class Panel(bpy.types.Panel):
     bl_idname = "RHYTHMSCAPE_PT_music"
-    bl_label = "RhythmScape Studio 1.1.4"
+    bl_label = "RhythmScape Studio 1.1.5"
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
     bl_category = 'RhythmScape'
@@ -280,42 +283,52 @@ class Panel(bpy.types.Panel):
         ui = self.layout
         o = ctx.window_manager.rhythmscape
         ui.use_property_decorate=False
-        ui.prop(o,'song',text='Song')
-        ui.prop(o,'mode')
+        ui.prop(o,'ui_language',expand=True)
+        from .labels import fields,buttons
+        sw=o.ui_language=='SW'
+        def tr(label):
+            return buttons.get(label,label) if sw else label
+        def field(layout,key,**kwargs):
+            if sw and key in fields:
+                kwargs['text']=fields[key]
+            layout.prop(o,key,**kwargs)
+        field(ui,'song',text=tr('Song'))
+        field(ui,'mode')
         if o.mode=='STORY':
-            ui.prop(o,'script_file')
+            field(ui,'script_file')
             if not o.script_file and not o.lyrics.lower().endswith('.lrc'):
-                ui.label(text='Uses local Whisper small model')
-                ui.prop(o,'language')
-            ui.prop(o,'auto_scene')
-            if o.auto_scene:ui.label(text='Selections below are fallbacks')
+                ui.label(text=tr('Uses local Whisper small model'))
+                field(ui,'language')
+            field(ui,'auto_scene')
+            if o.auto_scene:ui.label(text=tr('Selections below are fallbacks'))
         row=ui.row(align=True)
-        row.prop(o,'world',text='Template')
+        field(row,'world',text=tr('Template'))
         row.operator_context='INVOKE_DEFAULT'
         row.operator(ChooseTemplate.bl_idname,text='',icon='VIEWZOOM')
         if o.world!='CLASSIC':
             if o.backdrop:
-                ui.prop(o,'backdrop',text='Custom image')
+                field(ui,'backdrop',text=tr('Custom image'))
             elif not BUNDLED:
-                ui.prop(o,'backdrop',text='Landscape')
+                field(ui,'backdrop',text=tr('Landscape'))
             elif _thumbs and o.world in _thumbs:
                 row=ui.row()
                 row.alignment='CENTER'
                 row.template_icon(icon_value=_thumbs[o.world].icon_id,scale=4)
-        ui.prop(o,'character')
-        ui.prop(o,'companion')
-        ui.prop(o,'output',text='Save to')
-        ui.prop(o,'size',text='Resolution')
+        field(ui,'character')
+        field(ui,'outfit')
+        field(ui,'companion')
+        field(ui,'output',text=tr('Save to'))
+        field(ui,'size',text=tr('Resolution'))
         w,h=dimensions(o)
         ui.label(text=f"{w} × {h}  •  30 fps")
         if o.budget!="CUSTOM":
             samples,crowd=studio.budget(o)
             ui.label(text=f"{samples} samples • {crowd} spectators")
         if o.intro and (o.aspect!='WIDE' or o.size!='720'):
-            ui.label(text='Intro needs landscape 720p',icon='ERROR')
+            ui.label(text=tr('Intro needs landscape 720p'),icon='ERROR')
         row=ui.row()
         row.scale_y=1.5
-        row.operator(Export.bl_idname,icon='RENDER_ANIMATION')
+        row.operator(Export.bl_idname,text=tr(Export.bl_label),icon='RENDER_ANIMATION')
         if o.result:
             import textwrap
             for line in textwrap.wrap(o.result,width=max(18,int(ctx.region.width/8))):
@@ -324,43 +337,43 @@ class Panel(bpy.types.Panel):
 
         def expand(key):
             opened=getattr(o,key)
-            ui.prop(o,key,emboss=False,icon='TRIA_DOWN' if opened else 'TRIA_RIGHT')
+            field(ui,key,emboss=False,icon='TRIA_DOWN' if opened else 'TRIA_RIGHT')
             return opened
 
         if expand('music_open'):
             box=ui.box()
-            box.prop(o,'singing')
+            field(box,'singing')
             if o.singing!='OFF':
-                box.prop(o,'vocals')
-                box.prop(o,'lyrics')
-            box.prop(o,'automatic')
-            if not o.automatic:box.prop(o,'bpm')
-            box.operator(Analyze.bl_idname,icon='SOUND')
+                field(box,'vocals')
+                field(box,'lyrics')
+            field(box,'automatic')
+            if not o.automatic:field(box,'bpm')
+            box.operator(Analyze.bl_idname,text=tr(Analyze.bl_label),icon='SOUND')
         if expand('cast_open'):
             box=ui.box()
             for key in ('style','crowd','effects','circle','spotlight','dynamics','wind'):
-                box.prop(o,key)
+                field(box,key)
                 if key=='effects' and o.effects:
-                    box.prop(o,'vfx')
-                    if o.vfx!='FESTIVAL':box.prop(o,'glow')
+                    field(box,'vfx')
+                    if o.vfx!='FESTIVAL':field(box,'glow')
         if expand('scene_open'):
             box=ui.box()
             if o.world!='CLASSIC' and BUNDLED and not o.backdrop:
-                box.prop(o,'backdrop',text='Custom image')
-            box.prop(o,'intro')
-            if o.intro:box.prop(o,'seconds')
+                field(box,'backdrop',text=tr('Custom image'))
+            field(box,'intro')
+            if o.intro:field(box,'seconds')
         if expand('render_open'):
             box=ui.box()
-            box.prop(o,'aspect')
-            box.prop(o,"budget")
-            box.prop(o,'samples')
-            box.operator(studio.CheckSetup.bl_idname,icon="INFO")
-            box.operator(Build.bl_idname,text="Build project only",icon='ARMATURE_DATA')
+            field(box,'aspect')
+            field(box,"budget")
+            field(box,'samples')
+            box.operator(studio.CheckSetup.bl_idname,text=tr(studio.CheckSetup.bl_label),icon="INFO")
+            box.operator(Build.bl_idname,text=tr('Build project only'),icon='ARMATURE_DATA')
         if 'rs_id' in ctx.scene:
             s=ctx.scene
             box=ui.box()
-            box.operator(studio.Preview.bl_idname,icon="RENDER_ANIMATION")
-            box.label(text="Resume saved frames",icon='FILE_MOVIE')
+            box.operator(studio.Preview.bl_idname,text=tr(studio.Preview.bl_label),icon="RENDER_ANIMATION")
+            box.label(text=tr('Resume saved frames'),icon='FILE_MOVIE')
             box.label(text=os.path.basename(s['rs_output']))
             box.label(text=f"{s.render.resolution_x} × {s.render.resolution_y} • {s.frame_end} frames")
             try:
@@ -368,15 +381,15 @@ class Panel(bpy.types.Panel):
                 raw=s.render.resolution_x*s.render.resolution_y*3*s.frame_end/2**30
                 box.label(text=f"{free:.1f} GiB free • {raw:.1f} GiB raw RGB",icon='ERROR' if free<raw else 'INFO')
             except OSError:
-                box.label(text="Check output drive",icon='ERROR')
-            box.label(text="Save .blend before rendering")
+                box.label(text=tr('Check output drive'),icon='ERROR')
+            box.label(text=tr('Save .blend before rendering'))
             info=progress.summary(s)
             if info:
                 box.progress(factor=info[0],text=info[1])
                 box.label(text=info[2])
-            box.operator(delivery.Delivery.bl_idname,icon='RENDER_ANIMATION')
-            box.operator(delivery.Delivery.bl_idname,text='Assemble MP4',icon='FILE_MOVIE').finish=True
-            box.operator(delivery.Delivery.bl_idname,text='New cache after edits').fresh=True
+            box.operator(delivery.Delivery.bl_idname,text=tr(delivery.Delivery.bl_label),icon='RENDER_ANIMATION')
+            box.operator(delivery.Delivery.bl_idname,text=tr('Assemble MP4'),icon='FILE_MOVIE').finish=True
+            box.operator(delivery.Delivery.bl_idname,text=tr('New cache after edits')).fresh=True
 
 
 classes = (Settings,ChooseTemplate,Analyze,Export,Build,delivery.Delivery,studio.CheckSetup,studio.Preview,Panel)

@@ -1,6 +1,10 @@
 # RhythmScape Studio
 
  
+## 1.1.5 Commercial Beta
+
+- Add English and Swahili sidebar labels and three selectable lead outfits. Existing costumes remain the default.
+ 
 ## 1.1.4 Commercial Beta
 
 - Add Custom, Automatic and Light render profiles. Cap background cast and samples on request without changing the chosen resolution.

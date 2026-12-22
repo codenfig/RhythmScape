@@ -1,0 +1,20 @@
+"""Sidebar labels independent from the audio transcription language."""
+fields=dict(song='Wimbo',mode='Aina ya video',script_file='Maneno ya wimbo (.lrc)',
+ language='Lugha ya Whisper',auto_scene='Chagua mandhari, mhusika na athari kiotomatiki',
+ world='Mandhari',backdrop='Picha ya mandhari',character='Mhusika mkuu',outfit='Mavazi',
+ companion='Ndege Pip',output='Hifadhi kwenye',size='Mwonekano',music_open='Sauti na tempo',
+ singing='Ulinganifu wa midomo',vocals='Sauti ya mwimbaji',lyrics='Maneno au JSON ya midomo',
+ automatic='Tambua tempo',bpm='Midundo kwa dakika',cast_open='Ngoma na athari',
+ style='Mtindo wa kucheza',crowd='Watazamaji',effects='Athari za mdundo',
+ circle='Jukwaa la duara',spotlight='Picha za karibu',dynamics='Mwili, nywele na mavazi',
+ wind='Nguvu ya upepo',vfx='Athari',glow='Mwangaza',scene_open='Mandhari na utangulizi',
+ intro='Video ya utangulizi',seconds='Sekunde',render_open='Mipangilio ya video',
+ aspect='Uwiano wa picha',budget='Wasifu wa utendaji',samples='Sampuli za EEVEE')
+buttons={'Create MP4':'Tengeneza MP4','Analyze music only':'Changanua wimbo tu',
+ 'Build project only':'Unda mradi pekee','Check setup':'Kagua mfumo',
+ 'Preview up to 2 seconds':'Hakiki hadi sekunde 2','Resume saved frames':'Endelea na fremu zilizohifadhiwa',
+ 'Render or resume frames':'Unda au endelea na fremu','Assemble MP4':'Unganisha MP4',
+ 'New cache after edits':'Anza upya baada ya kuhariri','Save .blend before rendering':'Hifadhi .blend kwanza',
+ 'Check output drive':'Kagua diski','Intro needs landscape 720p':'Utangulizi unahitaji 720p mlalo',
+ 'Selections below are fallbacks':'Chaguo mbadala ziko hapa chini',
+ 'Uses local Whisper small model':'Hutumia Whisper small kwenye kifaa'}

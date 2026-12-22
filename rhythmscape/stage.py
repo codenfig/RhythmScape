@@ -416,6 +416,10 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        'MIRA':(3,3,1,skin[1],rose,yellow,True),
        'FINN':(2,2,0,skin[2],aqua,navy,False),
        'LUMI':(5,1,3,skin[0],pop[3],cream,False)}[character]
+     outfit=s.get('rs_outfit','DEFAULT') if idx==12 else 'DEFAULT'
+     if outfit=='TRAIL':main,accent,dress=orange,cream,False
+     elif outfit=='GALA':main,accent,dress=pop[6],gold,True
+     elif outfit=='SPORT':main,accent,dress=blue,aqua,False
      root=obj(role+' • '+str(idx))
      root.location=(x,y,0);root.scale=(size,)*3;root.rotation_euler.z=heading
      before_cast=set(col.objects) if travel and idx!=12 else None
@@ -431,7 +435,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        a=.048+k*.019
        def seam(t):return (side*t,-.169*sqrt(1-(t/.218)**2),.035+(t-.048)*.42)
        tube(seam(a),seam(a+.019),.005,.005,accent,6)
-     if idx%2:
+     if idx%2 or outfit=='TRAIL':
       orb((0,.067,.462),.215,.146,.092,main,16,8)
       for side in (-1,1):
        tube((side*.055,-.132,.479),(side*.068,-.171,.263),.007,.007,ivory)
@@ -615,6 +619,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      bone=None
      names=list(groups)
      mesh=finish('Pop crew • %02d'%idx)
+     if idx==12:mesh['outfit']=outfit
      mesh.shape_key_add(name='Rest')
      blink=mesh.shape_key_add(name='Blink')
      for point in range(eyelids,eyeend):

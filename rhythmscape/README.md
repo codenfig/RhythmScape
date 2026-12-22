@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.4 Commercial Beta
+# RhythmScape Studio 1.1.5 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -150,3 +150,9 @@ This development build has outstanding rights checks and has not been cleared fo
 ### Render profiles in 1.1.4
 
 Choose Render options → Render profile before building. Custom preserves the previous behavior. Light limits EEVEE to four samples and four spectators. Smaller settings stay unchanged. Automatic uses Light when Blender reports macOS x86_64 (including Rosetta) and Custom elsewhere. This detection does not measure the GPU. Resolution, duration, lead performers and audio are unchanged. Expect fewer background characters and potentially more edge shimmer. The sidebar shows the effective settings. Rebuild to apply a profile, and use a new output name.
+
+### Studio 1.1.5 • Interface / Lugha
+
+Switch between English and Kiswahili at the top of the sidebar. This changes the main control and action labels. Dropdown values, diagnostics and some status messages remain in English. Whisper language is independent. Choose Lead outfit before building. Original keeps the default costume. Trail adds an orange hoodie, Sunset adds a pink skirt with gold trim, and Ocean uses a blue jacket with turquoise accents. Your selection follows the lead chosen by AI Story.
+
+Chagua Kiswahili juu ya paneli, kisha chagua Mavazi kabla ya kuunda mradi. Ili kuona mabadiliko kwenye video, unda mradi mpya. Lugha ya paneli haiathiri lugha ya wimbo.
