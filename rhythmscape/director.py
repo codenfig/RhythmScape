@@ -25,13 +25,17 @@ def timed(path):
             rows.append((60*int(m)+float(s),None,text))
     return rows
 
+def whisper_path():
+    return shutil.which('whisper') or next((str(p) for p in (
+        Path.home()/'.local/bin/whisper',Path('/opt/homebrew/bin/whisper'),Path('/usr/local/bin/whisper')
+    ) if os.access(p,os.X_OK)),None)
+
+
 def source(opts,path):
     import bpy
     if opts.script_file or opts.lyrics.lower().endswith('.lrc'):
         return timed(bpy.path.abspath(opts.script_file or opts.lyrics))
-    exe=shutil.which('whisper') or next((str(p) for p in (
-        Path.home()/'.local/bin/whisper',Path('/opt/homebrew/bin/whisper'),Path('/usr/local/bin/whisper')
-    ) if os.access(p,os.X_OK)),None)
+    exe=whisper_path()
     if not exe:raise ValueError('Story needs timed .lrc lyrics or the local OpenAI Whisper CLI. Use Performance for audio only.')
     with tempfile.TemporaryDirectory() as folder:
         audio=bpy.path.abspath(opts.vocals) if opts.vocals else path

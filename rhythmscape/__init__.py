@@ -1,8 +1,8 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,0), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,1), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
-from . import delivery
+from . import delivery, studio
 from bpy.props import StringProperty, IntProperty, BoolProperty, EnumProperty
 from . import stage, worlds
 
@@ -267,7 +267,7 @@ class ChooseTemplate(bpy.types.Operator):
 
 class Panel(bpy.types.Panel):
     bl_idname = "RHYTHMSCAPE_PT_music"
-    bl_label = "RhythmScape Studio 1.1.0"
+    bl_label = "RhythmScape Studio 1.1.1"
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
     bl_category = 'RhythmScape'
@@ -345,10 +345,12 @@ class Panel(bpy.types.Panel):
             box=ui.box()
             box.prop(o,'aspect')
             box.prop(o,'samples')
+            box.operator(studio.CheckSetup.bl_idname,icon="INFO")
             box.operator(Build.bl_idname,text="Build project only",icon='ARMATURE_DATA')
         if 'rs_id' in ctx.scene:
             s=ctx.scene
             box=ui.box()
+            box.operator(studio.Preview.bl_idname,icon="RENDER_ANIMATION")
             box.label(text="Resume saved frames",icon='FILE_MOVIE')
             box.label(text=os.path.basename(s['rs_output']))
             box.label(text=f"{s.render.resolution_x} × {s.render.resolution_y} • {s.frame_end} frames")
@@ -364,7 +366,7 @@ class Panel(bpy.types.Panel):
             box.operator(delivery.Delivery.bl_idname,text='New cache after edits').fresh=True
 
 
-classes = (Settings,ChooseTemplate,Analyze,Export,Build,delivery.Delivery,Panel)
+classes = (Settings,ChooseTemplate,Analyze,Export,Build,delivery.Delivery,studio.CheckSetup,studio.Preview,Panel)
 def register():
     global _thumbs
     if BUNDLED and not bpy.app.background:
@@ -385,4 +387,3 @@ def unregister():
         _thumbs=None
     del bpy.types.WindowManager.rhythmscape
     for cls in reversed(classes): bpy.utils.unregister_class(cls)
-

@@ -1,0 +1,113 @@
+"""Diagnostics and isolated draft renders for generated master scenes."""
+import os
+from pathlib import Path
+import platform
+import subprocess
+import tempfile
+
+import bpy
+from .pulse import ffmpeg
+from .director import whisper_path
+
+
+def checks():
+    lines = []
+    try:
+        exe = ffmpeg()
+        result = subprocess.run([exe, '-hide_banner', '-encoders'], timeout=10,
+                                capture_output=True, check=True)
+        codecs = {parts[1] for row in result.stdout.splitlines()
+                  if len(parts := row.split()) > 1}
+        missing = [c for c in ('libx264','aac') if c.encode() not in codecs]
+        lines.append('FFmpeg ready' if not missing else 'FFmpeg missing '+', '.join(missing))
+        probe = Path(exe).with_name('ffprobe.exe' if os.name=='nt' else 'ffprobe')
+        lines.append('ffprobe found' if probe.is_file() and os.access(probe,os.X_OK)
+                     else 'Optional ffprobe missing beside FFmpeg')
+    except (ValueError, OSError, subprocess.SubprocessError) as exc:
+        lines.append('FFmpeg unavailable. '+str(exc))
+    lines.append('Whisper CLI found' if whisper_path() else 'No Whisper CLI. Use LRC for Story.')
+    if platform.system()=='Darwin' and platform.machine()=='x86_64':
+        lines.append('Intel mode. Try 720p, 4 samples and fewer spectators.')
+    return ' • '.join(lines)
+
+
+class CheckSetup(bpy.types.Operator):
+    bl_idname = 'rhythmscape.check_setup'
+    bl_label = 'Check setup'
+
+    def execute(self,ctx):
+        opts=ctx.window_manager.rhythmscape
+        opts.result=checks()
+        self.report({'INFO'},opts.result)
+        return {'FINISHED'}
+
+
+def preview(source):
+    if bpy.app.is_job_running('RENDER'):
+        raise ValueError('Wait for the active render')
+    output = Path(source['rs_output'])
+    if not output.parent.is_dir():
+        raise ValueError('Reconnect the output drive first')
+    copies=[]
+    try:
+        draft=source.copy()
+        copies.append(draft)
+        draft.name='RhythmScape preview'
+        editor=draft.sequence_editor
+        strips=editor.strips if hasattr(editor,'strips') else editor.sequences
+        start=max(source.frame_start,min(source.frame_current,source.frame_end))
+        draft.use_preview_range=False
+        draft.frame_start=start
+        draft.frame_end=min(source.frame_end,start+59)
+        draft.frame_step=1
+        for strip in strips:
+            if strip.type=='SCENE' and strip.scene:
+                child=strip.scene.copy()
+                copies.append(child)
+                strip.scene=child
+                child.eevee.taa_render_samples=1
+                child.render.use_motion_blur=False
+        r=draft.render
+        scale=min(1,640/max(r.resolution_x,r.resolution_y))
+        r.resolution_x=max(4,2*round(r.resolution_x*scale/2))
+        r.resolution_y=max(4,2*round(r.resolution_y*scale/2))
+        r.resolution_percentage=100
+        r.image_settings.file_format='FFMPEG'
+        r.ffmpeg.format='MPEG4'
+        r.ffmpeg.codec='H264'
+        r.ffmpeg.audio_codec='AAC'
+        r.ffmpeg.use_autosplit=False
+        r.use_file_extension=True
+        with tempfile.TemporaryDirectory(dir=output.parent) as folder:
+            movie=Path(folder)/'preview.mp4'
+            r.filepath=str(movie)
+            result=bpy.ops.render.render('EXEC_DEFAULT',animation=True,scene=draft.name)
+            if 'FINISHED' not in result or not movie.is_file() or not movie.stat().st_size:
+                raise ValueError('Preview did not finish')
+            for n in range(1000):
+                target=output.with_name(f'{output.stem}-preview-{start}-{n:03}.mp4')
+                try:
+                    os.link(movie,target)
+                    return target
+                except FileExistsError:
+                    continue
+            raise ValueError('Move older previews out of the output folder')
+    finally:
+        for scene in copies:
+            bpy.data.scenes.remove(scene)
+
+
+class Preview(bpy.types.Operator):
+    bl_idname='rhythmscape.preview'
+    bl_label='Preview up to 2 seconds'
+    bl_description='Render from the master playhead at up to 640 pixels. Blender waits for completion'
+
+    def execute(self,ctx):
+        try:
+            target=preview(ctx.scene)
+        except Exception as exc:
+            self.report({'ERROR'},str(exc))
+            return {'CANCELLED'}
+        ctx.window_manager.rhythmscape.result='Saved '+str(target)
+        self.report({'INFO'},'Saved '+str(target))
+        return {'FINISHED'}

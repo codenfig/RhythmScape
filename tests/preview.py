@@ -1,0 +1,58 @@
+"""Run in Blender background mode from the repository root."""
+import bpy, tempfile, sys, subprocess, json
+from pathlib import Path
+sys.path.insert(0,str(Path.cwd()))
+import rhythmscape as rs
+rs.register()
+print(rs.studio.checks())
+s=bpy.context.scene
+s.render.resolution_x=1080
+s.render.resolution_y=1920
+s.render.fps=30
+s.frame_end=100
+s.frame_set(32)
+ed=s.sequence_editor_create()
+seq=ed.strips if hasattr(ed,'strips') else ed.sequences
+seq.new_effect('color','COLOR',1,1,frame_end=101)
+with tempfile.TemporaryDirectory() as temp:
+    out=Path(temp)/'final.mp4'
+    out.write_bytes(b'keep')
+    audio=Path(temp)/'test.wav'
+    subprocess.check_call(['ffmpeg','-v','error','-f','lavfi','-i','sine=duration=4',str(audio)])
+    seq.new_sound('audio',str(audio),2,1).sound.pack()
+    s['rs_output']=str(out)
+    original=s.render.filepath
+    draft=rs.studio.preview(s)
+    info=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',str(draft)]))
+    v,a=info['streams']
+    assert (v['width'],v['height'],v['nb_frames'],a['codec_name'])==(360,640,'60','aac')
+    assert out.read_bytes()==b'keep' and s.render.filepath==original and s.frame_current==32
+    assert s.frame_end==100 and len(bpy.data.scenes)==1
+    print('PASS portrait preview')
+
+# Check the generated project's nested scene path and cleanup on cancellation.
+from unittest.mock import patch
+child=bpy.data.scenes.new('Concert')
+child.eevee.taa_render_samples=16
+strip=seq.new_scene('Concert',child,3,1)
+def cancel(*args,scene,**kwargs):
+    tmp=bpy.data.scenes[scene]
+    editor=tmp.sequence_editor
+    tracks=editor.strips if hasattr(editor,'strips') else editor.sequences
+    assert tracks['Concert'].scene!=child
+    assert tracks['Concert'].scene.eevee.taa_render_samples==1
+    return {'CANCELLED'}
+with tempfile.TemporaryDirectory() as folder:
+    s['rs_output']=str(Path(folder)/'out.mp4')
+    from types import SimpleNamespace
+    api=SimpleNamespace(app=bpy.app,data=bpy.data,ops=SimpleNamespace(render=SimpleNamespace(render=cancel)))
+    with patch.object(rs.studio,'bpy',api):
+        try:rs.studio.preview(s)
+        except ValueError as e:assert 'did not finish' in str(e)
+        else:raise AssertionError('Expected cancellation')
+    assert len(bpy.data.scenes)==2 and strip.scene==child and child.eevee.taa_render_samples==16
+    assert not list(Path(folder).iterdir())
+with patch.object(rs.studio,'ffmpeg',side_effect=ValueError('missing')):
+    assert 'FFmpeg unavailable' in rs.studio.checks()
+print('PASS nested scene isolation, cancellation and missing dependency')
+rs.unregister()

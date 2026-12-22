@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.0 Commercial Beta
+# RhythmScape Studio 1.1.1 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -130,3 +130,9 @@ In the sidebar choose a new .mp4 filename and click Create MP4. Analysis is opti
 ### Resuming in Studio 1.1
 
 Save the generated master project. Use Render or resume frames, then Assemble MP4. The cache scan now reads complete PNG files to check their integrity, which can take time on a large project. Resume moves corrupt files aside with a .partial suffix and renders replacements. After a failed assembly, correct the error and retry Assemble MP4. Use a local filesystem supporting hard links for this workflow. Direct MP4 export is unchanged. After editing the scene, select a new cache before rendering.
+
+### Studio 1.1.1 setup and preview
+
+Open Render options → Check setup. Install FFmpeg with libx264 and AAC plus ffprobe in the same folder. On Macs with Homebrew use `brew install ffmpeg` and restart Blender. For Story, use a timed LRC file or install the optional OpenAI Whisper CLI. The setup check detects its executable only. It does not download models or test transcription.
+
+Choose Build project only, move the master playhead to the desired frame and click Preview up to 2 seconds. Blender waits while rendering up to 60 frames with a 640-pixel maximum edge and one EEVEE sample for scene strips. Find the numbered MP4 next to the intended output on a local drive supporting hard links. Preview uses the built project, so rebuild after changing sidebar settings. Final quality and render time may differ substantially.

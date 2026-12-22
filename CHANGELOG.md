@@ -1,5 +1,11 @@
 # RhythmScape Studio
 
+ 
+## 1.1.1 Commercial Beta • 2026-12-22
+
+- Add FFmpeg encoder checks, optional ffprobe and Whisper discovery, and Intel Mac guidance.
+- Add a two-second MP4 preview from the master playhead with separate draft scenes and output.
+- Add portrait encode, cancellation, isolation and missing dependency tests.
 ## 1.1.0 Commercial Beta • 2026-12-22
 
 - Verify PNG chunk checksums and dimensions before resuming or assembling cached frames.
