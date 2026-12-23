@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 2026-12-23 • Multi-location companion for 1.1.8
+
+- Add [location editing](LOCATIONS.md) for prepared concerts with Story theme mapping, manual cuts and independent recovery IDs. Run blender -b --factory-startup --python-exit-code 1 -P tests/locations.py. Companion distributed separately.
 ## 2026-12-23 • Installer validation (1.1.8)
 
 - Check image digests and direct relative module imports before packaging. Compare archive bytes against source before retiring older installers. Run python tests/installer.py to exercise failure and replacement in isolation. Runtime unchanged.
