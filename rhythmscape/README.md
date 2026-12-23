@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.8 Commercial Beta
+# RhythmScape Studio 1.1.9 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -170,3 +170,7 @@ Enable Rigify controls and build an AI Story with a Journey cue. The lead rolls 
 ### Facial expressions in 1.1.8
 
 Enable Rigify controls and rebuild. Select a Pop crew mesh in the performance scene, then open Object Data Properties → Shape Keys. Gaze horizontal and Gaze vertical control both eyes. Brow L and Brow R lift independently. Smile corners responds to AI Story themes while the singing channels continue to control vowel rounding and jaw opening. Edit the baked curves in the Graph Editor. These controls animate the face mesh independently of the armature. They do not track arbitrary scene objects.
+
+### Change location in 1.1.9
+
+Build two projects in the same file with identical music, timing, intro length and aspect. Use different templates. Activate the first Music video master. Under Change location choose the second Festival scene (avoid selecting a Music video master). Enter an absolute switch frame and optional later return frame. Zero keeps the second location through the end. Create location edit makes a separate master with a new MP4 path and cache. Use its resume controls to render. Both concerts remain shared with the original projects.

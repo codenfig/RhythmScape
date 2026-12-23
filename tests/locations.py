@@ -6,7 +6,9 @@ from pathlib import Path
 import bpy
 
 sys.path.insert(0, str(Path.cwd()))
-from locations import assemble, strips
+import rhythmscape as rs
+rs.register()
+from rhythmscape.locations import assemble, strips
 
 master = bpy.context.scene
 master.frame_end = master['rs_end'] = 10
@@ -60,7 +62,13 @@ assert len(strips(edit))==5
 assert strips(edit)["Song"].sound == sound.sound and sound.sound.packed_file
 assert strips(edit)["Song"].frame_final_start == 1
 for s in strips(edit): print(s.name,s.channel,s.frame_start,s.frame_final_start,s.frame_final_end,getattr(s,"scene_input",""),flush=True)
-bpy.context.window.scene = edit
+o = bpy.context.window_manager.rhythmscape
+o.destination, o.cut_frame, o.return_frame = 'Town', 6, 8
+o.ui_language = 'SW'
+assert bpy.ops.rhythmscape.change_location() == {'FINISHED'}
+edit = bpy.context.scene
+assert edit.render.filepath == edit['rs_output'] != master.render.filepath
+assert len(strips(edit)) == 5
 with tempfile.TemporaryDirectory() as folder:
     for frame, channel in [(5,0),(6,1),(7,1),(8,0)]:
         edit.frame_set(frame)
@@ -71,3 +79,5 @@ with tempfile.TemporaryDirectory() as folder:
         bpy.data.images.remove(image)
         assert pixel[channel] > .9 and pixel[1-channel] < .1, (frame,pixel)
 print('PASS location cuts and continuous animation')
+
+rs.unregister()

@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.9 Commercial Beta
+
+- Add English and Swahili controls for a second concert and optional return cut. Keep the original master and use a separate render path and frame cache. See [location editing](LOCATIONS.md).
 ## 2026-12-23 • Multi-location companion for 1.1.8
 
 - Add [location editing](LOCATIONS.md) for prepared concerts with Story theme mapping, manual cuts and independent recovery IDs. Run blender -b --factory-startup --python-exit-code 1 -P tests/locations.py. Companion distributed separately.

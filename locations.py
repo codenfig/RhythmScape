@@ -51,6 +51,7 @@ def assemble(master, themes=None, cuts=None):
         edit['rs_id'] = str(uuid.uuid4())
         path = Path(master['rs_output'])
         edit['rs_output'] = str(path.with_name(path.stem + '-locations-' + edit['rs_id'][:8] + '.mp4'))
+        edit.render.filepath = edit["rs_output"]
         seq = strips(edit)
         seq.remove(seq[source.name])
         for i, (frame, scene) in enumerate(shots):

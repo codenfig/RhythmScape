@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,8), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,9), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery, studio, progress
@@ -14,6 +14,9 @@ _thumbs=None
 BUNDLED = os.path.isfile(worlds.image_path("CRATER"))
 
 class Settings(bpy.types.PropertyGroup):
+    destination: StringProperty(name="Second concert")
+    cut_frame: IntProperty(name="Switch at frame", min=1, default=91)
+    return_frame: IntProperty(name="Return frame", min=0, default=0)
     mode: EnumProperty(name="Video mode",items=[('LIVE','Performance','Use dance and audio settings'),('STORY','AI Story','Timed lyrics or local Whisper, then rule-based direction')])
     script_file: StringProperty(name="Story lyrics (.lrc)",subtype='FILE_PATH')
     language: EnumProperty(name="Whisper language",items=[('auto','Automatic',''),('en','English',''),('sw','Swahili','')])
@@ -277,6 +280,34 @@ class ChooseTemplate(bpy.types.Operator):
         return {'FINISHED'}
 
 
+class ChangeLocation(bpy.types.Operator):
+    bl_idname = "rhythmscape.change_location"
+    bl_label = "Create location edit"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    def execute(self, ctx):
+        from .locations import assemble
+        o = ctx.window_manager.rhythmscape
+        sw = o.ui_language == 'SW'
+        try:
+            master = ctx.scene
+            source, = [s for s in strips(master.sequence_editor) if s.type == 'SCENE']
+            if not source.frame_final_start < o.cut_frame < source.frame_final_end:
+                raise ValueError("Chagua fremu ndani ya onyesho baada ya mwanzo" if sw else "Switch after the concert starts and before it ends")
+            cuts = {o.cut_frame: o.destination}
+            if o.return_frame:
+                if not o.cut_frame < o.return_frame < source.frame_final_end:
+                    raise ValueError("Rudi baada ya kubadili na kabla ya mwisho" if sw else "Return after the switch and before the end")
+                cuts[o.return_frame] = source.scene.name
+            if sw and (not bpy.data.scenes.get(o.destination) or o.destination == source.scene.name):
+                raise ValueError("Chagua onyesho jingine")
+            ctx.window.scene = assemble(master, cuts=cuts)
+        except (ValueError, RuntimeError, KeyError) as exc:
+            self.report({'ERROR'}, str(exc))
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
 class Panel(bpy.types.Panel):
     bl_idname = "RHYTHMSCAPE_PT_music"
     bl_label = "RhythmScape Studio 1.1.8"
@@ -376,6 +407,13 @@ class Panel(bpy.types.Panel):
         if 'rs_id' in ctx.scene:
             s=ctx.scene
             box=ui.box()
+            if s.sequence_editor and sum(x.type == 'SCENE' for x in strips(s.sequence_editor)) == 1:
+                loc = ui.box()
+                loc.label(text="Badili mandhari" if sw else "Change location")
+                loc.prop_search(o, "destination", bpy.data, "scenes", text="Onyesho la pili" if sw else "Second concert")
+                field(loc, "cut_frame", text="Fremu ya kubadili" if sw else "Switch at frame")
+                field(loc, "return_frame", text="Rudi (0 = usirudi)" if sw else "Return (0 = stay)")
+                loc.operator(ChangeLocation.bl_idname, text="Unda toleo jipya" if sw else "Create location edit")
             box.operator(studio.Preview.bl_idname,text=tr(studio.Preview.bl_label),icon="RENDER_ANIMATION")
             box.label(text=tr('Resume saved frames'),icon='FILE_MOVIE')
             box.label(text=os.path.basename(s['rs_output']))
@@ -396,7 +434,7 @@ class Panel(bpy.types.Panel):
             box.operator(delivery.Delivery.bl_idname,text=tr('New cache after edits')).fresh=True
 
 
-classes = (Settings,ChooseTemplate,Analyze,Export,Build,delivery.Delivery,studio.CheckSetup,studio.Preview,Panel)
+classes = (Settings,ChangeLocation,ChooseTemplate,Analyze,Export,Build,delivery.Delivery,studio.CheckSetup,studio.Preview,Panel)
 def register():
     global _thumbs
     if BUNDLED and not bpy.app.background:

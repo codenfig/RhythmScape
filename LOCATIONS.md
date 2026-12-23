@@ -1,5 +1,6 @@
 # Multiple locations in one song
 
+Full 1.1.9 includes Change location in the master panel. For a single switch and optional return, choose the second Festival scene there and click Create location edit. Use the companion below for theme mapping or additional cuts.
 This optional Blender script runs alongside Full 1.1.8. It needs prepared scenes in one project. Save a backup first.
 
 1. Build two videos using the same audio, intro length, aspect and performance settings. Choose different templates. In Story mode turn off automatic template selection to keep your choices. Rename the two **Festival** scenes Lake and Town. Keep both in the file. Use the same character and wardrobe on each if continuity matters.

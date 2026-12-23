@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.9 • Tested the extracted Full ZIP with tests/locations.py on Linux Blender 4.3.2 using synthetic Cycles frames. Installer rollback passed. Next check the panel visually and test actual two-concert EEVEE playback and preview memory on 4.5. Confirm both projects use identical music and wardrobe manually. The selector validates timing and aspect but does not compare sound files. Keep locations.py companion and rhythmscape/locations.py assembly logic aligned. Rights review still open.
+
 2026-12-23 • See LOCATIONS.md for the optional companion. Blender 4.3.2 Linux Cycles synthetic frame checks at 5–8 cover intro offset, themed switch, manual return and continuous local animation. Mock panel and three outfit meshes passed. Full 1.1.8 rebuilt locally. Next verify real multi-concert playback and preview memory, matching wardrobes, rendered appearance and export on Blender 4.5 EEVEE before integrating into the panel.
 
 2026-12-23 • Packaging checkpoint. Run python tests/installer.py and python build.py from a full checkout. A local 1.1.8 rebuild from GitHub files passed archive checks and extracted add-on registration on Linux Blender 4.3.2. Recovery passed. All 35 image digests matched but rights reviews, LICENSE and NOTICE.md remain open. Commercial build correctly refused. No runtime change or remote ZIP replacement. Next run the wardrobe and multi-location checks below on 4.5 EEVEE.
