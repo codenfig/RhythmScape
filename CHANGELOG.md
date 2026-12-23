@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.12 Commercial Beta
+
+- Widen the Gala waistband and animate front panel clearance from knee travel. Check evaluated skirt and thigh surfaces over 180 Journey and Party frames per lead with Rigify enabled.
 ## 1.1.11 Commercial Beta
 
 - Add optional fabric and trim colors for the lead, coordinated accessories, longer Trail sleeves and a flared Gala skirt. See [frame 18 wardrobe checks](wardrobe.jpg) for Trail, Gala and custom Sport.

@@ -598,7 +598,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      if outfit=='GALA':
       skirt((0,0,0),[(-.392,.431,.46,navy),(-.378,.426,.452,accent),(-.358,.418,.446,main),
            (-.325,.407,.433,accent),(-.312,.4,.422,main),(-.17,.337,.335,main),
-           (-.04,.25,.204,accent),(.03,.201,.169,main)],32)
+           (-.04,.276,.232,accent),(.03,.234,.186,main)],32)
      elif dress:
       skirt((0,0,0),[(-.397,.313,.272,navy),(-.374,.306,.265,ivory),(-.351,.299,.258,navy),(-.325,.294,.252,main),(.03,.192,.163,main)],24)
      else:orb((0,0,-.03),.216,.161,.14,navy)
@@ -712,6 +712,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       ys=[travel[f][0] if f in travel else y for f in route]
       anim(root,'location',1,route,ys)
       anim(ground,'location',1,route,[v-y for v in ys])
+     knee_drive=[]
      samples={name:[] for name in names}
      body=velocity=0.
      previous=1
@@ -790,6 +791,9 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         ankle.y+=shift
         foot_rot=Matrix.Rotation(pitch,3,'X').to_quaternion()
        hip=hips+V((h*.115,0,0));knee=solve(hip,ankle,V((h*.24,-1,0)),.457)
+       if outfit=='GALA':
+        if h==-1:knee_drive.append(0.)
+        knee_drive[-1]=max(knee_drive[-1],hip.y-knee.y)
        link('Thigh'+str(h),hip,knee,.46);link('Calf'+str(h),knee,ankle,.46);pose('Shoe'+str(h),ankle,foot_rot)
        shoulder=hips+V((h*.231+roll*.392,0,.395-h*roll*.21))
        if music:
@@ -831,6 +835,14 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         if h==1:hand=hand.lerp(hips+V((.51,-.47,.66)),sin(pi*look)**2)
        elbow=solve(shoulder,hand,V((h*.7,.17,-1)),.325)
        link('Arm'+str(h),shoulder,elbow,.326);link('Forearm'+str(h),elbow,hand,.326);pose('Hand'+str(h),hand)
+     if outfit=='GALA':
+      # Keep the waist anchored. Let the front panel follow the leading knee.
+      panel=mesh.shape_key_add(name='Knee clearance',from_mix=False)
+      for i in parts['Fabric']:
+       v=panel.data[i].co
+       if v.y<0:v.y*=1+.46*min(1,max(0,-v.z/.17))
+      anim(mesh.data.shape_keys,panel.path_from_id('value'),0,times,
+           [min(1,max(0,(reach-.10)/.20)) for reach in knee_drive])
      if physics:dynamics.clothing(mesh,parts,times,samples,idx,dress,wind_scale,physics,anim)
      if lead and physics:
       import numpy as np

@@ -4,6 +4,7 @@ import rhythmscape as rs
 from rhythmscape import director
 rs.register()
 s=bpy.context.scene
+s['rs_outfit']='GALA'
 import addon_utils;addon_utils.enable('rigify',default_set=True);s['rs_rigify']=True
 bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete()
 grid=list(range(1,181,15));e=[.65]*181
@@ -11,7 +12,7 @@ plan=director.plan([(0,4,'We explore the forest'),(4,6,'Dance party')],0,180,gri
 print(plan,flush=True)
 import numpy as np
 track=(np.linspace(0,1,180),np.linspace(0,.4,180))
-rs.stage.build(s,grid,180,0,False,e,e,[.7]*12,'AUTO','STAG',character='MIRA',companion=True,story=plan,singer="LEAD",singing_track=track)
+rs.stage.build(s,grid,180,0,False,e,e,[.7]*12,'AUTO','STAG',character=os.getenv('RS_LEAD','MIRA'),companion=True,story=plan,singer="LEAD",singing_track=track)
 s.render.resolution_x=480;s.render.resolution_y=270
 for f in [1,56,106,130]:
  s.frame_set(f)
@@ -33,6 +34,27 @@ assert rig.pose.bones['Head'].matrix.translation.z>1
 s.frame_set(18)
 assert abs(finger.rotation_euler.x-a)>.001
 lead=s.objects['Pop crew • 12']
+from mathutils.bvhtree import BVHTree
+def surface(names):
+    ids={lead.vertex_groups[n].index for n in names}
+    idx=[v.index for v in lead.data.vertices if any(g.group in ids for g in v.groups)]
+    lookup={v:i for i,v in enumerate(idx)}
+    faces=[[lookup[i] for i in p.vertices] for p in lead.data.polygons if all(i in lookup for i in p.vertices)]
+    assert faces
+    return lambda mesh: BVHTree.FromPolygons([mesh.vertices[i].co for i in idx],faces)
+cloth=surface(['Fabric'])
+legs=surface(['Thigh1','Thigh-1'])
+hits={}
+clearance=[]
+for f in range(1,181):
+    s.frame_set(f)
+    mesh=lead.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+    clearance.append(lead.data.shape_keys.key_blocks["Knee clearance"].value)
+    pairs=cloth(mesh).overlap(legs(mesh))
+    count=len(pairs)
+    if count:hits[f]=count
+print('Collisions',len(hits),sorted(hits.items(),key=lambda pair:-pair[1])[:10],flush=True)
+assert not hits and max(clearance)-min(clearance)>.1
 soles=[]
 for h in (-1,1):
     group=lead.vertex_groups['Shoe'+str(h)].index

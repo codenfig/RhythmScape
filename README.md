@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.11 Commercial Beta
+# RhythmScape Studio 1.1.12 Commercial Beta
 
-[Download RhythmScape Full 1.1.11 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.11.zip)
+[Download RhythmScape Full 1.1.12 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.12.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).\n\n## AI Director beta
 
@@ -169,3 +169,7 @@ Place the playhead near a switch and run Preview from the edited master. The dra
 ### Lead styling in 1.1.11
 
 Choose a lead outfit and enable **Custom outfit colors** (**Chagua rangi za mavazi**). Pick Fabric / Kitambaa and Trim / Mapambo, then build a new project. The two swatches control the lead's coordinated clothing and accessories. Individual accents such as laces remain fixed. Disable the option to restore preset colors on the next build. Existing projects keep their materials. Match both swatches when building a second location.
+
+### Gala movement in 1.1.12
+
+Rebuild with the Gala outfit to generate the lead's editable Knee clearance shape key. Its animation follows forward knee travel, including walking and dance steps. This is a pose-based adjustment. Inspect extreme poses after manual changes to the rig.
