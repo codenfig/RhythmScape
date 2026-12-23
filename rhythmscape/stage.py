@@ -796,6 +796,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         knee_drive[-1]=max(knee_drive[-1],hip.y-knee.y)
        link('Thigh'+str(h),hip,knee,.46);link('Calf'+str(h),knee,ankle,.46);pose('Shoe'+str(h),ankle,foot_rot)
        shoulder=hips+V((h*.231+roll*.392,0,.395-h*roll*.21))
+       palm=None
        if music:
         lift=(1-h*cos(t))*.5*(.12+.88*power)
         hand=V((h*(.124+.06*lift),-.452+.112*lift,.971+.47*lift))
@@ -809,7 +810,9 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         raised=move=='REPLY' or h==(-1 if idx%2 else 1)
         hand=hips+V((h*(.41+.16*sin(2*t+.23*idx)),-.14,.86+.09*spring)) if raised else hips+V((h*.32,-.17,.11))
        elif move=='CLAP' or role=='clap' or move=='REPLY':
-        hand=hips+V((h*(.067+.43*power*sin(t)**2),-.443+.145*sin(t)**2,.32+.16*power+.16*power*sin(t*.5+phase)))
+        # Turn the 41 mm half-depth palm inward, thumbs out of the contact plane.
+        palm=(Matrix.Rotation(-.95,3,'X') @ Matrix.Rotation(h*pi/2,3,'Y')).to_quaternion()
+        hand=hips+V((h*(.041+.43*power*sin(t)**2),-.443+.145*sin(t)**2,.32+.16*power+.16*power*sin(t*.5+phase)))
        else:
         reach=(.24+.32*power)*(.88+.12*cos(turn))
         pump=(.18+.22*bass)*sin(t+h*.76+phase*.18)
@@ -834,15 +837,16 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         hand=hips+V((h*.312,h*.27*swing-.09,-.12+.085*abs(swing)))
         if h==1:hand=hand.lerp(hips+V((.51,-.47,.66)),sin(pi*look)**2)
        elbow=solve(shoulder,hand,V((h*.7,.17,-1)),.325)
-       link('Arm'+str(h),shoulder,elbow,.326);link('Forearm'+str(h),elbow,hand,.326);pose('Hand'+str(h),hand)
+       link('Arm'+str(h),shoulder,elbow,.326);link('Forearm'+str(h),elbow,hand,.326);pose('Hand'+str(h),hand,palm)
      if outfit=='GALA':
-      # Keep the waist anchored. Let the front panel follow the leading knee.
+      # Allow forward and lateral knee travel, tapering the flare toward the hem.
       panel=mesh.shape_key_add(name='Knee clearance',from_mix=False)
       for i in parts['Fabric']:
        v=panel.data[i].co
-       if v.y<0:v.y*=1+.46*min(1,max(0,-v.z/.17))
+       v.x*=1+.28*max(0,1-abs(v.z+.15)/.26)
+       if v.y<0:v.y*=1+.81*min(1,max(0,(.03-v.z)/.13))*min(1,(.56+v.z)/.245)
       anim(mesh.data.shape_keys,panel.path_from_id('value'),0,times,
-           [min(1,max(0,(reach-.10)/.20)) for reach in knee_drive])
+           [min(1,max(0,(reach-.10)/.265)) for reach in knee_drive])
      if physics:dynamics.clothing(mesh,parts,times,samples,idx,dress,wind_scale,physics,anim)
      if lead and physics:
       import numpy as np

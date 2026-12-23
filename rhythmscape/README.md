@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.12 Commercial Beta
+# RhythmScape Studio 1.1.13 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -186,3 +186,7 @@ Choose a lead outfit and enable **Custom outfit colors** (**Chagua rangi za mava
 ### Gala movement in 1.1.12
 
 Rebuild with the Gala outfit to generate the lead's editable Knee clearance shape key. Its animation follows forward knee travel, including walking and dance steps. This is a pose-based adjustment. Inspect extreme poses after manual changes to the rig.
+
+### Fast choreography in 1.1.13
+
+Select Clap along and rebuild to turn the palms inward on the beat. Gala now allows more room for high knee travel during fast steps. Existing baked projects retain their original motion. Inspect custom poses and transitions before a full render.

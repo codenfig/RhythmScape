@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.13 Commercial Beta
+
+- Turn palms inward and set beat spacing from palm thickness. Extend Gala knee clearance for rapid steps and test hand spacing and clothing at 180 BPM.
 ## 1.1.12 Commercial Beta
 
 - Widen the Gala waistband and animate front panel clearance from knee travel. Check evaluated skirt and thigh surfaces over 180 Journey and Party frames per lead with Rigify enabled.

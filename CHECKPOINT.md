@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.13 • Run RS_STYLE=SHUFFLE blender -b --factory-startup --python-exit-code 1 -P tests/contact.py with CLAP, BOUNCE and STEP too. Linux Blender 4.3.2 passed all four 120-frame Lumi sequences without Rigify and CLAP with RS_RIG=1. Checks measure lateral hand extents and Fabric versus Thigh surface intersections. Rigify Journey, preview, recovery and installer passed. Next visually review fast hand orientation and side silhouettes, check drum strikes, and validate on 4.5 EEVEE Intel Mac. 37 distribution checks remain open.
+
 1.1.12 • Run RS_LEAD=MIRA blender -b --factory-startup --python-exit-code 1 -P tests/rigify.py and repeat with FINN and LUMI. Linux Blender 4.3.2 extracted installer passed all three runs. Zero evaluated Gala Fabric versus Thigh triangle overlaps in 540 sampled frames. Prior Mira baseline had overlaps on 180 of 180 frames, including hidden seams. Preview, recovery and installer regression tests passed. Next check high-energy steps, hand contact, non-Rigify clothing and wardrobe transitions visually. Still need Blender 4.5 EEVEE and Intel Mac evidence and 37 distribution checks.
 
 1.1.11 • RS_PORTRAITS=out blender -b --factory-startup --python-exit-code 1 -P tests/wardrobe.py renders isolated Finn at frame 18. Linux Blender 4.3.2 Cycles, 4 samples. Reviewed Trail sleeves, Gala thigh breakthrough corrected at that pose, custom Sport colors. Mock bilingual labels, preview, recovery and installer checks passed. Next check multiple poses, all leads and Rigify walking for clipping, then real 4.5 EEVEE and Intel Mac benchmarks. wardrobe.jpg contains these three test renders outside the installer. Asset permissions remain pending.
