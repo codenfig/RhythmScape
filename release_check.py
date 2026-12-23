@@ -10,7 +10,7 @@ def inventory():
             for folder in ('views','thumbs')
             for path in sorted((ROOT/'rhythmscape'/folder).iterdir()) if path.is_file()}
 
-def issues():
+def issues(*, commercial=True):
     with (ROOT/'ASSETS.csv').open(encoding='utf8',newline='') as stream:
         records=list(csv.DictReader(stream))
     rows={r['file']:r for r in records}
@@ -20,10 +20,12 @@ def issues():
         row=rows.pop(path,{})
         if row.get('sha256')!=digest:
             yield 'New or changed asset: '+path
-        elif row.get('status')!='reviewed' or not all(row[k].strip() for k in ('source','creator','license','evidence','attribution')):
+        elif commercial and (row.get('status')!='reviewed' or not all((row.get(k) or '').strip() for k in ('source','creator','license','evidence','attribution'))):
             yield 'Missing rights review: '+path
     for path in rows:
         yield 'Obsolete record: '+path
+    if not commercial:
+        return
     for name in ('LICENSE','NOTICE.md'):
         path=ROOT/'rhythmscape'/name
         if not path.is_file() or not path.read_text().strip():

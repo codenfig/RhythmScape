@@ -16,10 +16,10 @@ name = "RhythmScape-Full-" + ".".join(map(str, version)) + ".zip"
 files = [addon / "README.md", *sorted(addon.glob("*.py"))]
 for notice in ("LICENSE","NOTICE.md"):
     if (addon/notice).is_file(): files.append(addon/notice)
-if "--commercial" in sys.argv:
-    from release_check import issues
-    errors=list(issues())
-    if errors: raise SystemExit(f"Commercial build blocked by {len(errors)} documentation checks. Run python release_check.py")
+from release_check import issues
+errors = list(issues(commercial="--commercial" in sys.argv))
+if errors:
+    raise SystemExit("Keeping previous installers. Resolve these checks first\n" + "\n".join(errors))
 for folder, pattern, minimum in (("views", "*.webp", 15), ("thumbs", "*.jpg", 20)):
     assets = sorted((addon / folder).glob(pattern))
     if len(assets) < minimum:
@@ -27,14 +27,23 @@ for folder, pattern, minimum in (("views", "*.webp", 15), ("thumbs", "*.jpg", 20
     files.extend(assets)
 for path in files:
     if path.suffix == ".py":
-        compile(path.read_bytes(), str(path), "exec")
+        source = path.read_bytes()
+        compile(source, str(path), "exec")
+        for node in ast.walk(ast.parse(source)):
+            if isinstance(node, ast.ImportFrom) and node.level == 1:
+                names = [node.module] if node.module else [alias.name for alias in node.names]
+                for module in names:
+                    if addon / (module + ".py") not in files:
+                        raise SystemExit(f"Missing module {module} required by {path.name}. Keeping previous installers.")
 with tempfile.TemporaryDirectory(dir=root) as temp:
     archive = Path(temp) / name
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as out:
         for path in files:
             out.write(path, path.relative_to(root))
     with zipfile.ZipFile(archive) as check:
-        if check.testzip() or len(check.namelist()) != len(files):
+        if (check.testzip() or len(check.namelist()) != len(files)
+                or any(check.read(p.relative_to(root).as_posix()) != p.read_bytes() for p in files)
+                or list(issues(commercial="--commercial" in sys.argv))):
             raise SystemExit("Invalid ZIP. Keeping previous installers.")
     archive.replace(root / name)
 

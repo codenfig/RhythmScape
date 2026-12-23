@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 2026-12-23 • Installer validation (1.1.8)
+
+- Check image digests and direct relative module imports before packaging. Compare archive bytes against source before retiring older installers. Run python tests/installer.py to exercise failure and replacement in isolation. Runtime unchanged.
+
  
 ## 1.1.8 Commercial Beta
 
