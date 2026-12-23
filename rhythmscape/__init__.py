@@ -1,9 +1,9 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,10), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,11), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery, studio, progress
-from bpy.props import StringProperty, IntProperty, BoolProperty, EnumProperty
+from bpy.props import FloatVectorProperty, StringProperty, IntProperty, BoolProperty, EnumProperty
 from . import stage, worlds
 
 
@@ -42,6 +42,9 @@ class Settings(bpy.types.PropertyGroup):
     bpm: IntProperty(name="BPM",default=110,min=60,max=200)
     ui_language: EnumProperty(name="Interface / Lugha",items=[('EN','English',''),('SW','Kiswahili','')])
     rigify: BoolProperty(name="Rigify controls",default=False,description="Requires enabled Rigify. Generate shared raw-copy bones with finger and toe channels")
+    custom_colors: BoolProperty(name="Custom outfit colors")
+    fabric_color: FloatVectorProperty(name="Fabric",subtype='COLOR',size=3,min=0,max=1,default=(.23,.04,.62))
+    trim_color: FloatVectorProperty(name="Trim",subtype='COLOR',size=3,min=0,max=1,default=(1,.52,.04))
     outfit: EnumProperty(name="Lead outfit",items=[('DEFAULT','Original',''),('TRAIL','Trail hoodie / Hoodie',''),('GALA','Sunset skirt / Sketi',''),('SPORT','Ocean jacket / Jaketi','')])
     character: EnumProperty(name="Lead character",items=[
         ('MIRA','Mira • Sunburst','Copper twin buns and gold flower pins'),
@@ -140,6 +143,9 @@ def generate(ctx, opts, path, end, bpm, grid,energy,bass,accents):
             master['direction']=story['theme']+' / '+world+' / '+actor
         concert['rs_rigify']=opts.rigify
         concert['rs_outfit']=opts.outfit
+        if getattr(opts, 'custom_colors', False):
+            concert['rs_fabric'] = tuple(opts.fabric_color)
+            concert['rs_trim'] = tuple(opts.trim_color)
         samples,crowd=studio.budget(opts)
         stage.build(concert,[f for f,a in active],end-offset,crowd,opts.effects,
                     energy[offset:],bass[offset:],[a for f,a in active],opts.style,world,opts.spotlight,opts.circle,opts.singing,singing_track,actor,opts.companion,fx,opts.glow,story)
@@ -351,6 +357,11 @@ class Panel(bpy.types.Panel):
                 row.template_icon(icon_value=_thumbs[o.world].icon_id,scale=4)
         field(ui,'character')
         field(ui,'outfit')
+        field(ui,'custom_colors',text='Chagua rangi za mavazi' if sw else 'Custom outfit colors')
+        if o.custom_colors:
+            row=ui.row()
+            field(row,'fabric_color',text='Kitambaa' if sw else 'Fabric')
+            field(row,'trim_color',text='Mapambo' if sw else 'Trim')
         field(ui,'companion')
         field(ui,'output',text=tr('Save to'))
         field(ui,'size',text=tr('Resolution'))

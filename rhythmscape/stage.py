@@ -421,6 +421,15 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      if outfit=='TRAIL':main,accent,dress=orange,cream,False
      elif outfit=='GALA':main,accent,dress=pop[6],gold,True
      elif outfit=='SPORT':main,accent,dress=blue,aqua,False
+     if idx==12 and 'rs_fabric' in s and 'rs_trim' in s:
+      def dye(name,key):
+       material=mat(name,'ffffff')
+       color=tuple(s[key])+(1,)
+       material.diffuse_color=color
+       shader=material.node_tree.nodes.get('Principled BSDF')
+       for slot in ('Base Color','Emission Color'):shader.inputs[slot].default_value=color
+       return material
+      main,accent=dye('Lead fabric','rs_fabric'),dye('Lead trim','rs_trim')
      root=obj(role+' • '+str(idx))
      root.location=(x,y,0);root.scale=(size,)*3;root.rotation_euler.z=heading
      before_cast=set(col.objects) if travel and idx!=12 else None
@@ -586,7 +595,11 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         lock((0,.19,.247),(.13*cos(a),.45+.08*sin(a),.221),(.105*cos(a),.36+.09*sin(a),-.188+.04*sin(a)),.061,.06,shine if j%3==0 else haircol)
      strands=range(locks,len(verts))
      bone='Fabric'
-     if dress:
+     if outfit=='GALA':
+      skirt((0,0,0),[(-.392,.431,.46,navy),(-.378,.426,.452,accent),(-.358,.418,.446,main),
+           (-.325,.407,.433,accent),(-.312,.4,.422,main),(-.17,.337,.335,main),
+           (-.04,.25,.204,accent),(.03,.201,.169,main)],32)
+     elif dress:
       skirt((0,0,0),[(-.397,.313,.272,navy),(-.374,.306,.265,ivory),(-.351,.299,.258,navy),(-.325,.294,.252,main),(.03,.192,.163,main)],24)
      else:orb((0,0,-.03),.216,.161,.14,navy)
      pivots={}
@@ -596,9 +609,16 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        tube((0,0,0),(0,length,0),width,width*.83,colr)
        orb((0,0,0),width,width,width,colr)
        begin=len(verts)
-       if name=='Forearm':
+       if outfit=='TRAIL' and name in ('Arm','Forearm'):
+        if name=='Arm':
+         tube((0,0,0),(0,.326,0),.092,.082,main)
+         orb((0,.326,0),.083,.084,.083,main)
+        else:
+         tube((0,0,0),(0,.247,0),.081,.074,main)
+         tube((0,.247,0),(0,.285,0),.074,.061,accent)
+       elif name=='Forearm':
         tube((0,.244,0),(0,.282,0),.058,.058,main)
-       if name=='Arm':
+       elif name=='Arm':
         tube((0,0,0),(0,.128,0),.087,.08,main)
         tube((0,.105,0),(0,.129,0),.083,.082,accent)
         tube((0,.126,0),(0,.134,0),.083,.082,ivory)

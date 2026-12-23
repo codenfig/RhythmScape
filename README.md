@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.10 Commercial Beta
+# RhythmScape Studio 1.1.11 Commercial Beta
 
-[Download RhythmScape Full 1.1.10 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.10.zip)
+[Download RhythmScape Full 1.1.11 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.11.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).\n\n## AI Director beta
 
@@ -165,3 +165,7 @@ Build two projects in the same file with identical music, timing, intro length a
 ### Multi-location previews in 1.1.10
 
 Place the playhead near a switch and run Preview from the edited master. The draft includes up to 60 frames starting at that frame. Repeated appearances of a concert share one temporary scene. Muted and out-of-range scene strips do not create extra copies. Original concert render settings stay unchanged.
+
+### Lead styling in 1.1.11
+
+Choose a lead outfit and enable **Custom outfit colors** (**Chagua rangi za mavazi**). Pick Fabric / Kitambaa and Trim / Mapambo, then build a new project. The two swatches control the lead's coordinated clothing and accessories. Individual accents such as laces remain fixed. Disable the option to restore preset colors on the next build. Existing projects keep their materials. Match both swatches when building a second location.

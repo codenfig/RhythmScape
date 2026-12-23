@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.11 Commercial Beta
+
+- Add optional fabric and trim colors for the lead, coordinated accessories, longer Trail sleeves and a flared Gala skirt. See [frame 18 wardrobe checks](wardrobe.jpg) for Trail, Gala and custom Sport.
 ## 1.1.10 Commercial Beta
 
 - Reuse temporary concert scenes within a preview. Skip muted strips and strips outside the preview. Check scene counts and cleanup on cancellation and decode a rendered switch and return with FFmpeg.

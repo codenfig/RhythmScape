@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.11 • RS_PORTRAITS=out blender -b --factory-startup --python-exit-code 1 -P tests/wardrobe.py renders isolated Finn at frame 18. Linux Blender 4.3.2 Cycles, 4 samples. Reviewed Trail sleeves, Gala thigh breakthrough corrected at that pose, custom Sport colors. Mock bilingual labels, preview, recovery and installer checks passed. Next check multiple poses, all leads and Rigify walking for clipping, then real 4.5 EEVEE and Intel Mac benchmarks. wardrobe.jpg contains these three test renders outside the installer. Asset permissions remain pending.
+
 1.1.10 • Linux Blender 4.3.2. tests/preview.py checks a 60-frame portrait draft and simulated cancellation with five scene strips, one temporary concert copy. tests/locations.py decodes six synthetic Cycles frames spanning both cuts. tests/recovery.py verifies H.264/AAC retry. Next measure peak RAM with actual two-concert projects on Intel Mac 4.5 EEVEE, inspect wardrobe continuity, and verify bilingual UI. No wall-time or RAM savings measured. 37 documentation checks still pending.
 
 1.1.9 • Tested the extracted Full ZIP with tests/locations.py on Linux Blender 4.3.2 using synthetic Cycles frames. Installer rollback passed. Next check the panel visually and test actual two-concert EEVEE playback and preview memory on 4.5. Confirm both projects use identical music and wardrobe manually. The selector validates timing and aspect but does not compare sound files. Keep locations.py companion and rhythmscape/locations.py assembly logic aligned. Rights review still open.
