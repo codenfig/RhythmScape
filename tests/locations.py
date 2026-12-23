@@ -78,6 +78,17 @@ with tempfile.TemporaryDirectory() as folder:
         pixel = image.pixels[:3]
         bpy.data.images.remove(image)
         assert pixel[channel] > .9 and pixel[1-channel] < .1, (frame,pixel)
+    import subprocess
+    edit['rs_output'] = str(Path(folder)/'locations.mp4')
+    edit.frame_set(5)
+    count = len(bpy.data.scenes)
+    movie = rs.studio.preview(edit)
+    assert len(bpy.data.scenes) == count and edit.frame_current == 5
+    raw = subprocess.check_output(['ffmpeg','-v','error','-i',str(movie),
+        '-vf','scale=1:1','-pix_fmt','rgb24','-f','rawvideo','-'])
+    assert len(raw)==18, raw
+    assert [r>g for r,g in zip(raw[::3],raw[1::3])] == [True,False,False,True,True,True], raw
+    print('PASS decoded location preview')
 print('PASS location cuts and continuous animation')
 
 rs.unregister()

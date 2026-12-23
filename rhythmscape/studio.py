@@ -60,13 +60,22 @@ def preview(source):
         draft.frame_start=start
         draft.frame_end=min(source.frame_end,start+59)
         draft.frame_step=1
+        # Scene strips have an exclusive end. A return cut can reuse the
+        # same isolated scene at a different point on the master timeline.
+        concerts = {}
         for strip in strips:
-            if strip.type=='SCENE' and strip.scene:
-                child=strip.scene.copy()
+            if strip.type != 'SCENE' or not strip.scene or strip.mute:
+                continue
+            if strip.frame_final_end <= start or strip.frame_final_start > draft.frame_end:
+                continue
+            original = strip.scene
+            if original not in concerts:
+                child = original.copy()
                 copies.append(child)
-                strip.scene=child
-                child.eevee.taa_render_samples=1
-                child.render.use_motion_blur=False
+                child.eevee.taa_render_samples = 1
+                child.render.use_motion_blur = False
+                concerts[original] = child
+            strip.scene = concerts[original]
         r=draft.render
         scale=min(1,640/max(r.resolution_x,r.resolution_y))
         r.resolution_x=max(4,2*round(r.resolution_x*scale/2))

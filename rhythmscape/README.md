@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.9 Commercial Beta
+# RhythmScape Studio 1.1.10 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -174,3 +174,7 @@ Enable Rigify controls and rebuild. Select a Pop crew mesh in the performance sc
 ### Change location in 1.1.9
 
 Build two projects in the same file with identical music, timing, intro length and aspect. Use different templates. Activate the first Music video master. Under Change location choose the second Festival scene (avoid selecting a Music video master). Enter an absolute switch frame and optional later return frame. Zero keeps the second location through the end. Create location edit makes a separate master with a new MP4 path and cache. Use its resume controls to render. Both concerts remain shared with the original projects.
+
+### Multi-location previews in 1.1.10
+
+Place the playhead near a switch and run Preview from the edited master. The draft includes up to 60 frames starting at that frame. Repeated appearances of a concert share one temporary scene. Muted and out-of-range scene strips do not create extra copies. Original concert render settings stay unchanged.

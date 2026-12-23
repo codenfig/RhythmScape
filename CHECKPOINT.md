@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.10 • Linux Blender 4.3.2. tests/preview.py checks a 60-frame portrait draft and simulated cancellation with five scene strips, one temporary concert copy. tests/locations.py decodes six synthetic Cycles frames spanning both cuts. tests/recovery.py verifies H.264/AAC retry. Next measure peak RAM with actual two-concert projects on Intel Mac 4.5 EEVEE, inspect wardrobe continuity, and verify bilingual UI. No wall-time or RAM savings measured. 37 documentation checks still pending.
+
 1.1.9 • Tested the extracted Full ZIP with tests/locations.py on Linux Blender 4.3.2 using synthetic Cycles frames. Installer rollback passed. Next check the panel visually and test actual two-concert EEVEE playback and preview memory on 4.5. Confirm both projects use identical music and wardrobe manually. The selector validates timing and aspect but does not compare sound files. Keep locations.py companion and rhythmscape/locations.py assembly logic aligned. Rights review still open.
 
 2026-12-23 • See LOCATIONS.md for the optional companion. Blender 4.3.2 Linux Cycles synthetic frame checks at 5–8 cover intro offset, themed switch, manual return and continuous local animation. Mock panel and three outfit meshes passed. Full 1.1.8 rebuilt locally. Next verify real multi-concert playback and preview memory, matching wardrobes, rendered appearance and export on Blender 4.5 EEVEE before integrating into the panel.

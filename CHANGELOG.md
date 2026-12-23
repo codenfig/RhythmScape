@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.10 Commercial Beta
+
+- Reuse temporary concert scenes within a preview. Skip muted strips and strips outside the preview. Check scene counts and cleanup on cancellation and decode a rendered switch and return with FFmpeg.
 ## 1.1.9 Commercial Beta
 
 - Add English and Swahili controls for a second concert and optional return cut. Keep the original master and use a separate render path and frame cache. See [location editing](LOCATIONS.md).

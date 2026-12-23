@@ -35,12 +35,23 @@ from unittest.mock import patch
 child=bpy.data.scenes.new('Concert')
 child.eevee.taa_render_samples=16
 strip=seq.new_scene('Concert',child,3,1)
+strip.frame_final_end=50
+other=bpy.data.scenes.new('Other')
+for name, concert, begin, end in [
+        ('Before', other, 1, 32), ('Return', child, 50, 92),
+        ('After', other, 92, 101), ('Hidden', other, 32, 92)]:
+    part=seq.new_scene(name,concert,4 if name!='Hidden' else 5,begin)
+    part.frame_final_end=end
+    part.mute=name=='Hidden'
 def cancel(*args,scene,**kwargs):
     tmp=bpy.data.scenes[scene]
     editor=tmp.sequence_editor
     tracks=editor.strips if hasattr(editor,'strips') else editor.sequences
     assert tracks['Concert'].scene!=child
     assert tracks['Concert'].scene.eevee.taa_render_samples==1
+    assert tracks['Return'].scene==tracks['Concert'].scene
+    assert all(tracks[k].scene==other for k in ('Before','After','Hidden'))
+    assert len(bpy.data.scenes)==5  # three originals, draft and one concert
     return {'CANCELLED'}
 with tempfile.TemporaryDirectory() as folder:
     s['rs_output']=str(Path(folder)/'out.mp4')
@@ -50,7 +61,7 @@ with tempfile.TemporaryDirectory() as folder:
         try:rs.studio.preview(s)
         except ValueError as e:assert 'did not finish' in str(e)
         else:raise AssertionError('Expected cancellation')
-    assert len(bpy.data.scenes)==2 and strip.scene==child and child.eevee.taa_render_samples==16
+    assert len(bpy.data.scenes)==3 and strip.scene==child and child.eevee.taa_render_samples==16
     assert not list(Path(folder).iterdir())
 with patch.object(rs.studio,'ffmpeg',side_effect=ValueError('missing')):
     assert 'FFmpeg unavailable' in rs.studio.checks()
