@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.13 Commercial Beta
+# RhythmScape Studio 1.1.14 Commercial Beta
 
-[Download RhythmScape Full 1.1.13 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.13.zip)
+[Download RhythmScape Full 1.1.14 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.14.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).\n\n## AI Director beta
 
@@ -177,3 +177,7 @@ Rebuild with the Gala outfit to generate the lead's editable Knee clearance shap
 ### Fast choreography in 1.1.13
 
 Select Clap along and rebuild to turn the palms inward on the beat. Gala now allows more room for high knee travel during fast steps. Existing baked projects retain their original motion. Inspect custom poses and transitions before a full render.
+
+### Drum contact in 1.1.14
+
+Rebuild a concert to update the five percussionists. Alternating hands now follow the membrane at each detected beat, with deeper travel on stronger accents. The motion uses the beat grid and does not isolate individual percussion instruments.

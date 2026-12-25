@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.14 Commercial Beta
+
+- Align alternating palm strikes to the animated drumhead and lower the backing below maximum deflection. Test five musicians across ten variable beat intervals and strengths.
 ## 1.1.13 Commercial Beta
 
 - Turn palms inward and set beat spacing from palm thickness. Extend Gala knee clearance for rapid steps and test hand spacing and clothing at 180 BPM.

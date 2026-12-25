@@ -376,6 +376,12 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       orb((.25,0,z),.31,.31,.42,pick(bright))
       o=finish('Balloon');o.location=(x,y,0)
       motion(o,'rotation_euler',{1:(0,-.11,0),45+i:(.06,.09,0),90+2*i:(0,-.11,0)},True)
+    # Palm bottom projected onto the 22-sided membrane at full contact.
+    # The triangle height interpolates between the vibrating centre and rim.
+    strike_radius=V((.124,.53-.452+.014,0)).length/.331
+    def strike_height(accent):
+     centre=.93-.024*min(1,max(0,accent))
+     return centre+(.928-centre)*strike_radius+.041
     def drum(x,y,q,style):
      p=(0,0,0)
      shell=blue if style else rose
@@ -387,7 +393,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      for j in range(3):
       a=tau*j/3
       tube(ring((0,0,.02),.39,.39,a),ring((0,0,.53),.35,.35,a),.019,.019,navy)
-     pillar((0,0,.905),.015,.337,cream)
+     pillar((0,0,.883),.015,.337,cream)
      body=finish('Stage tom');body.location=(x,y,0);body.scale=(q,)*3
      for j in range(22):face([(0,0,.93),ring((0,0,.928),.331,.331,tau*j/22),ring((0,0,.928),.331,.331,tau*(j+1)/22)],cream)
      head=finish('Hide');head.location=(x,y,0);head.scale=(q,)*3
@@ -799,7 +805,8 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        palm=None
        if music:
         lift=(1-h*cos(t))*.5*(.12+.88*power)
-        hand=V((h*(.124+.06*lift),-.452+.112*lift,.971+.47*lift))
+        base=strike_height(strength[f]) if f in strength and lift<1e-6 else .971
+        hand=V((h*(.124+.06*lift),-.452+.112*lift,base+.47*lift))
        elif move=='GROOVE':
         hand=hips+V((h*.32+.16*sin(t),-.32,.32+h*.19*cos(t)))
        elif move=='SHUFFLE':
