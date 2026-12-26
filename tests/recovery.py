@@ -48,6 +48,26 @@ with tempfile.TemporaryDirectory() as tmp:
         except ValueError:pass
         else:raise AssertionError('Failure ignored')
     assert not out.exists()
+    real_run = subprocess.run
+    for case, expected in [('broken','Could not decode'), ('short','Expected 30'),
+                           ('audio','Audio length'), ('sw','Fremu zimehifadhiwa')]:
+        def faulty(args, **kwargs):
+            if 'libx264' not in args:
+                return real_run(args, **kwargs)
+            if case=='broken':
+                Path(args[-1]).write_bytes(b'partial')
+                return subprocess.CompletedProcess(args,0,stdout=b'',stderr=b'')
+            if case=='short':
+                args[args.index('-t')+1]='0.5'
+            else:
+                args[-1:-1]=['-af','atrim=duration=0.4']
+            return real_run(args, **kwargs)
+        with patch.object(d.subprocess,'run',faulty):
+            try:d.encode(s,folder,out,sw=case=='sw')
+            except ValueError as exc:assert expected in str(exc), exc
+            else:raise AssertionError(case)
+        assert not out.exists() and d.prepare(s,folder,False)==0
+    print('PASS invalid MP4, short video, short audio and Swahili recovery')
     d.encode(s,folder,out)
     original=out.read_bytes()
     try:d.encode(s,folder,out)

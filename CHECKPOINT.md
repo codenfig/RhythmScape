@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.17 • Linux Blender 4.3.2 extracted installer passed tests/recovery.py (corruption, short streams, retry, no overwrite), tests/preview.py (including simulated Darwin modes), tests/timing.py and installer rollback. Direct Create MP4 remains separate. Next inspect direct render completion and cancellation handling without blocking the Blender UI. Test actual 4.5 EEVEE Intel Mac performance and long-track verification cost. Real music timing, visual review and 37 distribution checks remain open.
+
 1.1.16 • Linux Blender 4.3.2 extracted installer passed four concurrent tests/preview.py runs alongside recovery and timing. Failed draft injection left existing files intact. Previous intermittent failure did not recur and its cause remains unknown. Next test final MP4 validation, device diagnostics and Swahili failure messages. Real song sync, visual review, Intel Mac 4.5 EEVEE evidence and 37 distribution checks remain open.
 
 1.1.15 • Run python tests/timing.py and RS_AUDIO_TEST=1 blender -b --factory-startup --python-exit-code 1 -P tests/drums.py. Linux Blender 4.3.2 extracted build passed 200 MP3-driven hits. Synthetic WAV and MP3 tests reduced worst nearest beat error from nine frames to one. First concurrent preview failed after frame 91 with a generic error, then passed alone and in a concurrent rerun with improved diagnostics. Cause unknown. Next stress preview finalization and inspect real music timing and side views. No real song file available in checkout. Verify Blender 4.5 EEVEE and Intel Mac hardware, 37 documentation checks outstanding.

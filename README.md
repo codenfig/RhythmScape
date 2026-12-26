@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.16 Commercial Beta
+# RhythmScape Studio 1.1.17 Commercial Beta
 
-[Download RhythmScape Full 1.1.16 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.16.zip)
+[Download RhythmScape Full 1.1.17 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.17.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).\n\n## AI Director beta
 
@@ -189,3 +189,9 @@ Reanalyse and rebuild to use the updated timing. The tracker checks for recurrin
 ### Preview verification in 1.1.16
 
 Before saving a numbered preview, RhythmScape uses FFmpeg to decode the draft and count video frames. It requires an audio stream when an unmuted sound strip overlaps the preview. This check cannot tell whether the track sounds right or is synchronized. Without external FFmpeg, Blender checks the reported video frame count only. Incomplete drafts are discarded. If verification fails, check free space, confirm the soundtrack is available and retry with other renders stopped.
+
+### Verified assembly in 1.1.17
+
+Assemble MP4 now decodes the temporary export before publishing it. This adds a full decoding pass and about 16 KB of temporary audio per second. It checks the frame count and decoded audio length, allowing one frame plus one AAC packet for rounding. On failure the PNG cache stays available. Verify the original soundtrack and disk space before retrying. This check applies to resumable assembly only. Direct Create MP4 uses Blender's render workflow.
+
+Check setup reports Blender version, OS and process architecture in English or Swahili. Intel mode reflects how Blender is running, including translated x86 processes. It does not benchmark the GPU.

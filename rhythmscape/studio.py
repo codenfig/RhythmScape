@@ -10,8 +10,12 @@ from .pulse import ffmpeg
 from .director import whisper_path
 
 
-def checks():
-    lines = []
+def intel_mode():
+    return platform.system() == 'Darwin' and platform.machine().lower() in ('x86_64','amd64')
+
+
+def checks(sw=False):
+    lines = [f'Blender {bpy.app.version_string} • {platform.system()} {platform.machine()}']
     try:
         exe = ffmpeg()
         result = subprocess.run([exe, '-hide_banner', '-encoders'], timeout=10,
@@ -19,15 +23,24 @@ def checks():
         codecs = {parts[1] for row in result.stdout.splitlines()
                   if len(parts := row.split()) > 1}
         missing = [c for c in ('libx264','aac') if c.encode() not in codecs]
-        lines.append('FFmpeg ready' if not missing else 'FFmpeg missing '+', '.join(missing))
+        if missing:
+            lines.append(('FFmpeg inakosa ' if sw else 'FFmpeg missing ')+', '.join(missing))
+        else:
+            lines.append('FFmpeg iko tayari' if sw else 'FFmpeg ready')
         probe = Path(exe).with_name('ffprobe.exe' if os.name=='nt' else 'ffprobe')
-        lines.append('ffprobe found' if probe.is_file() and os.access(probe,os.X_OK)
-                     else 'Optional ffprobe missing beside FFmpeg')
+        if probe.is_file() and os.access(probe,os.X_OK):
+            lines.append('ffprobe imepatikana' if sw else 'ffprobe found')
+        else:
+            lines.append('ffprobe haipo karibu na FFmpeg (si lazima)' if sw else 'Optional ffprobe missing beside FFmpeg')
     except (ValueError, OSError, subprocess.SubprocessError) as exc:
-        lines.append('FFmpeg unavailable. '+str(exc))
-    lines.append('Whisper CLI found' if whisper_path() else 'No Whisper CLI. Use LRC for Story.')
-    if platform.system()=='Darwin' and platform.machine()=='x86_64':
-        lines.append('Intel mode. Try 720p, 4 samples and fewer spectators.')
+        lines.append('FFmpeg haipatikani. Angalia usakinishaji.' if sw else 'FFmpeg unavailable. '+str(exc))
+    if whisper_path():
+        lines.append('Whisper CLI imepatikana' if sw else 'Whisper CLI found')
+    else:
+        lines.append('Whisper CLI haipo. Tumia LRC kwa Hadithi.' if sw else 'No Whisper CLI. Use LRC for Story.')
+    if intel_mode():
+        lines.append('Hali ya Intel. Jaribu 720p, sampuli 4 na watazamaji 4.' if sw else
+                     'Intel mode. Try 720p, 4 samples and 4 spectators.')
     return ' • '.join(lines)
 
 
@@ -37,7 +50,7 @@ class CheckSetup(bpy.types.Operator):
 
     def execute(self,ctx):
         opts=ctx.window_manager.rhythmscape
-        opts.result=checks()
+        opts.result=checks(opts.ui_language=='SW')
         self.report({'INFO'},opts.result)
         return {'FINISHED'}
 
@@ -164,8 +177,7 @@ class Preview(bpy.types.Operator):
 def budget(options):
     """Resolve caps without modifying the artist's requested settings."""
     mode=getattr(options,'budget','CUSTOM')
-    light=mode=='LIGHT' or (mode=='AUTO' and platform.system()=='Darwin'
-                            and platform.machine() in ('x86_64','amd64'))
+    light=mode=='LIGHT' or (mode=='AUTO' and intel_mode())
     samples=int(options.samples)
     if light:
         return min(samples,4),min(options.crowd,4)

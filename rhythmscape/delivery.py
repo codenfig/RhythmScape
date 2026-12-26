@@ -92,7 +92,38 @@ def prepare(scene, folder, repair):
     return missing
 
 
-def encode(scene, folder, out):
+def verify_movie(movie, expected, sw=False):
+    """Decode both streams before publishing a resumable export."""
+    def reject(reason, sababu):
+        if sw:
+            raise ValueError(sababu + ' Fremu zimehifadhiwa. Jaribu Unganisha MP4 tena.')
+        raise ValueError(reason + ' Frames retained. Retry Assemble MP4.')
+
+    # Count decoded samples independently of video. A single mux duration can
+    # hide a truncated soundtrack. Scratch PCM costs 16 KB/s and stays on disk.
+    with tempfile.TemporaryDirectory(dir=movie.parent) as folder:
+        pcm = Path(folder) / 'check.pcm'
+        result = subprocess.run([
+            ffmpeg(), '-nostdin', '-v', 'error', '-xerror', '-threads', '2',
+            '-progress', 'pipe:1', '-i', str(movie),
+            '-map', '0:v:0', '-vsync', '0', '-f', 'null', '-',
+            '-map', '0:a:0', '-ac', '1', '-ar', '8000', '-f', 's16le', str(pcm)
+        ], capture_output=True)
+        counts = [line.split(b'=', 1)[1].strip() for line in result.stdout.splitlines()
+                  if line.startswith(b'frame=')]
+        if result.returncode or not counts or not counts[-1].isdigit() or not pcm.is_file():
+            reject('Could not decode MP4 video and audio.', 'Video au sauti ya MP4 haikuweza kusomwa.')
+        frames = int(counts[-1])
+        if frames != expected:
+            reject(f'Expected {expected} frames, found {frames}.',
+                   f'Zilitarajiwa fremu {expected}, zimepatikana {frames}.')
+        # Allow one video frame of rounding plus an AAC packet of padding.
+        if abs(pcm.stat().st_size / 16000 - expected / 30) > 1/30 + 1024/48000:
+            reject('Audio length does not match the timeline.',
+                   'Urefu wa sauti haulingani na muda wa video.')
+
+
+def encode(scene, folder, out, sw=False):
     editor = scene.sequence_editor
     strips = editor.strips if hasattr(editor,'strips') else editor.sequences
     audio = [s for s in strips if s.type == 'SOUND']
@@ -110,6 +141,7 @@ def encode(scene, folder, out):
         if result.returncode or not movie.is_file() or not movie.stat().st_size:
             raise ValueError('Encoding failed. Check disk space and FFmpeg. '+result.stderr.decode(errors='replace')[-240:])
 
+        verify_movie(movie, scene.frame_end, sw)
         # Publish only after FFmpeg closes the file. Never replace a competing output.
         try:
             os.link(movie, out)
@@ -139,7 +171,7 @@ class Delivery(bpy.types.Operator):
             if self.finish:
                 if missing:
                     raise ValueError(f'{missing} frames missing or incomplete. Resume first.')
-                encode(s,folder,out)
+                encode(s,folder,out,ctx.window_manager.rhythmscape.ui_language == "SW")
                 progress.reset()
                 self.report({'INFO'}, 'Saved '+str(out))
             elif missing:

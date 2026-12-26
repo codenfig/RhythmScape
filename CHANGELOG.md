@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.17 Commercial Beta
+
+- Verify decoded video frame count and audio length before publishing resumable MP4 exports. Preserve caches on failed verification. Add bilingual setup diagnostics and consistent Intel mode detection.
 ## 1.1.16 Commercial Beta
 
 - Decode preview frames and require the expected audio stream before publishing. Check reported frame count in Blender when external FFmpeg is unavailable. Test corrupt and truncated drafts, missing audio, cancellation and the final frame.

@@ -89,3 +89,14 @@ with patch.object(rs.studio,'ffmpeg',side_effect=ValueError('missing')):
     assert 'FFmpeg unavailable' in rs.studio.checks()
 print('PASS nested scene isolation, cancellation and missing dependency')
 rs.unregister()
+
+opts=SimpleNamespace(budget='AUTO',samples='16',crowd=13)
+with patch.object(rs.studio.platform,'system',return_value='Darwin'), patch.object(rs.studio,'ffmpeg',side_effect=ValueError('missing')):
+    for model in ('x86_64','AMD64','arm64'):
+        with patch.object(rs.studio.platform,'machine',return_value=model):
+            report=rs.studio.checks(True)
+            assert model in report and 'FFmpeg haipatikani' in report
+            assert ('Hali ya Intel' in report)==(model!='arm64')
+            assert rs.studio.budget(opts)==((16,13) if model=='arm64' else (4,4))
+assert opts.samples=='16' and opts.crowd==13
+print('PASS simulated Mac profile and Swahili diagnostics')
