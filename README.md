@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.23 Commercial Beta
+# RhythmScape Studio 1.1.24 Commercial Beta
 
-[Download RhythmScape Full 1.1.23 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.23.zip)
+[Download RhythmScape Full 1.1.24 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.24.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -219,3 +219,7 @@ Rebuild to place the drums farther from the knees and give the percussionists a 
 ### Shuffle timing in 1.1.23
 
 Rebuild to add a weight-transfer key halfway between beats during Shuffle phrases. Odd-length beats use the earlier of the two middle frames. The original beat grid, soundtrack and intentional vertical bounce remain in place.
+
+### Spin footwork in 1.1.24
+
+Rebuild the performance to use the new turns. Dancers shift weight onto one foot, lift the other shoe and pivot around the supporting sole. Existing saved animations retain their original keys.

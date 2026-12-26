@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.24 Commercial Beta
+
+- Dancers now transfer weight and turn around a supporting shoe. Added a world-space pivot regression and [five rendered poses](spins.jpg).
+
 ## 1.1.23 Commercial Beta
 
 - Key Shuffle weight transfers at beat midpoints and account for odd frame intervals. Test both shoes on eight dancers over changing tempos.

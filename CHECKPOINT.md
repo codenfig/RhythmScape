@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.24 • Extracted ZIP on Linux Blender 4.3.2 passed tests/spins.py for STEP (default), RS_PERIOD=15 RS_RIG=1 RS_STYLE=BOUNCE and RS_PERIOD=25 RS_DYNAMICS=0 RS_STYLE=AUTO. Eight dancers per run, 37 frames each. Worst supporting sole point drift under 0.001 mm. Shuffle, drums, direct, recovery, preview and installer checks passed. Next measure landing and takeoff discontinuities outside the 36-frame pivot and check additional wardrobes. Intel Mac 4.5 EEVEE, live UI, real music and 37 distribution checks remain open.
+
 1.1.23 • Run tests/shuffle.py via Blender background from extracted ZIP with default settings, RS_RIG=1 and RS_DYNAMICS=0 separately. Linux Blender 4.3.2 passed 576 midpoint shoe-height checks at 60–200 BPM with up to 1.05 mm error relative to planned bounce. This does not measure horizontal sliding. Shuffle garment, Rigify, drums, preview, direct, recovery and installer tests passed. Next measure horizontal foot drift during spins. Intel Mac 4.5 EEVEE, live UI, real music and 37 distribution checks remain open.
 
 1.1.22 • Blender 4.3.2 Linux. Run tests/stance.py and tests/drums.py with and without RS_RIG=1. Baseline 600 of 600 drummer-frame pairs intersected. Updated 0 of 1200 at 180 BPM. Maximum palm-bottom error 0.173 mm across 100 strikes. tests/side.py produced isolated Cycles frames for stance.jpg outside the ZIP. Preview, direct, recovery, clap and installer tests passed. Next inspect footwear contact and transitions at varied tempos. Live UI, Intel Mac 4.5 EEVEE, actual songs and 37 distribution checks remain unverified.

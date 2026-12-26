@@ -723,6 +723,30 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       times=sorted(set(times).union(range(1,end+1,2)))
      if transfers and not music:times=sorted(transfers.union(times))
      hiking=idx==12 and bool(travel)
+     turns={}
+     if role=='dance' and not hiking and spins:
+      rotations={}
+      offsets={}
+      for j,beat_frame in enumerate(spins):
+       start=beat_frame+idx%3*3
+       side=1 if (idx+j)%2 else -1
+       # Rotate around the bottom vertex of the planted shoe. Keep the
+       # contact shadow under the moving body, in world coordinates.
+       pivot=V((side*.115,-.051,0))
+       origin=Matrix.Rotation(heading,3,'Z')@pivot
+       for k in range(-6,43):
+        f=start+k
+        weight=stride.smooth(min(k+6,42-k)/6)
+        turns[f]=(side,weight)
+        angle=heading+tau*(j+stride.smooth(k/36))
+        rotations[f]=angle
+        offsets[f]=(origin-Matrix.Rotation(angle,3,'Z')@pivot)*size
+      times=sorted(set(times).union(turns))
+      anim(root,'rotation_euler',2,list(rotations),list(rotations.values()))
+      for axis,base in enumerate((x,y)):
+       shifts=[v[axis] for v in offsets.values()]
+       anim(root,'location',axis,list(offsets),[base+d for d in shifts])
+       anim(ground,'location',axis,list(offsets),shifts)
      if hiking:
       times=sorted(set(times).union(route))
       ys=[travel[f][0] if f in travel else y for f in route]
@@ -767,6 +791,9 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       if not music and move=='GROOVE':
        sway+=.047*power*sin(2*t)
       hips=V((sway,.006,.887+power*(.076*spring-.048)+high-physics*compression))
+      turn_side,weight=turns.get(f,(0,0.))
+      if weight:
+       hips=hips.lerp(V((turn_side*.092,-.027,.931+.012*spring)),weight)
       if music:hips.z=.927+power*(.045*spring-.023)
       roll=.122*sin(t+.25*sin(phase))*power
       if physics:
@@ -797,6 +824,9 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
          foot_phase=pi*((f-start_beat)/(mid-start_beat) if f<mid else 1+(f-mid)/(end_beat-mid))
         step=.145*power*max(0,h*sin(foot_phase))**2
        ankle=V((h*(.155+.29*step),(-.66 if phrase%2 else -.27)*step,.096+high+step))
+       if weight:
+        target=V((h*.115,0,.095)) if h==turn_side else V((h*.155,.135,.218+.035*spring))
+        ankle=ankle.lerp(target,weight)
        if music:ankle.x=h*.225
        if trek:
         n=min(int(phase_walk),steps-1)
@@ -909,14 +939,6 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        if name.startswith('Thumb'):value*=.55
        values.append(value)
       anim(rig,pb.path_from_id('rotation_euler'),0,times,values)
-     if role=='dance' and not hiking:
-      keys={1:heading}
-      for j,start in enumerate(spins):
-       if style=="SWAY":break
-       start+=idx%3*3
-       keys[start]=heading+tau*j
-       keys[start+36]=heading+tau*(j+1)
-      if len(keys)>1:anim(root,'rotation_euler',2,list(keys),list(keys.values()))
     group('04 • Percussion')
     for i in range(5):
      x=(i-2)*1.76
