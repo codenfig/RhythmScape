@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.34 • Linux Blender 4.3.2 extracted ZIP passed tests/publication.py (24 concurrent saves, loss and replacement injection), python tests/shared_preview.py (4 Blender workers, 8 decoded MP4s), preview, direct, recovery, bilingual ETA and installer tests. Original shared-temp loss did not recur. No protection after the final check. Next inspect direct and resumable MP4 publication for similar loss and recovery gaps. Full EEVEE 4.5 visuals, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.33 • Linux Blender 4.3.2 extracted ZIP passed tests/story_camera.py (FALLS MIRA TRAIL, 300 Journey and 90 Love frames, at least 9.4% margin with Pip). Direct, recovery, framing, ETA and installer passed. First concurrent preview output missing at ffprobe. Preview passed alone and concurrent suite passed with separate TMPDIR per test. Next investigate preview file disappearance under shared temporary storage. Full EEVEE 4.5 visuals, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.32 • Linux Blender 4.3.2 extracted ZIP passed tests/visibility.py on a 1350-frame FALLS FINN TRAIL BOUNCE timeline. Six 105-frame shots, at least 8% margin for lead mesh or supporting head, zero unrelated first hits toward head center. This does not check facial self-occlusion. Framing, direct, recovery, preview, bilingual ETA and installer passed. Next check Story portrait shots and journey tracking. Full EEVEE 4.5 visuals, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

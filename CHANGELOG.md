@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.34 Commercial Beta
+
+- Verify numbered preview identity, size and modification time before and after cleanup. Retry one immediate disappearance and reject replacements without deleting them. Added shared-folder stress tests.
 ## 1.1.33 Commercial Beta
 
 - Follow the walker to the lookout and widen Journey and vocal shots in portrait Story videos. Added full lead and companion projection tests.

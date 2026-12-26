@@ -197,17 +197,50 @@ def preview(source, sw=False, *, notices=None):
             if native and notices is not None:
                 notices.append('Blender imekagua muda pekee. Sakinisha FFmpeg kwa ukaguzi kamili.' if sw else
                                'Blender checked duration only. Install FFmpeg for full decoding.')
-            for n in range(1000):
-                target=output.with_name(f'{output.stem}-preview-{start}-{n:03}.mp4')
-                try:
-                    os.link(movie,target)
-                    return target
-                except FileExistsError:
-                    continue
-            raise ValueError('Move older previews out of the output folder')
+            target, stamp = publish_preview(movie, output, start, sw)
     finally:
         for scene in copies:
             bpy.data.scenes.remove(scene)
+    if not confirm_preview(target, stamp, sw):
+        raise missing_preview(sw)
+    return target
+
+
+def confirm_preview(target, stamp, sw=False):
+    """Compare identity and size without following a replacement symlink."""
+    try:
+        current = target.lstat()
+    except FileNotFoundError:
+        return False
+    if not os.path.samestat(current, stamp) or current.st_size != stamp.st_size or current.st_mtime_ns != stamp.st_mtime_ns:
+        raise ValueError('Onyesho limebadilika. Chagua folda nyingine.' if sw else
+                         'Preview changed during saving. Choose a different folder.')
+    return True
+
+
+def publish_preview(movie, output, start, sw=False):
+    stamp = movie.stat()
+    losses = 0
+    for n in range(1000):
+        target = output.with_name(f'{output.stem}-preview-{start}-{n:03}.mp4')
+        try:
+            os.link(movie, target)
+        except FileExistsError:
+            continue
+        if confirm_preview(target, stamp, sw):
+            return target, stamp
+        losses += 1
+        if losses == 2:
+            break
+    if losses:
+        raise missing_preview(sw)
+    raise ValueError('Hamisha maonyesho ya zamani kutoka kwenye folda.' if sw else
+                     'Move older previews out of the output folder')
+
+
+def missing_preview(sw):
+    return ValueError('Onyesho halipatikani. Jaribu folda nyingine ya ndani.' if sw else
+                      'Preview disappeared during saving. Try a different local folder.')
 
 
 class Preview(bpy.types.Operator):

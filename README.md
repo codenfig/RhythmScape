@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.33 Commercial Beta
+# RhythmScape Studio 1.1.34 Commercial Beta
 
-[Download RhythmScape Full 1.1.33 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.33.zip)
+[Download RhythmScape Full 1.1.34 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.34.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -239,3 +239,5 @@ In 1.1.31, rebuild a portrait Performance video with Performer close-ups enabled
 In 1.1.32, rebuild portrait Performance videos with Performer close-ups enabled to apply wider Pink hoodie, Drummer portrait and Backbeat shots. Existing camera keys are preserved.
 
 In 1.1.33, rebuild portrait AI Story projects for wider vocal shots and Journey shots that follow the walker to the lookout. The camera leaves room for Pip. Existing projects, landscape and square shots keep their framing.
+
+In 1.1.34, preview saving checks the numbered file immediately and again after temporary scene cleanup. If the first link disappears immediately, RhythmScape tries another available number once. For repeated losses use a persistent local folder outside temporary or synchronized storage.
