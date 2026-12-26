@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.30 Commercial Beta
+
+- Check build-time packed audio, intro length and beat grid before combining new concerts. Keep legacy concerts usable. Localize mismatch errors and show the installed version in the sidebar.
+
 ## 1.1.29 Commercial Beta
 
 - When external FFmpeg is unavailable, check required preview audio using Blender sound strip metadata. Reject missing streams and early cutoffs. Explain the limited check in English and Swahili.

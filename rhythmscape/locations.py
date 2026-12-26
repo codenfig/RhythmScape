@@ -1,4 +1,5 @@
 """Run in Blender with the original RhythmScape master active. See LOCATIONS.md."""
+import hashlib
 import json
 import uuid
 from pathlib import Path
@@ -11,7 +12,14 @@ def strips(scene):
     return editor.strips if hasattr(editor, 'strips') else editor.sequences
 
 
-def assemble(master, themes=None, cuts=None):
+def sync_key(audio, offset, grid):
+    """Identify the exact packed recording, intro length and beat map."""
+    digest = hashlib.sha256(audio)
+    digest.update(json.dumps([int(offset), list(map(int, grid))]).encode('ascii'))
+    return digest.hexdigest()
+
+
+def assemble(master, themes=None, cuts=None, *, sw=False):
     """Map storyboard themes and absolute frame overrides to concert scene names."""
     themes = themes or {}
     cuts = cuts or {}
@@ -41,6 +49,9 @@ def assemble(master, themes=None, cuts=None):
                 scene.render.fps != 30 or scene.render.fps_base != 1 or
                 scene.get('rs_shape') != original.get('rs_shape')):
             raise ValueError('Expected matching concert duration, camera, aspect and 30 fps: ' + name)
+        if original.get('rs_sync') and scene.get('rs_sync') and original['rs_sync'] != scene['rs_sync']:
+            raise ValueError('Tumia faili ileile ya sauti, muda uleule wa utangulizi na midundo ileile.' if sw else
+                             'Rebuild both concerts with the same audio file, intro duration and beat timing.')
         if not shots or shots[-1][1] != scene:
             shots.append((frame, scene))
     if len(shots) < 2:

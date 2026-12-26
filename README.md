@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.29 Commercial Beta
+# RhythmScape Studio 1.1.30 Commercial Beta
 
-[Download RhythmScape Full 1.1.29 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.29.zip)
+[Download RhythmScape Full 1.1.30 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.30.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -163,6 +163,8 @@ Enable Rigify controls and rebuild. Select a Pop crew mesh in the performance sc
 ### Change location in 1.1.9
 
 Build two projects in the same file with identical music, timing, intro length and aspect. Use different templates. Activate the first Music video master. Under Change location choose the second Festival scene (avoid selecting a Music video master). Enter an absolute switch frame and optional later return frame. Zero keeps the second location through the end. Create location edit makes a separate master with a new MP4 path and cache. Use its resume controls to render. Both concerts remain shared with the original projects.
+
+Starting with 1.1.30, Change location compares the packed audio bytes, intro duration and beat frames recorded at build time. Use the same source file for both builds. Re-encoding a song changes its bytes. Older concerts without this information still open. Check their timing manually, especially after editing a soundtrack.
 
 ### Multi-location previews in 1.1.10
 

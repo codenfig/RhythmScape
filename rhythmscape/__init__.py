@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,29), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,30), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery, studio, progress, direct
@@ -164,6 +164,8 @@ def generate(ctx, opts, path, end, bpm, grid,energy,bass,accents):
         master.view_settings.view_transform = 'Standard'
         music = seq.new_sound("Original music",path,1,1)
         music.sound.pack()
+        from .locations import sync_key
+        concert['rs_sync'] = sync_key(music.sound.packed_file.data, offset, grid)
         seq.new_scene("Live festival",concert,2,offset+1)
         for m in concert.timeline_markers:
             master.timeline_markers.new(m.name,frame=m.frame+offset)
@@ -297,7 +299,7 @@ class ChangeLocation(bpy.types.Operator):
                 cuts[o.return_frame] = source.scene.name
             if sw and (not bpy.data.scenes.get(o.destination) or o.destination == source.scene.name):
                 raise ValueError("Chagua onyesho jingine")
-            ctx.window.scene = assemble(master, cuts=cuts)
+            ctx.window.scene = assemble(master, cuts=cuts, sw=sw)
         except (ValueError, RuntimeError, KeyError) as exc:
             self.report({'ERROR'}, str(exc))
             return {'CANCELLED'}
@@ -306,7 +308,7 @@ class ChangeLocation(bpy.types.Operator):
 
 class Panel(bpy.types.Panel):
     bl_idname = "RHYTHMSCAPE_PT_music"
-    bl_label = "RhythmScape Studio 1.1.8"
+    bl_label = "RhythmScape Studio " + ".".join(map(str, bl_info["version"]))
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
     bl_category = 'RhythmScape'

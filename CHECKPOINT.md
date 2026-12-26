@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.30 • Extracted ZIP on Linux Blender 4.3.2 passed tests/locations.py using generated STAG and CRATER concerts with diagnostic solid colors in Cycles, 15 frames at 360×640 and test tone. Verified switch and return pixels, mismatch rejection in both languages and legacy handling. Direct, recovery, preview, ETA, wardrobe and installer passed. Next check actual projected character bounds across portrait cuts. Full EEVEE 4.5 visuals, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.29 • Extracted ZIP passed Linux Blender 4.3.2 preview tests with external FFmpeg lookup disabled for native cases. Missing streams and early cutoffs rejected, one-frame and partial audio accepted, temporary data cleaned up. Direct, recovery, bilingual ETA, drums, long turns and installer tests passed. Next test multi-environment cuts in generated previews with sound and portrait framing. Physical Intel Mac 4.5 EEVEE, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.28 • Reproduced publication of 0.5 seconds of audio under 2 seconds of picture on 1.1.27. Extracted ZIP now rejects this for full coverage and accepts an intentional 15-frame strip. Delayed and muted strips, retries, direct, recovery, bilingual ETA, timing, drums, long spins and installer rollback passed on Linux Blender 4.3.2. Next check native fallback audio when FFmpeg is absent and inform users when verification is video-only. Physical Intel Mac 4.5 EEVEE, live UI, real songs, 35 rights reviews, LICENSE and NOTICE.md remain open.

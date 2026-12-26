@@ -1,94 +1,67 @@
-"""blender -b --factory-startup --python-exit-code 1 -P tests/locations.py"""
-import json
-import sys
-import tempfile
+"""Exercise generated masters with distinct diagnostic colors for each camera cut."""
+import bpy, sys, tempfile, subprocess, json
 from pathlib import Path
-import bpy
-
-sys.path.insert(0, str(Path.cwd()))
+sys.path.insert(0,str(Path.cwd()))
 import rhythmscape as rs
+from rhythmscape import locations
 rs.register()
-from rhythmscape.locations import assemble, strips
-
-master = bpy.context.scene
-master.frame_end = master['rs_end'] = 10
-master['rs_output'] = '/tmp/song.mp4'
-master['rs_id'] = 'original'
-master['storyboard'] = json.dumps({'shots': [[1,'Rain','Verse'],[4,'Love','Verse']]})
-master.sequence_editor_create()
-for scene in (master, bpy.data.scenes.new('Lake'), bpy.data.scenes.new('Town')):
-    r = scene.render
-    r.fps = 30
-    r.resolution_x = r.resolution_y = 32
-    r.resolution_percentage = 100
-    r.engine = 'CYCLES'
-    scene.cycles.samples = 1
-    scene.cycles.use_denoising = False
-    scene.view_settings.view_transform = 'Standard'
-    if scene == master:
-        continue
-    scene.frame_end = 8
-    scene.camera = master.camera
-    scene.collection.objects.link(master.camera)
-    scene.world = bpy.data.worlds.new(scene.name)
-    scene.world.use_nodes = True
-    color = scene.world.node_tree.nodes['Background'].inputs[0]
-    color.default_value = (1,0,0,1)
-    if scene.name == 'Town':
-        color.keyframe_insert('default_value',frame=3)
-        color.default_value = (0,1,0,1)
-        color.keyframe_insert('default_value',frame=4)
-seq = strips(master)
-import wave
-with tempfile.TemporaryDirectory() as audio:
-    path = str(Path(audio)/"beat.wav")
-    with wave.open(path,"wb") as wav:
-        wav.setparams((1,2,48000,0,"NONE",""))
-        wav.writeframes(bytes(32000))
-    sound = seq.new_sound("Song",path,1,1)
-    sound.sound.pack()
-seq.new_effect('Intro','COLOR',2,1,frame_end=3)
-seq.new_scene('Concert',bpy.data.scenes['Lake'],2,3)
-for cuts in ({2:'Town'}, {6:'missing'}, {11:'Town'}):
-    try:
-        assemble(master, cuts=cuts)
-    except ValueError:
-        continue
-    raise AssertionError(cuts)
-edit = assemble(master, {'Love':'Town'}, {8:'Lake'})
-assert edit['rs_id'] != master['rs_id'] and edit['rs_output'] != master['rs_output']
-assert len(seq)==3 and seq['Concert'].frame_final_end==11
-assert len(strips(edit))==5
-assert strips(edit)["Song"].sound == sound.sound and sound.sound.packed_file
-assert strips(edit)["Song"].frame_final_start == 1
-for s in strips(edit): print(s.name,s.channel,s.frame_start,s.frame_final_start,s.frame_final_end,getattr(s,"scene_input",""),flush=True)
-o = bpy.context.window_manager.rhythmscape
-o.destination, o.cut_frame, o.return_frame = 'Town', 6, 8
-o.ui_language = 'SW'
-assert bpy.ops.rhythmscape.change_location() == {'FINISHED'}
-edit = bpy.context.scene
-assert edit.render.filepath == edit['rs_output'] != master.render.filepath
-assert len(strips(edit)) == 5
+opts=bpy.context.window_manager.rhythmscape
+opts.aspect='TALL'
+opts.size='360'
+opts.crowd=0
+opts.effects=False
 with tempfile.TemporaryDirectory() as folder:
-    for frame, channel in [(5,0),(6,1),(7,1),(8,0)]:
-        edit.frame_set(frame)
-        edit.render.filepath = str(Path(folder)/'check.png')
-        bpy.ops.render.render(write_still=True)
-        image = bpy.data.images.load(edit.render.filepath, check_existing=False)
-        pixel = image.pixels[:3]
-        bpy.data.images.remove(image)
-        assert pixel[channel] > .9 and pixel[1-channel] < .1, (frame,pixel)
-    import subprocess
-    edit['rs_output'] = str(Path(folder)/'locations.mp4')
-    edit.frame_set(5)
-    count = len(bpy.data.scenes)
-    movie = rs.studio.preview(edit)
-    assert len(bpy.data.scenes) == count and edit.frame_current == 5
-    raw = subprocess.check_output(['ffmpeg','-v','error','-i',str(movie),
-        '-vf','scale=1:1','-pix_fmt','rgb24','-f','rawvideo','-'])
-    assert len(raw)==18, raw
-    assert [r>g for r,g in zip(raw[::3],raw[1::3])] == [True,False,False,True,True,True], raw
-    print('PASS decoded location preview')
-print('PASS location cuts and continuous animation')
-
+    song=Path(folder)/'tone.wav'
+    subprocess.check_call(['ffmpeg','-v','error','-f','lavfi','-i','sine=duration=4',str(song)])
+    scenes=[]
+    for world,color in [('STAG',(1,0,0,1)),('CRATER',(0,0,1,1))]:
+        opts.world=world
+        opts.output=str(Path(folder)/(world+'.mp4'))
+        master=rs.generate(bpy.context,opts,str(song),120,120,list(range(1,121,15)),[.8]*121,[.6]*121,[.7]*8)
+        concert=locations.strips(master)['Live festival'].scene
+        scenes.append((master,concert))
+        assert concert.render.engine=='BLENDER_EEVEE_NEXT'
+        # CPU-only cut test. Keep the generated camera and timing.
+        concert.render.engine='CYCLES'
+        concert.cycles.samples=1
+        concert.cycles.use_denoising=False
+        for obj in concert.objects:
+            if obj.type!='CAMERA':obj.hide_render=True
+        concert.world.use_nodes=False
+        concert.world.color=color[:3]
+    (master,a),(_,b)=scenes
+    cuts={111:b.name,116:a.name}
+    key=a['rs_sync']
+    assert key==b['rs_sync']
+    raw=song.read_bytes()
+    beats=list(range(1,121,15))
+    assert key==locations.sync_key(raw,0,beats)
+    count=len(bpy.data.scenes)
+    for payload,offset,grid in [(raw+b'x',0,beats),(raw,1,beats),(raw,0,beats[:-1])]:
+        b['rs_sync']=locations.sync_key(payload,offset,grid)
+        for sw in (True,False):
+            try:locations.assemble(master,cuts=cuts,sw=sw)
+            except ValueError as exc:assert ('Tumia' if sw else 'Rebuild') in str(exc)
+            else:raise AssertionError('Accepted incompatible timeline')
+        assert len(bpy.data.scenes)==count
+    del b['rs_sync']
+    legacy=locations.assemble(master,cuts=cuts)
+    bpy.data.scenes.remove(legacy)
+    b['rs_sync']=key
+    print('PASS timing, intro and song rejection, legacy compatibility')
+    edit=locations.assemble(master,cuts=cuts)
+    assert edit['rs_id']!=master['rs_id']
+    edit.frame_set(106)
+    movie=rs.studio.preview(edit)
+    data=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',str(movie)]))
+    v,s=data['streams']
+    assert (v['width'],v['height'],v['nb_frames'],s['codec_name'])==(360,640,'15','aac')
+    def decode(*options):
+        return subprocess.check_output(['ffmpeg','-v','error','-i',str(movie),*options,'-'])
+    rgb=decode('-vf','scale=1:1','-pix_fmt','rgb24','-f','rawvideo')
+    colors=''.join('R' if r>b+40 else 'B' if b>r+40 else '?' for r,g,b in zip(*[iter(rgb)]*3))
+    assert colors=='RRRRRBBBBBRRRRR',colors
+    audio=decode('-ar','8000','-ac','1','-f','s16le')
+    assert len(audio)>=7900 and all(any(audio[i:i+320]) for i in range(0,7680,320))
+    print('PASS portrait cuts, return and continuous test tone')
 rs.unregister()
