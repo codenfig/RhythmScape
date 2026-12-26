@@ -41,6 +41,31 @@ def _restore():
         pass
 
 
+def before_save(*_):
+    """Serialize the public destination without changing an artist's edits."""
+    if not _job or _job.get('saving'):
+        return
+    try:
+        render = _job['master'].render
+        if render.filepath == str(_job['movie']):
+            render.filepath = str(_job['out'])
+            _job['saving'] = True
+    except ReferenceError:
+        pass
+
+
+def after_save(*_):
+    # A failed Save As must leave the running render on its private path too.
+    if not _job.pop('saving', False):
+        return
+    try:
+        render = _job['master'].render
+        if bpy.path.abspath(render.filepath) == str(_job['out']):
+            render.filepath = str(_job['movie'])
+    except ReferenceError:
+        pass
+
+
 def reset(*_):
     if not _job:
         return
@@ -148,7 +173,8 @@ def start(master, opts):
 def install(enable):
     handlers = bpy.app.handlers
     for events, fn in ((handlers.render_complete, complete), (handlers.render_cancel, cancel),
-                       (handlers.load_pre, reset)):
+                       (handlers.load_pre, reset), (handlers.save_pre, before_save),
+                       (handlers.save_post, after_save), (handlers.save_post_fail, after_save)):
         if enable and fn not in events:
             events.append(handlers.persistent(fn))
         elif not enable and fn in events:

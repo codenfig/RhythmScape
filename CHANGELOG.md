@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.19 Commercial Beta
+
+- Store the intended MP4 destination when saving during direct export. Keep manual output edits and restore the private path after a save attempt.
 ## 1.1.18 Commercial Beta
 
 - Verify direct MP4 video and audio before publication. Track interactive render completion and cancellation, preserve competing files and retain verified output if publication fails.
