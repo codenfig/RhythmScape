@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.21 Commercial Beta
+
+- Count decoded audio samples using one FFmpeg framecrc record per second during direct and resumable MP4 verification. Probe capability and retain the original raw audio fallback. Add a 5,400-frame regression fixture.
 ## 1.1.20 Commercial Beta
 
 - Show interactive direct MP4 verification progress and ETA from FFmpeg. Translate resumable status and recovery messages into Swahili. Test incomplete progress lines and failed Save As.

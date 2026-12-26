@@ -1,6 +1,7 @@
 """Checkpointed rendering for the original generated master."""
 import os
 import struct
+from functools import lru_cache
 import zlib
 import subprocess
 import tempfile
@@ -92,12 +93,50 @@ def prepare(scene, folder, repair):
     return missing
 
 
+_BLOCKS = ['-af', 'aresample=8000,asetnsamples=n=8000:p=0', '-ac', '1',
+           '-c:a', 'pcm_s16le', '-f', 'framecrc']
+
+
+def sample_count(rows):
+    # One record per second plus a possible short tail. Sum decoded samples,
+    # never timestamps, so an audio track with missing samples stays short.
+    total = 0
+    for row in rows:
+        if row.startswith(b'#') or not row.strip():
+            continue
+        fields = row.split(b',')
+        if len(fields) < 6 or fields[0].strip() != b'0':
+            raise ValueError('Invalid audio record')
+        count = int(fields[3])
+        if not 0 < count <= 8000 or int(fields[4]) != 2*count:
+            raise ValueError('Invalid decoded sample count')
+        total += count
+    return total
+
+
+@lru_cache(maxsize=4)
+def compact_supported(exe):
+    # Exercise both filters, the muxer and partial-block handling once.
+    try:
+        result = subprocess.run([exe, '-nostdin', '-v', 'error', '-f', 'lavfi',
+            '-i', 'anullsrc=r=8000:cl=mono:d=0.01', *_BLOCKS, '-'],
+            capture_output=True, timeout=2)
+        return result.returncode == 0 and sample_count(result.stdout.splitlines()) == 80
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return False
+
+
+def audio_check_path(folder):
+    return folder / ('check.framecrc' if compact_supported(ffmpeg()) else 'check.pcm')
+
+
 def verification_command(movie, pcm):
+    output = _BLOCKS if pcm.suffix == '.framecrc' else ['-ac', '1', '-ar', '8000', '-f', 's16le']
     return [
             ffmpeg(), '-nostdin', '-v', 'error', '-xerror', '-threads', '2',
             '-progress', 'pipe:1', '-i', str(movie),
             '-map', '0:v:0', '-vsync', '0', '-f', 'null', '-',
-            '-map', '0:a:0', '-ac', '1', '-ar', '8000', '-f', 's16le', str(pcm)
+            '-map', '0:a:0', *output, str(pcm)
         ]
 
 
@@ -116,14 +155,22 @@ def check_decode(returncode, stdout, pcm, expected, sw=False, cached=True):
         reject(f'Expected {expected} frames, found {frames}.',
                f'Zilitarajiwa fremu {expected}, zimepatikana {frames}.')
     # Allow one video frame of rounding plus an AAC packet of padding.
-    if abs(pcm.stat().st_size / 16000 - expected / 30) > 1/30 + 1024/48000:
+    if pcm.suffix == '.framecrc':
+        try:
+            with pcm.open('rb') as stream:
+                samples = sample_count(stream)
+        except ValueError:
+            reject('Invalid audio verification data.', 'Taarifa za ukaguzi wa sauti si sahihi.')
+    else:
+        samples = pcm.stat().st_size // 2
+    if abs(samples / 8000 - expected / 30) > 1/30 + 1024/48000:
         reject('Audio length does not match the timeline.',
                'Urefu wa sauti haulingani na muda wa video.')
 
 
 def verify_movie(movie, expected, sw=False, cached=True):
     with tempfile.TemporaryDirectory(dir=movie.parent) as folder:
-        pcm = Path(folder) / 'check.pcm'
+        pcm = audio_check_path(Path(folder))
         result = subprocess.run(verification_command(movie, pcm), capture_output=True)
         check_decode(result.returncode, result.stdout, pcm, expected, sw, cached)
 

@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.20 Commercial Beta
+# RhythmScape Studio 1.1.21 Commercial Beta
 
-[Download RhythmScape Full 1.1.20 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.20.zip)
+[Download RhythmScape Full 1.1.21 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.21.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -194,7 +194,7 @@ Before saving a numbered preview, RhythmScape uses FFmpeg to decode the draft an
 
 ### Verified assembly in 1.1.17
 
-Assemble MP4 now decodes the temporary export before publishing it. This adds a full decoding pass and about 16 KB of temporary audio per second. It checks the frame count and decoded audio length, allowing one frame plus one AAC packet for rounding. On failure the PNG cache stays available. Verify the original soundtrack and disk space before retrying.
+Assemble MP4 now decodes the temporary export before publishing it. This adds a full decoding pass. It checks the frame count and decoded audio length, allowing one frame plus one AAC packet for rounding. On failure the PNG cache stays available. Verify the original soundtrack and disk space before retrying.
 
 Check setup reports Blender version, OS and process architecture in English or Swahili. Intel mode reflects how Blender is running, including translated x86 processes. It does not benchmark the GPU.
 
@@ -207,3 +207,7 @@ Cancellation discards the unfinished movie. If another file appears at the desti
 ### Verification progress in 1.1.20
 
 After a direct render in the Blender interface, the active master sidebar shows decoded frames and estimated time remaining for the verification pass. The estimate uses observed decoding speed and can fluctuate. A full bar means the video frames were counted. Wait for Saved or Imehifadhiwa before closing the file. Short checks may finish before an estimate appears. Background export and Assemble MP4 remain synchronous.
+
+### Verification storage in 1.1.21
+
+Direct and resumable exports check whether FFmpeg supports compact audio verification. When supported, FFmpeg writes one record per second of decoded sound plus a final partial record. RhythmScape counts samples and checks video frames independently. Other builds use the original temporary mono audio file (about 16 KB per second). Both paths leave the exported soundtrack untouched. No extra setup is needed.

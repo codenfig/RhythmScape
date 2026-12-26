@@ -76,7 +76,7 @@ def reset(*_):
         proc.wait()
     folder = _job['movie'].parent
     _job.clear()
-    for path in (folder/'check.pcm', folder/'progress'):
+    for path in (folder/'check.pcm', folder/'check.framecrc', folder/'progress'):
         try:
             path.unlink(missing_ok=True)
         except OSError:
@@ -145,7 +145,7 @@ def poll():
         return None
     try:
         movie = _job['movie']
-        pcm = movie.parent/'check.pcm'
+        pcm = _job.get('audio_check')
         log = movie.parent/'progress'
         proc = _job.get('proc')
         if proc is None:
@@ -156,6 +156,7 @@ def poll():
                     return .3
                 raise ValueError(_message('Render stopped without confirmation.', 'Uundaji umesimama bila uthibitisho.'))
             _ready()
+            pcm = _job['audio_check'] = delivery.audio_check_path(movie.parent)
             _job['since'] = time.monotonic()
             with log.open('wb') as stream:
                 _job['proc'] = subprocess.Popen(delivery.verification_command(movie, pcm),
