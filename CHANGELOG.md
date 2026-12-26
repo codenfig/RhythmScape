@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.31 Commercial Beta
+
+- Widen four portrait Performance shots while retaining dolly travel. Added evaluated lead mesh framing tests for two scenic templates.
 ## 1.1.30 Commercial Beta
 
 - Check build-time packed audio, intro length and beat grid before combining new concerts. Keep legacy concerts usable. Localize mismatch errors and show the installed version in the sidebar.

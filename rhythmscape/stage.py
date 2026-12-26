@@ -1188,6 +1188,16 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        fill.data.keyframe_insert(prop,frame=frame)
        fill.data.keyframe_insert(prop,frame=min(frame+12,end))
     for first,last,title,p,q,a,z,lens in shots:
+     if s.get('rs_shape')=='TALL' and title in ('Lead singer','Headliner','Front row','Final chorus'):
+      # Leave room for the arm span and lifted feet in a 9:16 frame.
+      # Shift both endpoints equally to preserve the original dolly motion.
+      setback=max(0,max(p[1],q[1])+7.45)
+      def portrait(position):
+       x,y,h=position
+       return (x,y-setback,h)
+      p,q=portrait(p),portrait(q)
+      a=z=(-.06,-3.01,1.03)
+      lens={'Lead singer':32,'Headliner':30,'Front row':26,'Final chorus':24}[title]
      s.timeline_markers.new(title,frame=first)
      if animals:
       cam.data.clip_start=3.05 if title=='Wildlife crossing' else .05

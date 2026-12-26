@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.30 Commercial Beta
+# RhythmScape Studio 1.1.31 Commercial Beta
 
-[Download RhythmScape Full 1.1.30 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.30.zip)
+[Download RhythmScape Full 1.1.31 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.31.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -233,3 +233,5 @@ In 1.1.26, rebuild an Auto, Step or Bounce performance to distribute turns acros
 In 1.1.27, if Blender reports a finished preview but leaves a missing or empty file, the add-on retries once with one render thread on isolated scene copies. Cancellation stops immediately. Check disk space and the Blender console if both attempts fail.
 
 In 1.1.28, FFmpeg checks that preview audio lasts through the last overlapping unmuted master sound strip, allowing for frame rounding and AAC padding. This measures decoded duration. It cannot identify silence within a full-length track.
+
+In 1.1.31, rebuild a portrait Performance video with Performer close-ups enabled for wider framing on Lead singer, Headliner, Front row and Final chorus shots. Saved camera keys, square and landscape compositions and Story shots are unchanged.
