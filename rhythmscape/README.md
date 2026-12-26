@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.37 Commercial Beta
+# RhythmScape Studio 1.1.38 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -256,3 +256,5 @@ In 1.1.34, preview saving checks the numbered file immediately and again after t
 In 1.1.35, both export modes check file identity, size and modification time before reporting success. If saving fails, check the destination before retrying. Direct export reports a recovery path when the verified render survives a failed link. For resumable export, keep the frame folder and retry Assemble MP4 after resolving the conflict.
 
 In 1.1.37, Check setup includes the graphics backend and renderer when Blender exposes them. Background sessions can report unavailable graphics information even if rendering works.
+
+In 1.1.38, rebuild with Lead singer or All dancers to place singing performers’ spins in breaks in the mouth animation. When no suitable beat fits, singers continue their dance without a full turn. A busy full mix can suppress turns even during instrumental passages. For finer control use a vocal guide or timed mouth cues. Off keeps the original spin schedule.

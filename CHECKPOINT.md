@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.38 • Linux Blender 4.3.2 passed 21/21 extracted suites and installer rollback. Synthetic vocal_turns.py measured head facing and mouth keys over 30 frames per mode and checked 12 cue boundaries. Next verify generated LRC and Rhubarb cues with intro offsets and rebuild an EEVEE singing sample. Full mix may suppress instrumental turns. Blender 4.5, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.37 • Extracted ZIP passed 20/20 Linux Blender 4.3.2 suites plus installer rollback. EGL_PLATFORM=surfaceless python run_tests.py --eevee --timeout 420 rendered two 180×320 frames with 2 samples (126.52s and 17.03s under variable load). Graphics info unavailable. --eevee45 correctly refused 4.3.2. Next check vocal close-ups for faces turned away during spins and coordinate with lip sync. Blender 4.5, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.36 • RS_TEST_JOBS=3 python build.py --verify passed 20/20 suites on Linux Blender 4.3.2. Installer rollback passed for incomplete and failed workers. ZIP SHA256 df2da732425a1212b9bac71d12412c682d664192a2e45d508ec8f740b2cc0cde. Next add a dedicated Blender 4.5 EEVEE render smoke test with version and device reporting. Full EEVEE 4.5 visuals, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

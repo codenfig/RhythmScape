@@ -60,6 +60,10 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       if all(abs(f-x)>spacing for x in selected):selected.append(f)
      return sorted(selected)
     spins=stride.spin_frames(grid,end,energy,low,strength) if style in ('AUTO','STEP','BOUNCE') else []
+    vocal_spins=spins
+    if spins and singing_track is not None:
+     vocal_spins=stride.spin_frames(grid,end,energy,low,strength,vocals=singing_track,
+                                    stagger=6 if singer=='GROUP' else 0)
     bursts=highlights(max(1,end//290),155)
     d=b.data; r=s.render
     r.engine='BLENDER_EEVEE_NEXT';r.resolution_x=3840;r.resolution_y=2160;r.resolution_percentage=100;r.fps=30
@@ -680,7 +684,8 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       v.z=.012+(v.z-.012)*.085
      delay=44+(idx*37)%80
      anim(mesh.data.shape_keys,'key_blocks["Blink"].value',0,[1,delay,delay+3,delay+5,delay+9,delay+45],[0,0,1,1,0,0],True)
-     if singing_track is not None and (idx==12 or (singer=='GROUP' and role=='dance')):
+     singing=singing_track is not None and (idx==12 or (singer=='GROUP' and role=='dance'))
+     if singing:
       from .singing import bake
       bake(mesh,mouth,singing_track,anim)
      if lead:
@@ -724,10 +729,11 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      if transfers and not music:times=sorted(transfers.union(times))
      hiking=idx==12 and bool(travel)
      turns={}
-     if role=='dance' and not hiking and spins:
+     planned_turns=vocal_spins if singing else spins
+     if role=='dance' and not hiking and planned_turns:
       rotations={}
       offsets={}
-      for j,beat_frame in enumerate(spins):
+      for j,beat_frame in enumerate(planned_turns):
        start=beat_frame+idx%3*3
        side=1 if (idx+j)%2 else -1
        # Rotate around the bottom vertex of the planted shoe. Keep the

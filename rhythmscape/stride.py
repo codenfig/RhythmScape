@@ -27,7 +27,7 @@ def support(profile,angle):
     return height,offset
 
 
-def spin_frames(grid, end, energy, low, strength):
+def spin_frames(grid, end, energy, low, strength, *, vocals=None, stagger=0):
     """Prefer one musical peak per time window, skipping quiet passages."""
     count = max(1, end // 720)
     peaks = {}
@@ -35,6 +35,15 @@ def spin_frames(grid, end, energy, low, strength):
         # Reserve 6 frames of stagger, 36 of rotation and 10 of landing.
         if f < 45 or f > end - 65 or energy[f] < .35:
             continue
+        if vocals is not None:
+            # Mouth arrays start at frame one. Keep the full 36-frame
+            # rotation and any group stagger clear of active articulation.
+            jaw, lips = vocals
+            stop = f + 36 + stagger
+            if stop > min(len(jaw), len(lips)):
+                continue
+            if any(jaw[i] >= .1 or abs(lips[i]) >= .09 for i in range(f-1, stop)):
+                continue
         window = (f - 1) * count // end
         score = energy[f] + .5 * strength[f] + .25 * low[f]
         peaks.setdefault(window, []).append((score, f))

@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.38 Commercial Beta
+
+- Select singer turns around active mouth cues. Preserve non-singer timing and skip turns when no gap fits. Added portrait vocal facing, mouth key and group stagger checks.
 ## 1.1.37 Commercial Beta
 
 - Added version-specific EEVEE checks and graphics context reporting. Linux Blender 4.3.2 diagnostic frames [65](smoke37/check-65.png) and [86](smoke37/check-86.png) show the lead turning and facing forward.
