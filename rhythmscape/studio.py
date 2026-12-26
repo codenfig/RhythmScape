@@ -86,7 +86,7 @@ def validate_preview(movie, expected, audio):
         raise ValueError(f'Incomplete preview ({frames} of {expected} frames). Check disk space and retry.')
 
 
-def preview(source):
+def preview(source, sw=False):
     if bpy.app.is_job_running('RENDER'):
         raise ValueError('Wait for the active render')
     output = Path(source['rs_output'])
@@ -132,15 +132,24 @@ def preview(source):
         r.ffmpeg.use_autosplit=False
         r.use_file_extension=True
         with tempfile.TemporaryDirectory(dir=output.parent) as folder:
-            movie=Path(folder)/'preview.mp4'
-            r.filepath=str(movie)
-            result=bpy.ops.render.render('EXEC_DEFAULT',animation=True,scene=draft.name)
-            if 'FINISHED' not in result:
-                raise ValueError('Preview did not finish (' + ', '.join(sorted(result)) + ')')
-            if not movie.is_file():
-                raise ValueError('Preview encoder produced no MP4. Check Blender console and disk space.')
-            if not movie.stat().st_size:
-                raise ValueError('Preview encoder produced an empty MP4. Check disk space and retry.')
+            for attempt in range(2):
+                movie=Path(folder)/f'preview-{attempt}.mp4'
+                r.filepath=str(movie)
+                if attempt:
+                    for scene in copies:
+                        scene.render.threads_mode='FIXED'
+                        scene.render.threads=1
+                result=bpy.ops.render.render('EXEC_DEFAULT',animation=True,scene=draft.name)
+                if 'FINISHED' not in result:
+                    message='Onyesho halikukamilika' if sw else 'Preview did not finish'
+                    raise ValueError(message+' ('+', '.join(sorted(result))+')')
+                if movie.is_file() and movie.stat().st_size:
+                    break
+                print(f'RhythmScape preview attempt {attempt+1}: {result}, '
+                      f'frames {start}-{draft.frame_end}, no nonempty MP4', flush=True)
+            else:
+                raise ValueError('Hakuna MP4 baada ya majaribio mawili. Angalia nafasi ya diski na ujumbe wa Blender.'
+                                 if sw else 'No preview MP4 after two attempts. Check disk space and Blender console.')
             audio = any(strip.type == 'SOUND' and not strip.mute and
                         strip.frame_final_end > start and strip.frame_final_start <= draft.frame_end
                         for strip in strips)
@@ -165,12 +174,15 @@ class Preview(bpy.types.Operator):
 
     def execute(self,ctx):
         try:
-            target=preview(ctx.scene)
+            opts=ctx.window_manager.rhythmscape
+            sw=opts.ui_language=='SW'
+            target=preview(ctx.scene,sw)
         except Exception as exc:
+            opts.result=str(exc)
             self.report({'ERROR'},str(exc))
             return {'CANCELLED'}
-        ctx.window_manager.rhythmscape.result='Saved '+str(target)
-        self.report({'INFO'},'Saved '+str(target))
+        opts.result=('Imehifadhiwa ' if sw else 'Saved ')+str(target)
+        self.report({'INFO'},opts.result)
         return {'FINISHED'}
 
 

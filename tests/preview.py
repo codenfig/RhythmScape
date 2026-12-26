@@ -52,6 +52,41 @@ with tempfile.TemporaryDirectory() as temp:
         assert set(Path(temp).glob('final-preview-*'))=={short,draft}
         assert out.read_bytes()==b'keep' and len(bpy.data.scenes)==1
     print('PASS last frame, native fallback, corrupt, truncated and silent draft rejection')
+    # Simulate a false FINISHED status, then use Blender's real encoder.
+    threads=(s.render.threads_mode,s.render.threads)
+    for mode in ('missing','empty','persistent','cancel'):
+        attempts=[]
+        def transient(*args,scene,**kwargs):
+            settings=bpy.data.scenes[scene].render
+            path=Path(settings.filepath)
+            attempts.append(path)
+            if mode=='cancel':
+                return {'CANCELLED'}
+            if len(attempts)==2:
+                assert attempts[0]!=path
+                # Blender command-line thread overrides take priority over scene settings.
+                if not {'-t','--threads'}.intersection(sys.argv):
+                    assert settings.threads_mode=='FIXED' and settings.threads==1
+                if mode!='persistent':
+                    return bpy.ops.render.render(*args,scene=scene,**kwargs)
+            if mode!='missing':
+                path.touch()
+            return {'FINISHED'}
+        api.ops.render.render=transient
+        before=set(Path(temp).iterdir())
+        with patch.object(rs.studio,'bpy',api):
+            try:
+                recovered=rs.studio.preview(s,sw=True)
+            except ValueError as exc:
+                assert (mode=='persistent' and 'mawili' in str(exc)) or (mode=='cancel' and 'halikukamilika' in str(exc)), exc
+                assert set(Path(temp).iterdir())==before
+            else:
+                assert mode in ('missing','empty') and recovered not in before
+                rs.studio.validate_preview(recovered,60,True)
+        assert len(attempts)==(1 if mode=='cancel' else 2)
+        assert (s.render.threads_mode,s.render.threads)==threads and s.frame_current==32
+        assert len(bpy.data.scenes)==1 and out.read_bytes()==b'keep'
+    print('PASS missing and empty retry, bounded failure and cancellation')
 
 # Check the generated project's nested scene path and cleanup on cancellation.
 child=bpy.data.scenes.new('Concert')

@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.27 Commercial Beta
+
+- Retry once when Blender reports success without a nonempty preview. Request a single render thread on private copies and log the attempt and frame range. Localize preview success, cancellation and exhausted retry messages.
+
 ## 1.1.26 Commercial Beta
 
 - Spread dance turns across long songs by selecting energetic beats within separate time windows. Preserve staggered landings, minimum spacing and quiet sections. Added a 72-second synthetic choreography test.
