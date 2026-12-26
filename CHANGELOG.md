@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.23 Commercial Beta
+
+- Key Shuffle weight transfers at beat midpoints and account for odd frame intervals. Test both shoes on eight dancers over changing tempos.
 ## 1.1.22 Commercial Beta
 
 - Widen the percussion stance, reposition drums and update strike height. [Side view comparison](stance.jpg) shows the original above and updated below at frames 1, 4, 6 and 9.

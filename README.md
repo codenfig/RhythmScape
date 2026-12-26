@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.22 Commercial Beta
+# RhythmScape Studio 1.1.23 Commercial Beta
 
-[Download RhythmScape Full 1.1.22 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.22.zip)
+[Download RhythmScape Full 1.1.23 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.23.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -215,3 +215,7 @@ Direct and resumable exports check whether FFmpeg supports compact audio verific
 ### Percussion stance in 1.1.22
 
 Rebuild to place the drums farther from the knees and give the percussionists a wider stance. The palm targets account for the new strike position on the moving membrane. Existing baked performances stay unchanged.
+
+### Shuffle timing in 1.1.23
+
+Rebuild to add a weight-transfer key halfway between beats during Shuffle phrases. Odd-length beats use the earlier of the two middle frames. The original beat grid, soundtrack and intentional vertical bounce remain in place.

@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.22 Commercial Beta
+# RhythmScape Studio 1.1.23 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -226,3 +226,7 @@ Direct and resumable exports check whether FFmpeg supports compact audio verific
 ### Percussion stance in 1.1.22
 
 Rebuild to place the drums farther from the knees and give the percussionists a wider stance. The palm targets account for the new strike position on the moving membrane. Existing baked performances stay unchanged.
+
+### Shuffle timing in 1.1.23
+
+Rebuild to add a weight-transfer key halfway between beats during Shuffle phrases. Odd-length beats use the earlier of the two middle frames. The original beat grid, soundtrack and intentional vertical bounce remain in place.

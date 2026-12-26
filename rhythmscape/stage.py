@@ -45,6 +45,13 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       activity=max(scores,key=scores.get)
      phrases.append(activity)
     s['routine']=' / '.join(phrases)
+    # Pin the transfer between left and right feet to a renderable frame.
+    # Split odd beat lengths into two unequal halves without moving song cues.
+    shuffle_beats = {}
+    for i,(begin,finish_beat) in enumerate(zip(grid,grid[1:])):
+     if phrases[i//8]=='SHUFFLE' and finish_beat-begin>=2:
+      shuffle_beats[i]=(begin,(begin+finish_beat)//2,finish_beat)
+    transfers={mid for _,mid,_ in shuffle_beats.values() if 1<=mid<=end}
     def highlights(count,spacing):
      selected=[]
      for f in sorted(grid,key=lambda k:energy[k]+strength[k]*.5+low[k]*.25,reverse=True):
@@ -714,6 +721,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      times=sorted(set(list(range(1,end+1,4))+[f for f in grid if 1<=f<=end]+[end]))
      if physics:
       times=sorted(set(times).union(range(1,end+1,2)))
+     if transfers and not music:times=sorted(transfers.union(times))
      hiking=idx==12 and bool(travel)
      if hiking:
       times=sorted(set(times).union(route))
@@ -782,7 +790,12 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       for h in [-1,1]:
        step=max(0,h*sin(t))**2*power*(.018 if music else .08+.116*bass)
        if not music and move=='SHUFFLE':
-        step=.145*power*max(0,h*sin(2*t))**2
+        foot_phase=2*t
+        interval=shuffle_beats.get(int(beat))
+        if interval and interval[0]<=f<interval[2]:
+         start_beat,mid,end_beat=interval
+         foot_phase=pi*((f-start_beat)/(mid-start_beat) if f<mid else 1+(f-mid)/(end_beat-mid))
+        step=.145*power*max(0,h*sin(foot_phase))**2
        ankle=V((h*(.155+.29*step),(-.66 if phrase%2 else -.27)*step,.096+high+step))
        if music:ankle.x=h*.225
        if trek:
