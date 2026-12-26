@@ -91,8 +91,12 @@ def preview(source):
             movie=Path(folder)/'preview.mp4'
             r.filepath=str(movie)
             result=bpy.ops.render.render('EXEC_DEFAULT',animation=True,scene=draft.name)
-            if 'FINISHED' not in result or not movie.is_file() or not movie.stat().st_size:
-                raise ValueError('Preview did not finish')
+            if 'FINISHED' not in result:
+                raise ValueError('Preview did not finish (' + ', '.join(sorted(result)) + ')')
+            if not movie.is_file():
+                raise ValueError('Preview encoder produced no MP4. Check Blender console and disk space.')
+            if not movie.stat().st_size:
+                raise ValueError('Preview encoder produced an empty MP4. Check disk space and retry.')
             for n in range(1000):
                 target=output.with_name(f'{output.stem}-preview-{start}-{n:03}.mp4')
                 try:

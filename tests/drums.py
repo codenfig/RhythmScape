@@ -13,7 +13,17 @@ from mathutils import Vector
 grid=[1,11,22,33,45,56,69,83,99,116]
 accents=[0,.25,.5,.75,1]*2
 energy=[.8]*121
-rs.stage.build(s,grid,120,0,False,energy,energy,accents,'AUTO','STAG',character='LUMI')
+end,bass=120,energy
+if os.getenv('RS_AUDIO_TEST'):
+    from pathlib import Path
+    import tempfile
+    sys.path.insert(0,str(Path(__file__).resolve().parent))
+    from timing import fixture
+    with tempfile.TemporaryDirectory() as folder:
+        path,times=fixture(Path(folder),120,.1,True,'mp3')
+        end,bpm,grid,energy,bass,accents=rs.analyse(str(path))
+        assert grid==[1+round(t*30) for t in times]
+rs.stage.build(s,grid,end,0,False,energy,bass,accents,'AUTO','STAG',character='LUMI')
 heads=[ob for ob in s.objects if ob.name.startswith('Hide') and ob.type=='MESH']
 assert len(heads)==5
 gaps=[]

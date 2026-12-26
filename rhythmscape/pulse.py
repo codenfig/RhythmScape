@@ -15,6 +15,8 @@ def ffmpeg():
     return exe
 
 def analyse(path, override=0):
+    if override and not 60 <= override <= 200:
+        raise ValueError("Use 60–200 BPM or 0 for automatic")
     exe = ffmpeg()
     result = subprocess.run([exe, "-v", "error", "-nostdin", "-i", path,
                              "-map", "0:a:0", "-ac", "1", "-ar", "8000", "-f", "f32le", "-"],
@@ -72,7 +74,22 @@ def analyse(path, override=0):
     def period(i):
         return periods[min(len(periods)-1,max(0,round(i/200)))]
     # Walk both ways from a strong onset, pulling predictions toward nearby hits.
-    anchor = int(np.argmax(pulse))
+    # An isolated pickup or loud fill can be half a beat away from the
+    # recurring pulse. Rank local peaks by support at nearby beat positions.
+    peaks = np.flatnonzero((pulse[1:-1] > pulse[:-2]) &
+                           (pulse[1:-1] >= pulse[2:])) + 1
+    peaks = np.union1d(peaks, [np.argmax(pulse)])
+    lags = periods[np.minimum(np.rint(peaks/200).astype(int), len(periods)-1)]
+    # Bound each vote so one unusually loud transient cannot dominate.
+    cap = max(np.percentile(pulse[peaks], 75), pulse.max()*.1)
+    votes = np.minimum(pulse/cap, 1)
+    nearby = np.lib.stride_tricks.sliding_window_view(np.pad(votes, 3), 7).max(axis=1)
+    scores = votes[peaks].copy()
+    for step in (-4, -3, -2, -1, 1, 2, 3, 4):
+        pos = np.rint(peaks + step*lags).astype(int)
+        valid = (pos >= 0) & (pos < len(pulse))
+        scores[valid] += nearby[pos[valid]] / math.sqrt(abs(step))
+    anchor = int(peaks[np.argmax(scores)])
     def walk(direction):
         pos = float(anchor)
         while True:

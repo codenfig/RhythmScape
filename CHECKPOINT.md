@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.15 • Run python tests/timing.py and RS_AUDIO_TEST=1 blender -b --factory-startup --python-exit-code 1 -P tests/drums.py. Linux Blender 4.3.2 extracted build passed 200 MP3-driven hits. Synthetic WAV and MP3 tests reduced worst nearest beat error from nine frames to one. First concurrent preview failed after frame 91 with a generic error, then passed alone and in a concurrent rerun with improved diagnostics. Cause unknown. Next stress preview finalization and inspect real music timing and side views. No real song file available in checkout. Verify Blender 4.5 EEVEE and Intel Mac hardware, 37 documentation checks outstanding.
+
 1.1.14 • Run blender -b --factory-startup --python-exit-code 1 -P tests/drums.py both normally and with RS_RIG=1. Linux Blender 4.3.2 extracted ZIP passed 50 strikes per mode with absolute palm-bottom ray distance under 0.11 mm and expected two-frame resonance. Synthetic beat grid only. Rigify, contact, recovery, preview and installer passed. Next inspect side views of claps and drum motion, check real music timing, and test Blender 4.5 EEVEE on Intel Mac. 37 distribution documentation checks pending.
 
 1.1.13 • Run RS_STYLE=SHUFFLE blender -b --factory-startup --python-exit-code 1 -P tests/contact.py with CLAP, BOUNCE and STEP too. Linux Blender 4.3.2 passed all four 120-frame Lumi sequences without Rigify and CLAP with RS_RIG=1. Checks measure lateral hand extents and Fabric versus Thigh surface intersections. Rigify Journey, preview, recovery and installer passed. Next visually review fast hand orientation and side silhouettes, check drum strikes, and validate on 4.5 EEVEE Intel Mac. 37 distribution checks remain open.

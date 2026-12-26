@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.14 Commercial Beta
+# RhythmScape Studio 1.1.15 Commercial Beta
 
-[Download RhythmScape Full 1.1.14 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.14.zip)
+[Download RhythmScape Full 1.1.15 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.15.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).\n\n## AI Director beta
 
@@ -181,3 +181,7 @@ Select Clap along and rebuild to turn the palms inward on the beat. Gala now all
 ### Drum contact in 1.1.14
 
 Rebuild a concert to update the five percussionists. Alternating hands now follow the membrane at each detected beat, with deeper travel on stronger accents. The motion uses the beat grid and does not isolate individual percussion instruments.
+
+### Beat alignment in 1.1.15
+
+Reanalyse and rebuild to use the updated timing. The tracker checks for recurring beats around each candidate so a loud pickup is less likely to shift the performance. Manual BPM fixes the tempo while the audio still determines beat placement. Preview a clear rhythmic passage before rendering the full track. Syncopation and tempo changes can still confuse the estimator.

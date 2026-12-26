@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.15 Commercial Beta
+
+- Rank beat anchors using adjacent pulses to reduce offbeat errors in automatic and manual tempo modes. Add WAV and MP3 timing tests, audio-driven drum checks and distinct errors for canceled, missing and empty preview outputs.
 ## 1.1.14 Commercial Beta
 
 - Align alternating palm strikes to the animated drumhead and lower the backing below maximum deflection. Test five musicians across ten variable beat intervals and strengths.
