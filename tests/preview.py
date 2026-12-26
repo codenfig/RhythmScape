@@ -42,6 +42,21 @@ with tempfile.TemporaryDirectory() as temp:
     early=Path(temp)/'early.mp4'
     subprocess.run(['ffmpeg','-v','error','-i',str(draft),'-c:v','copy',
                     '-af','atrim=duration=0.5','-c:a','aac',str(early)],check=True)
+    before=(len(bpy.data.sounds),len(bpy.data.movieclips),len(bpy.data.scenes))
+    with patch.object(rs.studio,'ffmpeg',side_effect=ValueError('missing')):
+        for movie in (silent,early):
+            try:rs.studio.validate_preview(movie,60,True)
+            except ValueError as exc:assert 'audio' in str(exc)
+            else:raise AssertionError(movie)
+        assert rs.studio.validate_preview(early,60,True,through=15)
+        assert rs.studio.validate_preview(short,1,True)
+        assert rs.studio.validate_preview(silent,60,False)
+        notices=[]
+        native=rs.studio.preview(s,sw=True,notices=notices)
+        assert native.is_file() and 'muda pekee' in notices[0]
+        native.unlink()
+    assert before==(len(bpy.data.sounds),len(bpy.data.movieclips),len(bpy.data.scenes))
+    print('PASS native audio duration, missing stream, one-frame clip, cleanup and Swahili notice')
     for bad in (b'bad container', short.read_bytes(), silent.read_bytes(), early.read_bytes()):
         def fake_render(*args,scene,**kwargs):
             Path(bpy.data.scenes[scene].render.filepath).write_bytes(bad)

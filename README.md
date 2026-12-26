@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.28 Commercial Beta
+# RhythmScape Studio 1.1.29 Commercial Beta
 
-[Download RhythmScape Full 1.1.28 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.28.zip)
+[Download RhythmScape Full 1.1.29 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.29.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -190,7 +190,7 @@ Reanalyse and rebuild to use the updated timing. The tracker checks for recurrin
 
 ### Preview verification in 1.1.16
 
-Before saving a numbered preview, RhythmScape uses FFmpeg to decode the draft and count video frames. It requires an audio stream when an unmuted sound strip overlaps the preview. This check cannot tell whether the track sounds right or is synchronized. Without external FFmpeg, Blender checks the reported video frame count only. Incomplete drafts are discarded. If verification fails, check free space, confirm the soundtrack is available and retry with other renders stopped.
+Before saving a numbered preview, RhythmScape uses FFmpeg to decode the draft and count video frames. It requires an audio stream when an unmuted sound strip overlaps the preview. This check cannot tell whether the track sounds right or is synchronized. Without external FFmpeg, Blender checks the reported frame count and the duration of required audio streams. A warning identifies this metadata check because it can miss damaged samples. Incomplete drafts are discarded. If verification fails, check free space, confirm the soundtrack is available and retry with other renders stopped.
 
 ### Verified assembly in 1.1.17
 
@@ -230,4 +230,4 @@ In 1.1.26, rebuild an Auto, Step or Bounce performance to distribute turns acros
 
 In 1.1.27, if Blender reports a finished preview but leaves a missing or empty file, the add-on retries once with one render thread on isolated scene copies. Cancellation stops immediately. Check disk space and the Blender console if both attempts fail.
 
-In 1.1.28, FFmpeg checks that preview audio lasts through the last overlapping unmuted master sound strip, allowing for frame rounding and AAC padding. This measures decoded duration. It cannot identify silence within a full-length track. Without FFmpeg the native preview check covers video frame count only.
+In 1.1.28, FFmpeg checks that preview audio lasts through the last overlapping unmuted master sound strip, allowing for frame rounding and AAC padding. This measures decoded duration. It cannot identify silence within a full-length track.

@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.29 Commercial Beta
+
+- When external FFmpeg is unavailable, check required preview audio using Blender sound strip metadata. Reject missing streams and early cutoffs. Explain the limited check in English and Swahili.
+
 ## 1.1.28 Commercial Beta
 
 - Verify decoded preview audio duration in the same FFmpeg pass as frame counting. Respect exclusive strip ends, playhead offsets and muted strips. Report early cutoff in English and Swahili.

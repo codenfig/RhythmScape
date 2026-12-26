@@ -55,17 +55,45 @@ class CheckSetup(bpy.types.Operator):
         return {'FINISHED'}
 
 
+def native_audio_duration(movie, sw=False):
+    """Read stream metadata on a private timeline with 1/120 s resolution."""
+    probe = bpy.data.scenes.new('RhythmScape audio check')
+    sound = None
+    try:
+        probe.render.fps = 120
+        probe.render.fps_base = 1
+        editor = probe.sequence_editor_create()
+        strips = editor.strips if hasattr(editor, 'strips') else editor.sequences
+        strip = strips.new_sound('Preview audio', str(movie), 1, 1)
+        sound = strip.sound
+        # A video without audio may still produce a one-frame SOUND strip.
+        if not sound or sound.samplerate <= 0 or sound.channels == 'INVALID':
+            raise ValueError('Missing audio')
+        return strip.frame_duration / 120
+    except (ValueError, RuntimeError, OSError) as exc:
+        raise ValueError('Blender haikuweza kusoma sauti ya onyesho. Angalia FFmpeg.' if sw else
+                         'Could not read preview audio in Blender. Check FFmpeg setup.') from exc
+    finally:
+        bpy.data.scenes.remove(probe)
+        if sound and not sound.users:
+            bpy.data.sounds.remove(sound)
+
+
 def validate_preview(movie, expected, audio, *, through=None, fps=30, sw=False):
     """Check the private draft before exposing a numbered file to the user."""
+    native = False
     try:
         exe = ffmpeg()
     except ValueError:
+        native = True
         # A packed project can still render using Blender alone.
         clip = bpy.data.movieclips.load(str(movie), check_existing=False)
         try:
             frames = clip.frame_duration
         finally:
             bpy.data.movieclips.remove(clip)
+        if audio:
+            duration = native_audio_duration(movie, sw)
     else:
         command = [exe, '-nostdin', '-v', 'error', '-xerror', '-threads', '1',
                    '-i', str(movie), '-map', '0:v:0']
@@ -85,17 +113,18 @@ def validate_preview(movie, expected, audio, *, through=None, fps=30, sw=False):
             raise ValueError('Could not decode preview ' + reason + '. Check the soundtrack and retry.')
         frames = int(counts[-1])
         if audio:
-            # Blender mixes from the preview start, including leading silence.
-            # Allow one frame of rounding and one AAC packet.
-            required = expected if through is None else through
-            if len(result.stdout)/16000 + 1/fps + 1024/48000 < required/fps:
-                raise ValueError('Sauti ya onyesho imekatika mapema. Jaribu tena.' if sw else
-                                 'Incomplete preview audio. Check the soundtrack and retry.')
+            duration = len(result.stdout)/16000
+    if audio:
+        required = expected if through is None else through
+        if duration + 1/fps + 1024/48000 < required/fps:
+            raise ValueError('Sauti ya onyesho imekatika mapema. Jaribu tena.' if sw else
+                             'Incomplete preview audio. Check the soundtrack and retry.')
     if frames != expected:
         raise ValueError(f'Incomplete preview ({frames} of {expected} frames). Check disk space and retry.')
+    return native
 
 
-def preview(source, sw=False):
+def preview(source, sw=False, *, notices=None):
     if bpy.app.is_job_running('RENDER'):
         raise ValueError('Wait for the active render')
     output = Path(source['rs_output'])
@@ -163,8 +192,11 @@ def preview(source, sw=False):
                            for strip in strips if strip.type == 'SOUND' and not strip.mute
                            and strip.frame_final_end > start and strip.frame_final_start <= draft.frame_end),
                           default=0)
-            validate_preview(movie, draft.frame_end-start+1, through > 0,
+            native = validate_preview(movie, draft.frame_end-start+1, through > 0,
                              through=through, fps=r.fps/r.fps_base, sw=sw)
+            if native and notices is not None:
+                notices.append('Blender imekagua muda pekee. Sakinisha FFmpeg kwa ukaguzi kamili.' if sw else
+                               'Blender checked duration only. Install FFmpeg for full decoding.')
             for n in range(1000):
                 target=output.with_name(f'{output.stem}-preview-{start}-{n:03}.mp4')
                 try:
@@ -187,13 +219,16 @@ class Preview(bpy.types.Operator):
         try:
             opts=ctx.window_manager.rhythmscape
             sw=opts.ui_language=='SW'
-            target=preview(ctx.scene,sw)
+            notices=[]
+            target=preview(ctx.scene,sw,notices=notices)
         except Exception as exc:
             opts.result=str(exc)
             self.report({'ERROR'},str(exc))
             return {'CANCELLED'}
         opts.result=('Imehifadhiwa ' if sw else 'Saved ')+str(target)
-        self.report({'INFO'},opts.result)
+        if notices:
+            opts.result=notices[0]+' '+opts.result
+        self.report({'WARNING'} if notices else {'INFO'},opts.result)
         return {'FINISHED'}
 
 
