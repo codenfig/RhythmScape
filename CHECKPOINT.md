@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.20 • Linux Blender 4.3.2 extracted ZIP passed tests/verification.py (real FFmpeg log plus simulated polling and panel), tests/save_export.py (intentional write failure), direct, recovery, preview, timing and installer tests. Next test live UI and rendering on 4.5 EEVEE and Intel Mac, investigate long-song verification costs and inspect motion from the side. No real song sync or customer evidence. 37 distribution checks still open.
+
 1.1.19 • Linux Blender 4.3.2 tests/save_export.py reproduced the private path bug before the fix. Real saves, Save Copy, reopening and handler cleanup passed with a simulated pending render. Extracted installer passed direct, recovery, preview, timing and rollback tests. No display available for live UI testing. Next test a canceled Save As and live UI on Blender 4.5 EEVEE, review direct verification progress and inspect Swahili status labels. Physical Intel Mac, real song and 37 documentation checks outstanding.
 
 1.1.18 • Extracted ZIP passed tests/direct.py in Linux Blender 4.3.2 with a real background sequencer render and simulated interactive callbacks for cancellation, success, competing files and invalid output. Saved path after completion survived reopening. Installer, recovery, preview and timing passed. Next verify real UI callbacks, save-during-render path handling and cleanup on project changes. Direct export requires hard links. Real music sync, Intel Mac 4.5 EEVEE, visual review and 37 distribution checks remain open.

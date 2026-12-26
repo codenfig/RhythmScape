@@ -31,6 +31,15 @@ with tempfile.TemporaryDirectory() as folder:
     assert scene.render.filepath == str(original)
     direct.after_save()
     assert scene.render.filepath == private
+    blocked = root/"not-a-directory"
+    blocked.write_text("occupied")
+    try:
+        result=bpy.ops.wm.save_as_mainfile(filepath=str(blocked/"failed.blend"))
+        assert "CANCELLED" in result
+    except RuntimeError:
+        pass
+    assert scene.render.filepath == private and direct.busy()
+    print("PASS failed Save As retained active path")
     changed = str(root/'new-choice.mp4')
     scene.render.filepath = changed
     bpy.ops.wm.save_as_mainfile(filepath=str(root/'custom.blend'), copy=True)

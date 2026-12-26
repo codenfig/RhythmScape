@@ -6,7 +6,7 @@ import tempfile
 import time
 
 import bpy
-from . import delivery
+from . import delivery, progress
 
 _job = {}
 
@@ -110,6 +110,36 @@ def _ready():
     _job['opts'].result = _message('Verifying MP4…', 'Inathibitisha MP4…')
 
 
+def decoded_frames(log):
+    """Read only complete lines from the tail while FFmpeg is writing."""
+    try:
+        with log.open('rb') as stream:
+            stream.seek(max(0, stream.seek(0, os.SEEK_END)-8192))
+            rows = stream.read(8192).split(b'\n')[:-1]
+    except OSError:
+        return 0
+    for row in reversed(rows):
+        value = row[6:].strip()
+        if row.startswith(b'frame=') and value.isdigit() and len(value)<=12:
+            return int(value)
+    return 0
+
+
+def summary(scene, sw=False):
+    if 'proc' not in _job or scene.get('rs_id') != _job['id']:
+        return None
+    total = _job['frames']
+    n = min(total, _job.get('decoded', 0))
+    title = f'Fremu {n}/{total}' if sw else f'{n}/{total} frames'
+    elapsed = time.monotonic() - _job['since']
+    status = 'Inakagua faili' if sw else 'Checking file'
+    if n == total:
+        status = 'Inakagua sauti' if sw else 'Checking audio'
+    elif n and elapsed >= 1:
+        status = progress.eta(elapsed*(total-n)/n, sw)
+    return n/total, title, status
+
+
 def poll():
     if not _job:
         return None
@@ -126,11 +156,14 @@ def poll():
                     return .3
                 raise ValueError(_message('Render stopped without confirmation.', 'Uundaji umesimama bila uthibitisho.'))
             _ready()
+            _job['since'] = time.monotonic()
             with log.open('wb') as stream:
                 _job['proc'] = subprocess.Popen(delivery.verification_command(movie, pcm),
                     stdout=stream, stderr=subprocess.DEVNULL)
             return .3
         if proc.poll() is None:
+            _job['decoded'] = max(_job.get('decoded', 0), decoded_frames(log))
+            progress.refresh()
             return .3
         delivery.check_decode(proc.returncode, log.read_bytes(), pcm, _job['frames'], _job['sw'], False)
         _publish()
@@ -140,6 +173,7 @@ def poll():
         except ReferenceError:
             print('RhythmScape export:', exc)
     reset()
+    progress.refresh()
     return None
 
 

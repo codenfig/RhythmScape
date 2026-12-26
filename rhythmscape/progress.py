@@ -13,6 +13,8 @@ def start(scene, missing):
 
 def refresh():
     for window in bpy.context.window_manager.windows:
+        if not window.screen:
+            continue
         for area in window.screen.areas:
             if area.type=='VIEW_3D':
                 area.tag_redraw()
@@ -33,17 +35,26 @@ def finished(scene,*args):
     if current(scene):
         _state['status']='Render ended • assemble to verify'
 
-def summary(scene):
+def eta(seconds, sw=False):
+    seconds=max(1,round(seconds))
+    return ('Muda uliobaki' if sw else 'ETA')+' %d:%02d:%02d'% (
+        seconds//3600,seconds//60%60,seconds%60)
+
+
+def summary(scene, sw=False):
     if not _state or scene.get('rs_id')!=_state['job']:
         return None
     n=len(_state['written'])
     left=max(0,_state['pending']-n)
     total=_state['total']
-    title=f'{total-left}/{total} frames'
+    title=f'Fremu {total-left}/{total}' if sw else f'{total-left}/{total} frames'
     status=_state['status']
     if status=='Rendering' and n and left:
-        seconds=round((monotonic()-_state['since'])*left/n)
-        status='ETA %d:%02d:%02d'% (seconds//3600,seconds//60%60,seconds%60)
+        status=eta((monotonic()-_state['since'])*left/n,sw)
+    elif sw:
+        status={'Rendering':'Inaunda fremu',
+                'Stopped • resume to recheck':'Imesimama • endelea ili kukagua tena',
+                'Render ended • assemble to verify':'Imekamilika • unganisha MP4 ili kuthibitisha'}.get(status,status)
     return (total-left)/total,title,status
 
 def reset(*args):

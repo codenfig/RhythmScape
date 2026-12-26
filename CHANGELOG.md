@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.20 Commercial Beta
+
+- Show interactive direct MP4 verification progress and ETA from FFmpeg. Translate resumable status and recovery messages into Swahili. Test incomplete progress lines and failed Save As.
 ## 1.1.19 Commercial Beta
 
 - Store the intended MP4 destination when saving during direct export. Keep manual output edits and restore the private path after a save attempt.

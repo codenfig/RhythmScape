@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,19), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,20), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery, studio, progress, direct
@@ -359,13 +359,18 @@ class Panel(bpy.types.Panel):
         ui.label(text=f"{w} × {h}  •  30 fps")
         if o.budget!="CUSTOM":
             samples,crowd=studio.budget(o)
-            ui.label(text=f"{samples} samples • {crowd} spectators")
+            ui.label(text=f"Sampuli {samples} • watazamaji {crowd}" if sw else f"{samples} samples • {crowd} spectators")
         if o.intro and (o.aspect!='WIDE' or o.size!='720'):
             ui.label(text=tr('Intro needs landscape 720p'),icon='ERROR')
         row=ui.row()
         row.scale_y=1.5
         row.operator(Export.bl_idname,text=tr(Export.bl_label),icon='RENDER_ANIMATION')
-        if o.result:
+        verification=direct.summary(ctx.scene,sw)
+        if verification:
+            ui.label(text='Inathibitisha MP4' if sw else 'Verifying MP4')
+            ui.progress(factor=verification[0],text=verification[1])
+            ui.label(text=verification[2])
+        elif o.result:
             import textwrap
             for line in textwrap.wrap(o.result,width=max(18,int(ctx.region.width/8))):
                 ui.label(text=line)
@@ -426,7 +431,7 @@ class Panel(bpy.types.Panel):
             except OSError:
                 box.label(text=tr('Check output drive'),icon='ERROR')
             box.label(text=tr('Save .blend before rendering'))
-            info=progress.summary(s)
+            info=progress.summary(s,sw)
             if info:
                 box.progress(factor=info[0],text=info[1])
                 box.label(text=info[2])

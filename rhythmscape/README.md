@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.19 Commercial Beta
+# RhythmScape Studio 1.1.20 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -214,3 +214,7 @@ Check setup reports Blender version, OS and process architecture in English or S
 Create MP4 renders into a private RhythmScape folder beside the destination. Keep the project open until verification finishes and the sidebar reports Saved. Saving during export records the intended output path. A saved project does not resume a direct render. Blender's interactive workflow runs FFmpeg verification separately. Background renders wait for verification. The check decodes the video and audio, compares frame count and audio duration, and requires a local drive supporting hard links for final publication.
 
 Cancellation discards the unfinished movie. If another file appears at the destination, that file is preserved and the status gives the verified movie's temporary path. A failed verification can leave a draft in the temporary folder. Inspect it before removing it. Direct export cannot resume. Choose Build project only and the frame cache workflow for long renders.
+
+### Verification progress in 1.1.20
+
+After a direct render in the Blender interface, the active master sidebar shows decoded frames and estimated time remaining for the verification pass. The estimate uses observed decoding speed and can fluctuate. A full bar means the video frames were counted. Wait for Saved or Imehifadhiwa before closing the file. Short checks may finish before an estimate appears. Background export and Assemble MP4 remain synchronous.

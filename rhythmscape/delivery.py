@@ -164,29 +164,30 @@ class Delivery(bpy.types.Operator):
 
     def execute(self, ctx):
         s = ctx.scene
+        sw = ctx.window_manager.rhythmscape.ui_language == "SW"
         try:
             if bpy.app.is_job_running('RENDER'):
-                raise ValueError('Wait for the active render')
+                raise ValueError('Subiri uundaji ukamilike' if sw else 'Wait for the active render')
             if self.fresh:
                 s['rs_id'] = str(uuid.uuid4())
-                self.report({'INFO'}, 'New cache selected. Save the project before rendering.')
+                self.report({'INFO'}, 'Hifadhi mpya ya fremu imechaguliwa. Hifadhi mradi kabla ya kuanza.' if sw else 'New cache selected. Save the project before rendering.')
                 return {'FINISHED'}
             out, folder = job(s)
             missing = prepare(s,folder,not self.finish)
             if self.finish:
                 if missing:
-                    raise ValueError(f'{missing} frames missing or incomplete. Resume first.')
-                encode(s,folder,out,ctx.window_manager.rhythmscape.ui_language == "SW")
+                    raise ValueError(f'Fremu {missing} hazipo au hazijakamilika. Endelea kuziunda kwanza.' if sw else f'{missing} frames missing or incomplete. Resume first.')
+                encode(s,folder,out,sw)
                 progress.reset()
-                self.report({'INFO'}, 'Saved '+str(out))
+                self.report({'INFO'}, ('Imehifadhiwa ' if sw else 'Saved ')+str(out))
             elif missing:
-                self.report({'INFO'},f'{missing} frames remaining')
+                self.report({'INFO'},f'Zimebaki fremu {missing}' if sw else f'{missing} frames remaining')
                 progress.start(s,missing)
                 result = bpy.ops.render.render('INVOKE_DEFAULT', animation=True)
                 if 'CANCELLED' in result:
-                    raise ValueError('Blender could not start the render')
+                    raise ValueError('Blender imeshindwa kuanza kuunda fremu' if sw else 'Blender could not start the render')
             else:
-                self.report({'INFO'},'All frames ready. Choose Assemble MP4.')
+                self.report({'INFO'},'Fremu zote ziko tayari. Chagua Unganisha MP4.' if sw else 'All frames ready. Choose Assemble MP4.')
             return {'FINISHED'}
         except Exception as exc:
             if not bpy.app.is_job_running("RENDER"):progress.cancelled(s)
