@@ -1,4 +1,5 @@
 """Build the Full installer and retire earlier versions in this directory."""
+import os
 import sys
 import ast
 from pathlib import Path
@@ -45,6 +46,10 @@ with tempfile.TemporaryDirectory(dir=root) as temp:
                 or any(check.read(p.relative_to(root).as_posix()) != p.read_bytes() for p in files)
                 or list(issues(commercial="--commercial" in sys.argv))):
             raise SystemExit("Invalid ZIP. Keeping previous installers.")
+    if "--verify" in sys.argv:
+        import subprocess
+        subprocess.run([sys.executable, str(root / "run_tests.py"), "--zip", str(archive),
+                        "--full", "--jobs", os.environ.get("RS_TEST_JOBS", "1")], check=True)
     archive.replace(root / name)
 
 for path in root.glob("RhythmScape-*.zip"):

@@ -1,5 +1,6 @@
 """Run with python tests/installer.py from a checkout."""
 from pathlib import Path
+import os
 import shutil
 import subprocess
 import sys
@@ -9,7 +10,7 @@ import zipfile
 root = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as tmp:
     work = Path(tmp)
-    for name in ('build.py', 'release_check.py', 'ASSETS.csv'):
+    for name in ('build.py', 'run_tests.py', 'release_check.py', 'ASSETS.csv'):
         shutil.copy(root / name, work)
     addon = work / 'rhythmscape'
     shutil.copytree(root / 'rhythmscape', addon)
@@ -26,6 +27,18 @@ with tempfile.TemporaryDirectory() as tmp:
         assert result.returncode and message in result.stderr, result.stderr
         assert old.read_bytes() == b'previous' and list(work.glob('*.zip')) == [old]
         path.write_bytes(original)
+    if os.name == 'posix':
+        # A clean exit without running a suite must also block replacement.
+        stub = work/'test-blender'
+        for code in (0, 17):
+            stub.write_text(f'#!/bin/sh\nexit {code}\n')
+            stub.chmod(0o700)
+            result = subprocess.run([sys.executable, 'build.py', '--verify'], cwd=work,
+                                    env=dict(os.environ, BLENDER=str(stub), RS_TEST_JOBS='2'),
+                                    capture_output=True, text=True)
+            assert result.returncode and '0 of 20 suites passed' in result.stdout, result
+            assert old.read_bytes() == b'previous' and list(work.glob('*.zip')) == [old]
+        print('PASS failed and incomplete test runs preserve prior installer')
     subprocess.run([sys.executable, 'build.py'], cwd=work, check=True)
     current, = work.glob('*.zip')
     assert not old.exists()

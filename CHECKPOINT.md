@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.36 • RS_TEST_JOBS=3 python build.py --verify passed 20/20 suites on Linux Blender 4.3.2. Installer rollback passed for incomplete and failed workers. ZIP SHA256 df2da732425a1212b9bac71d12412c682d664192a2e45d508ec8f740b2cc0cde. Next add a dedicated Blender 4.5 EEVEE render smoke test with version and device reporting. Full EEVEE 4.5 visuals, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.35 • Linux Blender 4.3.2 extracted ZIP passed direct, recovery, publication, save_export, preview and verification with separate workspace TMPDIR per process. Lost and replaced targets injected in both modes, changed source rejected in direct mode. Shared /tmp run had three failures including missing WAV parent before encoding. Cause unconfirmed. Next add a reproducible isolated test runner that checks exit codes and catches process failures. Full EEVEE 4.5 visuals, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.34 • Linux Blender 4.3.2 extracted ZIP passed tests/publication.py (24 concurrent saves, loss and replacement injection), python tests/shared_preview.py (4 Blender workers, 8 decoded MP4s), preview, direct, recovery, bilingual ETA and installer tests. Original shared-temp loss did not recur. No protection after the final check. Next inspect direct and resumable MP4 publication for similar loss and recovery gaps. Full EEVEE 4.5 visuals, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.36 Commercial Beta
+
+- Added isolated ZIP regression runner and optional build.py --verify gate. Require a successful exit and completion marker per Blender process. Added rollback tests for missing completion and failed workers.
 ## 1.1.35 Commercial Beta
 
 - Verify file identity and metadata across direct and resumable MP4 publication. Detect changed renders and missing or replaced destinations. Report surviving recovery paths and preserve cached frames.

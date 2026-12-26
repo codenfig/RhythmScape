@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.35 Commercial Beta
+# RhythmScape Studio 1.1.36 Commercial Beta
 
-[Download RhythmScape Full 1.1.35 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.35.zip)
+[Download RhythmScape Full 1.1.36 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.36.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -243,3 +243,9 @@ In 1.1.33, rebuild portrait AI Story projects for wider vocal shots and Journey 
 In 1.1.34, preview saving checks the numbered file immediately and again after temporary scene cleanup. If the first link disappears immediately, RhythmScape tries another available number once. For repeated losses use a persistent local folder outside temporary or synchronized storage.
 
 In 1.1.35, both export modes check file identity, size and modification time before reporting success. If saving fails, check the destination before retrying. Direct export reports a recovery path when the verified render survives a failed link. For resumable export, keep the frame folder and retry Assemble MP4 after resolving the conflict.
+
+### Testing a release candidate
+
+From the repository root, run `python3 run_tests.py` for six export and preview suites or add `--full` for 20 Blender suites. Use only trusted ZIPs, since the tests execute their code. Install FFmpeg and ffprobe on PATH. Set BLENDER to the executable path if needed, for example `export BLENDER=/Applications/Blender.app/Contents/MacOS/Blender`. Run one job on memory-constrained Macs. Use `--jobs 2` for parallel testing and `--timeout 600` to allow ten minutes per suite.
+
+Run `python3 build.py --verify` to test the candidate before replacing any installer. RS_TEST_JOBS controls parallelism for that command. Run `python3 tests/installer.py` separately for rollback tests. A passing suite does not establish licensing clearance, live UI usability or Blender 4.5 EEVEE performance.

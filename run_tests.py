@@ -1,0 +1,76 @@
+"""Run Blender regression suites against isolated extractions of the Full ZIP."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+ROOT = Path(__file__).resolve().parent
+QUICK = 'direct recovery save_export preview publication verification'.split()
+FULL = QUICK + ('timing long_export wardrobe contact drums framing locations long_spins '
+                'rigify shuffle spins stance story_camera visibility').split()
+
+
+def run_case(name, archive, blender, timeout):
+    script = ROOT / 'tests' / (name + '.py')
+    with tempfile.TemporaryDirectory(prefix='rs-test-', dir=ROOT) as folder:
+        base = Path(folder)
+        temp = base / 'scratch'
+        temp.mkdir()
+        with zipfile.ZipFile(archive) as package:
+            package.extractall(base)
+        env = {k:v for k,v in os.environ.items() if not k.startswith('RS_')}
+        env.update(TMPDIR=str(temp), TMP=str(temp), TEMP=str(temp),
+                   PYTHONNOUSERSITE='1', PYTHONDONTWRITEBYTECODE='1')
+        env.pop('PYTHONOPTIMIZE', None)
+        env.pop('PYTHONPATH', None)
+        marker = 'RS_COMPLETED_' + name
+        cmd = [blender, '-b', '--factory-startup', '--python-exit-code', '1',
+               '--python-expr', "import sys; assert sys.flags.optimize == 0",
+               '-P', str(script), '--python-expr', f"print('{marker}', flush=True)"]
+        try:
+            result = subprocess.run(cmd, cwd=base, env=env, stdout=subprocess.PIPE,
+                                    stderr=subprocess.STDOUT, timeout=timeout)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            print('FAIL', name, str(exc)[:300], flush=True)
+            return False
+        lines = result.stdout.decode(errors='replace').splitlines()
+        if result.returncode or marker not in lines:
+            print('FAIL', name, 'exit', result.returncode, 'completion', marker in lines,
+                  *lines[-15:], sep='\n', flush=True)
+            return False
+        print('PASS', name, next((line for line in lines if line.startswith('Blender ')), ''), flush=True)
+        return True
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('--zip', type=Path)
+    cli.add_argument('--full', action='store_true')
+    cli.add_argument('--jobs', type=int, default=1)
+    cli.add_argument('--timeout', type=int, default=300)
+    cli.add_argument('--blender', default=os.environ.get('BLENDER', 'blender'))
+    args = cli.parse_args()
+    if args.jobs < 1 or args.timeout < 1:
+        cli.error('jobs and timeout must be positive')
+    files = [args.zip.resolve()] if args.zip else list(ROOT.glob('RhythmScape-Full-*.zip'))
+    if len(files)!=1 or not files[0].is_file():
+        cli.error('Specify one trusted Full installer with --zip')
+    cases = FULL if args.full else QUICK
+    with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
+        archive = Path(tmp)/'candidate.zip'
+        data = files[0].read_bytes()
+        archive.write_bytes(data)
+        print(files[0].name, hashlib.sha256(data).hexdigest(), flush=True)
+        with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+            results = list(pool.map(lambda n: run_case(n, archive, args.blender, args.timeout), cases))
+    print(sum(results), 'of', len(cases), 'suites passed')
+    return int(not all(results))
+
+
+if __name__ == '__main__':
+    sys.exit(main())
