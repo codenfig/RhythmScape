@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.35 Commercial Beta
+
+- Verify file identity and metadata across direct and resumable MP4 publication. Detect changed renders and missing or replaced destinations. Report surviving recovery paths and preserve cached frames.
 ## 1.1.34 Commercial Beta
 
 - Verify numbered preview identity, size and modification time before and after cleanup. Retry one immediate disappearance and reject replacements without deleting them. Added shared-folder stress tests.

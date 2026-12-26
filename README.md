@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.34 Commercial Beta
+# RhythmScape Studio 1.1.35 Commercial Beta
 
-[Download RhythmScape Full 1.1.34 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.34.zip)
+[Download RhythmScape Full 1.1.35 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.35.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -241,3 +241,5 @@ In 1.1.32, rebuild portrait Performance videos with Performer close-ups enabled 
 In 1.1.33, rebuild portrait AI Story projects for wider vocal shots and Journey shots that follow the walker to the lookout. The camera leaves room for Pip. Existing projects, landscape and square shots keep their framing.
 
 In 1.1.34, preview saving checks the numbered file immediately and again after temporary scene cleanup. If the first link disappears immediately, RhythmScape tries another available number once. For repeated losses use a persistent local folder outside temporary or synchronized storage.
+
+In 1.1.35, both export modes check file identity, size and modification time before reporting success. If saving fails, check the destination before retrying. Direct export reports a recovery path when the verified render survives a failed link. For resumable export, keep the frame folder and retry Assemble MP4 after resolving the conflict.

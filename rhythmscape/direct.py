@@ -91,11 +91,15 @@ def _publish():
     movie = _job['movie']
     out = _job['out']
     try:
-        os.link(movie, out)
+        delivery.publish_movie(movie, out, _job['stamp'])
     except OSError as exc:
+        if not delivery.matches_movie(movie, _job['stamp']):
+            raise ValueError(_message('Render changed or disappeared. Check the output folder.',
+                                      'Video imebadilika au haipo. Angalia folda ya video.')) from exc
         raise ValueError(_message('Cannot publish. Verified MP4 retained at ',
                                   'Imeshindikana kuhifadhi. MP4 iliyothibitishwa ipo ') + str(movie)) from exc
     movie.unlink()
+    delivery.confirm_output(out, _job['stamp'], _job['sw'], cached=False)
     _job['opts'].result = _message('Saved ', 'Imehifadhiwa ') + str(out)
 
 
@@ -107,6 +111,7 @@ def _ready():
         raise ValueError(_message('Render canceled. No MP4 published.', 'Uundaji umesitishwa. MP4 haijahifadhiwa.'))
     if not movie.is_file() or not movie.stat().st_size:
         raise ValueError(_message('No MP4 produced. Check disk space.', 'MP4 haikuundwa. Angalia nafasi ya diski.'))
+    _job['stamp'] = movie.lstat()
     _job['opts'].result = _message('Verifying MP4…', 'Inathibitisha MP4…')
 
 

@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.35 • Linux Blender 4.3.2 extracted ZIP passed direct, recovery, publication, save_export, preview and verification with separate workspace TMPDIR per process. Lost and replaced targets injected in both modes, changed source rejected in direct mode. Shared /tmp run had three failures including missing WAV parent before encoding. Cause unconfirmed. Next add a reproducible isolated test runner that checks exit codes and catches process failures. Full EEVEE 4.5 visuals, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.34 • Linux Blender 4.3.2 extracted ZIP passed tests/publication.py (24 concurrent saves, loss and replacement injection), python tests/shared_preview.py (4 Blender workers, 8 decoded MP4s), preview, direct, recovery, bilingual ETA and installer tests. Original shared-temp loss did not recur. No protection after the final check. Next inspect direct and resumable MP4 publication for similar loss and recovery gaps. Full EEVEE 4.5 visuals, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.33 • Linux Blender 4.3.2 extracted ZIP passed tests/story_camera.py (FALLS MIRA TRAIL, 300 Journey and 90 Love frames, at least 9.4% margin with Pip). Direct, recovery, framing, ETA and installer passed. First concurrent preview output missing at ffprobe. Preview passed alone and concurrent suite passed with separate TMPDIR per test. Next investigate preview file disappearance under shared temporary storage. Full EEVEE 4.5 visuals, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

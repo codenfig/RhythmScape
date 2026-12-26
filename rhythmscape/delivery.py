@@ -1,5 +1,6 @@
 """Checkpointed rendering for the original generated master."""
 import os
+import stat
 import struct
 from functools import lru_cache
 import zlib
@@ -175,6 +176,35 @@ def verify_movie(movie, expected, sw=False, cached=True):
         check_decode(result.returncode, result.stdout, pcm, expected, sw, cached)
 
 
+def matches_movie(path, stamp):
+    """Compare the saved file with the one that entered verification."""
+    try:
+        current = path.lstat()
+    except OSError:
+        return False
+    return (stat.S_ISREG(current.st_mode) and os.path.samestat(current, stamp)
+            and current.st_size == stamp.st_size > 0
+            and current.st_mtime_ns == stamp.st_mtime_ns)
+
+
+def publish_movie(movie, out, stamp):
+    if not matches_movie(movie, stamp):
+        raise OSError('Render changed during verification')
+    os.link(movie, out)
+    if not matches_movie(out, stamp):
+        raise OSError('Destination disappeared or changed')
+
+
+def confirm_output(out, stamp, sw, cached):
+    if matches_movie(out, stamp):
+        return
+    if cached:
+        raise ValueError('MP4 haijathibitishwa. Fremu zimehifadhiwa. Jaribu Unganisha MP4 tena.' if sw else
+                         'Could not confirm saved MP4. Frames retained. Retry Assemble MP4.')
+    raise ValueError('MP4 haijathibitishwa. Angalia folda ya video.' if sw else
+                     'Could not confirm saved MP4. Check the output folder.')
+
+
 def encode(scene, folder, out, sw=False):
     editor = scene.sequence_editor
     strips = editor.strips if hasattr(editor,'strips') else editor.sequences
@@ -193,14 +223,18 @@ def encode(scene, folder, out, sw=False):
         if result.returncode or not movie.is_file() or not movie.stat().st_size:
             raise ValueError('Encoding failed. Check disk space and FFmpeg. '+result.stderr.decode(errors='replace')[-240:])
 
+        stamp = movie.lstat()
         verify_movie(movie, scene.frame_end, sw)
         # Publish only after FFmpeg closes the file. Never replace a competing output.
         try:
-            os.link(movie, out)
-        except FileExistsError:
-            raise ValueError('Output appeared during encoding. Choose a new filename.')
+            publish_movie(movie, out, stamp)
+        except FileExistsError as exc:
+            raise ValueError('Faili tayari ipo. Chagua jina jipya.' if sw else
+                             'Output appeared during encoding. Choose a new filename.') from exc
         except OSError as exc:
-            raise ValueError('Cannot publish MP4. Use a writable local drive supporting hard links. '+str(exc))
+            raise ValueError('MP4 haijathibitishwa. Fremu zimehifadhiwa. Angalia folda.' if sw else
+                             'Cannot confirm MP4. Frames retained. Check the folder and hard link support. '+str(exc)) from exc
+    confirm_output(out, stamp, sw, cached=True)
 
 
 class Delivery(bpy.types.Operator):

@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory() as folder:
     assert out.stat().st_size and not direct.busy() and r.filepath==str(out)
     assert opts.result.startswith('Saved ')
     print('PASS direct Blender video and audio')
-    for mode in ('cancel','success','race','broken'):
+    for mode in ('cancel','success','race','lost','replaced','changed','broken'):
         opts.ui_language='SW'
         target=root/(mode+'.mp4')
         r.filepath=str(target)
@@ -44,7 +44,13 @@ with tempfile.TemporaryDirectory() as folder:
         timers=SimpleNamespace(register=lambda *args,**kwargs:None)
         api=SimpleNamespace(ops=SimpleNamespace(render=SimpleNamespace(render=launch)),
             app=SimpleNamespace(timers=timers,background=False,is_job_running=lambda _:False))
-        with patch.object(direct,'bpy',api):
+        link=direct.os.link
+        def interfere(src,dst):
+            link(src,dst)
+            if mode in ('lost','replaced'):
+                dst.unlink()
+                if mode=='replaced':dst.write_bytes(b'peer')
+        with patch.object(direct,'bpy',api), patch.object(direct.os,'link',interfere):
             direct.start(s,opts)
             direct.complete({'rs_id':'other'})
             assert direct.poll() and not target.exists()
@@ -52,6 +58,10 @@ with tempfile.TemporaryDirectory() as folder:
             if mode=='cancel':direct.cancel(s)
             else:direct.complete(s)
             limit=time.monotonic()+10
+            if mode=='changed':
+                assert direct.poll()
+                direct._job['proc'].wait(timeout=10)
+                direct._job['movie'].write_bytes(b'changed')
             while direct.poll():
                 assert time.monotonic()<limit
                 time.sleep(.02)
@@ -59,6 +69,12 @@ with tempfile.TemporaryDirectory() as folder:
         if mode=='race':
             assert target.read_bytes()==b'keep'
             assert any(p.read_bytes()==out.read_bytes() for p in root.glob('RhythmScape-*/render.mp4'))
+        elif mode in ('lost','replaced'):
+            assert 'iliyothibitishwa ipo' in opts.result
+            assert Path(opts.result.split('ipo ',1)[1]).read_bytes()==out.read_bytes()
+            assert target.read_bytes()==b'peer' if mode=='replaced' else not target.exists()
+        elif mode=='changed':
+            assert not target.exists() and 'imebadilika' in opts.result
         elif mode=='success':
             assert target.read_bytes()==out.read_bytes() and opts.result.startswith('Imehifadhiwa')
         else:

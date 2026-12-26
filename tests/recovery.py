@@ -68,6 +68,22 @@ with tempfile.TemporaryDirectory() as tmp:
             else:raise AssertionError(case)
         assert not out.exists() and d.prepare(s,folder,False)==0
     print('PASS invalid MP4, short video, short audio and Swahili recovery')
+    link=d.os.link
+    for mode in ('lost','replaced'):
+        def interfere(src,dst):
+            link(src,dst)
+            dst.unlink()
+            if mode=='replaced':dst.write_bytes(b'peer')
+        with patch.object(d.os,'link',interfere):
+            try:d.encode(s,folder,out,sw=True)
+            except ValueError as exc:assert 'Fremu zimehifadhiwa' in str(exc)
+            else:raise AssertionError(mode)
+        assert d.prepare(s,folder,False)==0
+        if mode=='replaced':
+            assert out.read_bytes()==b'peer'
+            out.unlink()
+        else:assert not out.exists()
+    print('PASS lost and replaced targets, cached frames retained')
     d.encode(s,folder,out)
     original=out.read_bytes()
     try:d.encode(s,folder,out)
