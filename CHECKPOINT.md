@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.28 • Reproduced publication of 0.5 seconds of audio under 2 seconds of picture on 1.1.27. Extracted ZIP now rejects this for full coverage and accepts an intentional 15-frame strip. Delayed and muted strips, retries, direct, recovery, bilingual ETA, timing, drums, long spins and installer rollback passed on Linux Blender 4.3.2. Next check native fallback audio when FFmpeg is absent and inform users when verification is video-only. Physical Intel Mac 4.5 EEVEE, live UI, real songs, 35 rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.27 • Extracted ZIP passed Linux Blender 4.3.2 preview alone and alongside six Blender jobs (direct, recovery, drums, shuffle, spins and long_spins). Injected missing and empty outputs recovered with real encoding. Persistent failure and cancellation left no published file. Installer rollback passed. CLI thread overrides can supersede scene settings. Original intermittent failure cause remains unknown. Next check preview audio duration for early audio dropout and partial sound strips. Physical Intel Mac 4.5 EEVEE, live UI, real songs and distribution review remain open.
 
 1.1.26 • Linux Blender 4.3.2 extracted ZIP passed long_spins.py (24 turns, synthetic 120 BPM, sampled headings), spins, direct, recovery, drums, shuffle and installer tests. Preview reported no MP4 after frame 91 under seven concurrent Blender processes. Passed alone and on concurrent rerun. Next stress preview encoding, capture Blender reports and investigate safe recovery without publishing incomplete output. Physical Intel Mac 4.5 EEVEE, live UI, real songs and distribution review remain open.

@@ -39,7 +39,10 @@ with tempfile.TemporaryDirectory() as temp:
     s.frame_set(32)
     silent=Path(temp)/'silent.mp4'
     subprocess.run(['ffmpeg','-v','error','-i',str(draft),'-an','-c:v','copy',str(silent)],check=True)
-    for bad in (b'bad container', short.read_bytes(), silent.read_bytes()):
+    early=Path(temp)/'early.mp4'
+    subprocess.run(['ffmpeg','-v','error','-i',str(draft),'-c:v','copy',
+                    '-af','atrim=duration=0.5','-c:a','aac',str(early)],check=True)
+    for bad in (b'bad container', short.read_bytes(), silent.read_bytes(), early.read_bytes()):
         def fake_render(*args,scene,**kwargs):
             Path(bpy.data.scenes[scene].render.filepath).write_bytes(bad)
             return {'FINISHED'}
@@ -52,6 +55,26 @@ with tempfile.TemporaryDirectory() as temp:
         assert set(Path(temp).glob('final-preview-*'))=={short,draft}
         assert out.read_bytes()==b'keep' and len(bpy.data.scenes)==1
     print('PASS last frame, native fallback, corrupt, truncated and silent draft rejection')
+    # End is exclusive. A 15-frame sound strip can finish before the picture.
+    seq['audio'].frame_final_end=47
+    with patch.object(rs.studio,'bpy',api):
+        partial=rs.studio.preview(s)
+    assert partial.read_bytes()==early.read_bytes()
+    seq['audio'].frame_final_end=101
+    seq['audio'].frame_final_start=77
+    with patch.object(rs.studio,'bpy',api):
+        try:rs.studio.preview(s,sw=True)
+        except ValueError as exc:assert 'imekatika' in str(exc)
+        else:raise AssertionError('Missed a delayed strip')
+    delayed=rs.studio.preview(s)
+    rs.studio.validate_preview(delayed,60,True)
+    seq['audio'].mute=True
+    bad=silent.read_bytes()
+    with patch.object(rs.studio,'bpy',api):
+        assert rs.studio.preview(s).read_bytes()==bad
+    seq['audio'].mute=False
+    seq['audio'].frame_final_start=1
+    print('PASS early audio rejection, partial, delayed and muted strips')
     # Simulate a false FINISHED status, then use Blender's real encoder.
     threads=(s.render.threads_mode,s.render.threads)
     for mode in ('missing','empty','persistent','cancel'):

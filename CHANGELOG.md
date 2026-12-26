@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.28 Commercial Beta
+
+- Verify decoded preview audio duration in the same FFmpeg pass as frame counting. Respect exclusive strip ends, playhead offsets and muted strips. Report early cutoff in English and Swahili.
+
 ## 1.1.27 Commercial Beta
 
 - Retry once when Blender reports success without a nonempty preview. Request a single render thread on private copies and log the attempt and frame range. Localize preview success, cancellation and exhausted retry messages.

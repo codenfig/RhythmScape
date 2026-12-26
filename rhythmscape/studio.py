@@ -55,7 +55,7 @@ class CheckSetup(bpy.types.Operator):
         return {'FINISHED'}
 
 
-def validate_preview(movie, expected, audio):
+def validate_preview(movie, expected, audio, *, through=None, fps=30, sw=False):
     """Check the private draft before exposing a numbered file to the user."""
     try:
         exe = ffmpeg()
@@ -69,19 +69,28 @@ def validate_preview(movie, expected, audio):
     else:
         command = [exe, '-nostdin', '-v', 'error', '-xerror', '-threads', '1',
                    '-i', str(movie), '-map', '0:v:0']
+        # Keep video progress separate from the short mono PCM sample stream.
+        command.extend(['-vsync', '0', '-progress', 'pipe:2', '-f', 'null', '-'])
         if audio:
-            command.extend(['-map', '0:a:0'])
-        command.extend(['-vsync', '0', '-progress', 'pipe:1', '-f', 'null', '-'])
+            command.extend(['-map', '0:a:0', '-ac', '1', '-ar', '8000',
+                            '-t', str(expected/fps + .1), '-f', 's16le', 'pipe:1'])
         try:
             result = subprocess.run(command, capture_output=True, timeout=30)
         except subprocess.TimeoutExpired as exc:
             raise ValueError('Preview verification timed out. Retry when the computer is idle.') from exc
-        counts = [line.split(b'=',1)[1].strip() for line in result.stdout.splitlines()
+        counts = [line.split(b'=',1)[1].strip() for line in result.stderr.splitlines()
                   if line.startswith(b'frame=')]
         if result.returncode or not counts or not counts[-1].isdigit():
             reason = 'video and audio' if audio else 'video'
             raise ValueError('Could not decode preview ' + reason + '. Check the soundtrack and retry.')
         frames = int(counts[-1])
+        if audio:
+            # Blender mixes from the preview start, including leading silence.
+            # Allow one frame of rounding and one AAC packet.
+            required = expected if through is None else through
+            if len(result.stdout)/16000 + 1/fps + 1024/48000 < required/fps:
+                raise ValueError('Sauti ya onyesho imekatika mapema. Jaribu tena.' if sw else
+                                 'Incomplete preview audio. Check the soundtrack and retry.')
     if frames != expected:
         raise ValueError(f'Incomplete preview ({frames} of {expected} frames). Check disk space and retry.')
 
@@ -150,10 +159,12 @@ def preview(source, sw=False):
             else:
                 raise ValueError('Hakuna MP4 baada ya majaribio mawili. Angalia nafasi ya diski na ujumbe wa Blender.'
                                  if sw else 'No preview MP4 after two attempts. Check disk space and Blender console.')
-            audio = any(strip.type == 'SOUND' and not strip.mute and
-                        strip.frame_final_end > start and strip.frame_final_start <= draft.frame_end
-                        for strip in strips)
-            validate_preview(movie, draft.frame_end-start+1, audio)
+            through = max((min(strip.frame_final_end, draft.frame_end+1)-start
+                           for strip in strips if strip.type == 'SOUND' and not strip.mute
+                           and strip.frame_final_end > start and strip.frame_final_start <= draft.frame_end),
+                          default=0)
+            validate_preview(movie, draft.frame_end-start+1, through > 0,
+                             through=through, fps=r.fps/r.fps_base, sw=sw)
             for n in range(1000):
                 target=output.with_name(f'{output.stem}-preview-{start}-{n:03}.mp4')
                 try:

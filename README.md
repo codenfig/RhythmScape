@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.27 Commercial Beta
+# RhythmScape Studio 1.1.28 Commercial Beta
 
-[Download RhythmScape Full 1.1.27 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.27.zip)
+[Download RhythmScape Full 1.1.28 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.28.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -229,3 +229,5 @@ In 1.1.25, rebuild the performance for a ten-frame weight transfer before and af
 In 1.1.26, rebuild an Auto, Step or Bounce performance to distribute turns across longer recordings. Quiet sections can remain free of turns.
 
 In 1.1.27, if Blender reports a finished preview but leaves a missing or empty file, the add-on retries once with one render thread on isolated scene copies. Cancellation stops immediately. Check disk space and the Blender console if both attempts fail.
+
+In 1.1.28, FFmpeg checks that preview audio lasts through the last overlapping unmuted master sound strip, allowing for frame rounding and AAC padding. This measures decoded duration. It cannot identify silence within a full-length track. Without FFmpeg the native preview check covers video frame count only.
