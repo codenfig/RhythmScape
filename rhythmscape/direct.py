@@ -1,0 +1,159 @@
+"""Direct MP4 lifecycle. Render callbacks only signal, the UI timer owns publication."""
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import time
+
+import bpy
+from . import delivery
+
+_job = {}
+
+
+def busy():
+    return bool(_job)
+
+
+def _signal(scene, status):
+    if _job and scene.get('rs_id') == _job['id'] and not _job['status']:
+        _job['status'] = status
+
+
+def complete(scene, *_):
+    _signal(scene, 'done')
+
+
+def cancel(scene, *_):
+    _signal(scene, 'cancel')
+
+
+def _message(en, sw):
+    return sw if _job['sw'] else en
+
+
+def _restore():
+    try:
+        render = _job['master'].render
+        if render.filepath == str(_job['movie']):
+            render.filepath = str(_job['out'])
+    except ReferenceError:
+        pass
+
+
+def reset(*_):
+    if not _job:
+        return
+    _restore()
+    proc = _job.get('proc')
+    if proc and proc.poll() is None:
+        proc.kill()
+        proc.wait()
+    folder = _job['movie'].parent
+    _job.clear()
+    for path in (folder/'check.pcm', folder/'progress'):
+        try:
+            path.unlink(missing_ok=True)
+        except OSError:
+            pass
+    try:
+        folder.rmdir()
+    except OSError:
+        pass  # Keep a completed movie if publication failed.
+
+
+def _publish():
+    movie = _job['movie']
+    out = _job['out']
+    try:
+        os.link(movie, out)
+    except OSError as exc:
+        raise ValueError(_message('Cannot publish. Verified MP4 retained at ',
+                                  'Imeshindikana kuhifadhi. MP4 iliyothibitishwa ipo ') + str(movie)) from exc
+    movie.unlink()
+    _job['opts'].result = _message('Saved ', 'Imehifadhiwa ') + str(out)
+
+
+def _ready():
+    _restore()
+    movie = _job['movie']
+    if _job['status'] == 'cancel':
+        movie.unlink(missing_ok=True)
+        raise ValueError(_message('Render canceled. No MP4 published.', 'Uundaji umesitishwa. MP4 haijahifadhiwa.'))
+    if not movie.is_file() or not movie.stat().st_size:
+        raise ValueError(_message('No MP4 produced. Check disk space.', 'MP4 haikuundwa. Angalia nafasi ya diski.'))
+    _job['opts'].result = _message('Verifying MP4…', 'Inathibitisha MP4…')
+
+
+def poll():
+    if not _job:
+        return None
+    try:
+        movie = _job['movie']
+        pcm = movie.parent/'check.pcm'
+        log = movie.parent/'progress'
+        proc = _job.get('proc')
+        if proc is None:
+            if bpy.app.is_job_running('RENDER'):
+                return .3
+            if not _job['status']:
+                if time.monotonic() < _job['deadline']:
+                    return .3
+                raise ValueError(_message('Render stopped without confirmation.', 'Uundaji umesimama bila uthibitisho.'))
+            _ready()
+            with log.open('wb') as stream:
+                _job['proc'] = subprocess.Popen(delivery.verification_command(movie, pcm),
+                    stdout=stream, stderr=subprocess.DEVNULL)
+            return .3
+        if proc.poll() is None:
+            return .3
+        delivery.check_decode(proc.returncode, log.read_bytes(), pcm, _job['frames'], _job['sw'], False)
+        _publish()
+    except Exception as exc:
+        try:
+            _job['opts'].result = str(exc)
+        except ReferenceError:
+            print('RhythmScape export:', exc)
+    reset()
+    return None
+
+
+def start(master, opts):
+    if busy():
+        raise ValueError('Wait for the current MP4 export')
+    out = delivery.validate_output(master.render.filepath)
+    movie = Path(tempfile.mkdtemp(prefix='RhythmScape-', dir=out.parent))/'render.mp4'
+    _job.update(master=master, id=master['rs_id'], frames=master.frame_end, opts=opts,
+                out=out, movie=movie, status='', sw=opts.ui_language=='SW',
+                deadline=time.monotonic()+5)
+    try:
+        master.render.filepath = str(movie)
+        opts.result = _message('Rendering ', 'Inaunda ') + out.name
+        result = bpy.ops.render.render('EXEC_DEFAULT' if bpy.app.background else 'INVOKE_DEFAULT',
+                                       animation=True, scene=master.name)
+        if 'RUNNING_MODAL' in result:
+            bpy.app.timers.register(poll, first_interval=.3)
+            return
+        if 'FINISHED' not in result:
+            _job['status'] = 'cancel'
+        _ready()
+        delivery.verify_movie(movie, master.frame_end, _job['sw'], cached=False)
+        _publish()
+    except Exception:
+        reset()
+        raise
+    reset()
+
+
+def install(enable):
+    handlers = bpy.app.handlers
+    for events, fn in ((handlers.render_complete, complete), (handlers.render_cancel, cancel),
+                       (handlers.load_pre, reset)):
+        if enable and fn not in events:
+            events.append(handlers.persistent(fn))
+        elif not enable and fn in events:
+            events.remove(fn)
+    if not enable:
+        if bpy.app.timers.is_registered(poll):
+            bpy.app.timers.unregister(poll)
+        reset()

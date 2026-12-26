@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.18 Commercial Beta
+
+- Verify direct MP4 video and audio before publication. Track interactive render completion and cancellation, preserve competing files and retain verified output if publication fails.
 ## 1.1.17 Commercial Beta
 
 - Verify decoded video frame count and audio length before publishing resumable MP4 exports. Preserve caches on failed verification. Add bilingual setup diagnostics and consistent Intel mode detection.

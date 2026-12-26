@@ -1,8 +1,8 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,17), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,18), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
-from . import delivery, studio, progress
+from . import delivery, studio, progress, direct
 from bpy.props import FloatVectorProperty, StringProperty, IntProperty, BoolProperty, EnumProperty
 from . import stage, worlds
 
@@ -198,7 +198,7 @@ def dimensions(o):
 def run_build(operator,ctx,action):
     opts=ctx.window_manager.rhythmscape
     try:
-        if bpy.app.is_job_running('RENDER'):
+        if direct.busy() or bpy.app.is_job_running('RENDER'):
             raise ValueError("A render is already running")
         path=os.path.abspath(bpy.path.abspath(opts.song))
         if not os.path.isfile(path):
@@ -219,17 +219,7 @@ def run_build(operator,ctx,action):
             master=generate(ctx,opts,path,*data)
             opts.result=master.get("direction","Project built")+" • no MP4 yet"
             if action=='EXPORT':
-                opts.result="Starting MP4 • "+os.path.basename(master.render.filepath)
-                result=bpy.ops.render.render('EXEC_DEFAULT' if bpy.app.background else 'INVOKE_DEFAULT',
-                                             animation=True,scene=master.name)
-                if 'CANCELLED' in result:
-                    raise ValueError("Render cancelled or could not start. Check Blender's render window.")
-                if 'FINISHED' in result:
-                    if not os.path.isfile(master.render.filepath):
-                        raise ValueError('Render returned without the requested MP4. Check Output Properties.')
-                    opts.result="Saved "+master.render.filepath
-                else:
-                    opts.result="Render requested • see Render window"
+                direct.start(master,opts)
         operator.report({'INFO'},opts.result)
         return {'FINISHED'}
     except Exception as exc:
@@ -459,8 +449,10 @@ def register():
     for cls in classes: bpy.utils.register_class(cls)
     bpy.types.WindowManager.rhythmscape = bpy.props.PointerProperty(type=Settings)
     progress.install(True)
+    direct.install(True)
 
 def unregister():
+    direct.install(False)
     progress.install(False)
     global _thumbs
     if _thumbs is not None:

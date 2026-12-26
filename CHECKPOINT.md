@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.18 • Extracted ZIP passed tests/direct.py in Linux Blender 4.3.2 with a real background sequencer render and simulated interactive callbacks for cancellation, success, competing files and invalid output. Saved path after completion survived reopening. Installer, recovery, preview and timing passed. Next verify real UI callbacks, save-during-render path handling and cleanup on project changes. Direct export requires hard links. Real music sync, Intel Mac 4.5 EEVEE, visual review and 37 distribution checks remain open.
+
 1.1.17 • Linux Blender 4.3.2 extracted installer passed tests/recovery.py (corruption, short streams, retry, no overwrite), tests/preview.py (including simulated Darwin modes), tests/timing.py and installer rollback. Direct Create MP4 remains separate. Next inspect direct render completion and cancellation handling without blocking the Blender UI. Test actual 4.5 EEVEE Intel Mac performance and long-track verification cost. Real music timing, visual review and 37 distribution checks remain open.
 
 1.1.16 • Linux Blender 4.3.2 extracted installer passed four concurrent tests/preview.py runs alongside recovery and timing. Failed draft injection left existing files intact. Previous intermittent failure did not recur and its cause remains unknown. Next test final MP4 validation, device diagnostics and Swahili failure messages. Real song sync, visual review, Intel Mac 4.5 EEVEE evidence and 37 distribution checks remain open.

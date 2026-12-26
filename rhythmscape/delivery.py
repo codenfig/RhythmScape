@@ -92,35 +92,40 @@ def prepare(scene, folder, repair):
     return missing
 
 
-def verify_movie(movie, expected, sw=False):
-    """Decode both streams before publishing a resumable export."""
-    def reject(reason, sababu):
-        if sw:
-            raise ValueError(sababu + ' Fremu zimehifadhiwa. Jaribu Unganisha MP4 tena.')
-        raise ValueError(reason + ' Frames retained. Retry Assemble MP4.')
-
-    # Count decoded samples independently of video. A single mux duration can
-    # hide a truncated soundtrack. Scratch PCM costs 16 KB/s and stays on disk.
-    with tempfile.TemporaryDirectory(dir=movie.parent) as folder:
-        pcm = Path(folder) / 'check.pcm'
-        result = subprocess.run([
+def verification_command(movie, pcm):
+    return [
             ffmpeg(), '-nostdin', '-v', 'error', '-xerror', '-threads', '2',
             '-progress', 'pipe:1', '-i', str(movie),
             '-map', '0:v:0', '-vsync', '0', '-f', 'null', '-',
             '-map', '0:a:0', '-ac', '1', '-ar', '8000', '-f', 's16le', str(pcm)
-        ], capture_output=True)
-        counts = [line.split(b'=', 1)[1].strip() for line in result.stdout.splitlines()
-                  if line.startswith(b'frame=')]
-        if result.returncode or not counts or not counts[-1].isdigit() or not pcm.is_file():
-            reject('Could not decode MP4 video and audio.', 'Video au sauti ya MP4 haikuweza kusomwa.')
-        frames = int(counts[-1])
-        if frames != expected:
-            reject(f'Expected {expected} frames, found {frames}.',
-                   f'Zilitarajiwa fremu {expected}, zimepatikana {frames}.')
-        # Allow one video frame of rounding plus an AAC packet of padding.
-        if abs(pcm.stat().st_size / 16000 - expected / 30) > 1/30 + 1024/48000:
-            reject('Audio length does not match the timeline.',
-                   'Urefu wa sauti haulingani na muda wa video.')
+        ]
+
+
+def check_decode(returncode, stdout, pcm, expected, sw=False, cached=True):
+    def reject(reason, sababu):
+        if sw:
+            raise ValueError(sababu + (' Fremu zimehifadhiwa. Jaribu Unganisha MP4 tena.' if cached else ''))
+        raise ValueError(reason + (' Frames retained. Retry Assemble MP4.' if cached else ''))
+
+    counts = [line.split(b'=', 1)[1].strip() for line in stdout.splitlines()
+              if line.startswith(b'frame=')]
+    if returncode or not counts or not counts[-1].isdigit() or not pcm.is_file():
+        reject('Could not decode MP4 video and audio.', 'Video au sauti ya MP4 haikuweza kusomwa.')
+    frames = int(counts[-1])
+    if frames != expected:
+        reject(f'Expected {expected} frames, found {frames}.',
+               f'Zilitarajiwa fremu {expected}, zimepatikana {frames}.')
+    # Allow one video frame of rounding plus an AAC packet of padding.
+    if abs(pcm.stat().st_size / 16000 - expected / 30) > 1/30 + 1024/48000:
+        reject('Audio length does not match the timeline.',
+               'Urefu wa sauti haulingani na muda wa video.')
+
+
+def verify_movie(movie, expected, sw=False, cached=True):
+    with tempfile.TemporaryDirectory(dir=movie.parent) as folder:
+        pcm = Path(folder) / 'check.pcm'
+        result = subprocess.run(verification_command(movie, pcm), capture_output=True)
+        check_decode(result.returncode, result.stdout, pcm, expected, sw, cached)
 
 
 def encode(scene, folder, out, sw=False):

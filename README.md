@@ -1,8 +1,10 @@
-# RhythmScape Studio 1.1.17 Commercial Beta
+# RhythmScape Studio 1.1.18 Commercial Beta
 
-[Download RhythmScape Full 1.1.17 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.17.zip)
+[Download RhythmScape Full 1.1.18 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.18.zip)
 
-See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).\n\n## AI Director beta
+See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
+
+## AI Director beta
 
 Choose **AI Story** and supply [timed lyrics](example.lrc) or install the optional local Whisper CLI. English and Swahili keyword rules guide gestures, lighting and camera cuts. Automatic casting picks a lead, environment and effects preset for the performance. See the [director guide](rhythmscape/README.md) for setup and limitations.
 
@@ -116,7 +118,7 @@ Run `python3 build.py` from the repository root. The script reads the version fr
 
 ### Resuming in Studio 1.1
 
-Save the generated master project. Use Render or resume frames, then Assemble MP4. The cache scan now reads complete PNG files to check their integrity, which can take time on a large project. Resume moves corrupt files aside with a .partial suffix and renders replacements. After a failed assembly, correct the error and retry Assemble MP4. Use a local filesystem supporting hard links for this workflow. Direct MP4 export is unchanged. After editing the scene, select a new cache before rendering.
+Save the generated master project. Use Render or resume frames, then Assemble MP4. The cache scan now reads complete PNG files to check their integrity, which can take time on a large project. Resume moves corrupt files aside with a .partial suffix and renders replacements. After a failed assembly, correct the error and retry Assemble MP4. Use a local filesystem supporting hard links for this workflow. After editing the scene, select a new cache before rendering.
 
 ### Studio 1.1.1 setup and preview
 
@@ -192,6 +194,12 @@ Before saving a numbered preview, RhythmScape uses FFmpeg to decode the draft an
 
 ### Verified assembly in 1.1.17
 
-Assemble MP4 now decodes the temporary export before publishing it. This adds a full decoding pass and about 16 KB of temporary audio per second. It checks the frame count and decoded audio length, allowing one frame plus one AAC packet for rounding. On failure the PNG cache stays available. Verify the original soundtrack and disk space before retrying. This check applies to resumable assembly only. Direct Create MP4 uses Blender's render workflow.
+Assemble MP4 now decodes the temporary export before publishing it. This adds a full decoding pass and about 16 KB of temporary audio per second. It checks the frame count and decoded audio length, allowing one frame plus one AAC packet for rounding. On failure the PNG cache stays available. Verify the original soundtrack and disk space before retrying.
 
 Check setup reports Blender version, OS and process architecture in English or Swahili. Intel mode reflects how Blender is running, including translated x86 processes. It does not benchmark the GPU.
+
+### Direct MP4 verification in 1.1.18
+
+Create MP4 renders into a private RhythmScape folder beside the destination. Keep the project open until verification finishes and the sidebar reports Saved. Save the project after export so it records the restored output path. Blender's interactive workflow runs FFmpeg verification separately. Background renders wait for verification. The check decodes the video and audio, compares frame count and audio duration, and requires a local drive supporting hard links for final publication.
+
+Cancellation discards the unfinished movie. If another file appears at the destination, that file is preserved and the status gives the verified movie's temporary path. A failed verification can leave a draft in the temporary folder. Inspect it before removing it. Direct export cannot resume. Choose Build project only and the frame cache workflow for long renders.
