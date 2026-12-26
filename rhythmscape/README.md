@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.24 Commercial Beta
+# RhythmScape Studio 1.1.25 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -234,3 +234,5 @@ Rebuild to add a weight-transfer key halfway between beats during Shuffle phrase
 ### Spin footwork in 1.1.24
 
 Rebuild the performance to use the new turns. Dancers shift weight onto one foot, lift the other shoe and pivot around the supporting sole. Existing saved animations retain their original keys.
+
+In 1.1.25, rebuild the performance for a ten-frame weight transfer before and after each spin. The turn itself still takes 36 frames.

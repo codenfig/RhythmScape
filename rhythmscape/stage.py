@@ -734,9 +734,9 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        # contact shadow under the moving body, in world coordinates.
        pivot=V((side*.115,-.051,0))
        origin=Matrix.Rotation(heading,3,'Z')@pivot
-       for k in range(-6,43):
+       for k in range(-10,47):
         f=start+k
-        weight=stride.smooth(min(k+6,42-k)/6)
+        weight=stride.smooth(min(k+10,46-k)/10)
         turns[f]=(side,weight)
         angle=heading+tau*(j+stride.smooth(k/36))
         rotations[f]=angle

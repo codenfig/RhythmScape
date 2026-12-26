@@ -5,7 +5,7 @@ sys.path.insert(0, os.getcwd())
 import rhythmscape as rs
 rs.register()
 s=bpy.context.scene
-s['rs_outfit']='GALA'
+s['rs_outfit']=os.getenv('RS_OUTFIT','GALA')
 s['rs_rigify']=bool(os.getenv('RS_RIG'))
 if s['rs_rigify']:
     import addon_utils
@@ -25,17 +25,24 @@ for i in range(5,13):
         soles.append(min((v for v in actor.data.vertices if any(g.group==group for g in v.groups)),
                          key=lambda v:v.co.z).index)
     actors.append((actor,soles,start_beat+i%3*3,[],[]))
-for f in range(start_beat,start_beat+43):
+for f in range(start_beat-12,start_beat+55):
     s.frame_set(f)
     graph=bpy.context.evaluated_depsgraph_get()
     for actor,soles,start,points,angles in actors:
-        if start<=f<=start+36:
+        if start-12<=f<=start+48:
             ev=actor.evaluated_get(graph)
             points.append([ev.matrix_world @ ev.data.vertices[i].co for i in soles])
             angles.append(actor.parent.rotation_euler.z)
 drift=[]
 height=[]
 for actor,soles,start,points,angles in actors:
+    speeds=[[b[i]-a[i] for a,b in zip(points,points[1:])] for i in range(2)]
+    # Second difference in metres per frame squared across both transitions.
+    peak=max((v[k]-v[k-1]).length for v in speeds for k in (*range(1,13),*range(48,60)))
+    print('Peak',actor.name,peak)
+    if (period,s['rs_outfit']) in ((10,'GALA'),(15,'SPORT'),(25,'TRAIL')):
+        assert peak < (.016 if period==25 else .065)
+    points,angles=points[12:-12],angles[12:-12]
     assert len(points)==37 and abs(angles[-1]-angles[0]-tau)<.001
     def error(side):
         return max((p[side].xy-points[0][side].xy).length for p in points)

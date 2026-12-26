@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.25 Commercial Beta
+
+- Extended weight transfers from six to ten frames on each side of spins. Added shoe acceleration regression checks around takeoff and landing. No change to turn duration.
+
 ## 1.1.24 Commercial Beta
 
 - Dancers now transfer weight and turn around a supporting shoe. Added a world-space pivot regression and [five rendered poses](spins.jpg).
