@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.22 • Blender 4.3.2 Linux. Run tests/stance.py and tests/drums.py with and without RS_RIG=1. Baseline 600 of 600 drummer-frame pairs intersected. Updated 0 of 1200 at 180 BPM. Maximum palm-bottom error 0.173 mm across 100 strikes. tests/side.py produced isolated Cycles frames for stance.jpg outside the ZIP. Preview, direct, recovery, clap and installer tests passed. Next inspect footwear contact and transitions at varied tempos. Live UI, Intel Mac 4.5 EEVEE, actual songs and 37 distribution checks remain unverified.
+
 1.1.21 • Extracted installer on Linux Blender 4.3.2 passed tests/long_export.py, verification, save_export, direct, recovery, preview, timing and installer rollback. Synthetic 180s 64x64 color with silent AAC: scratch audio check 2,880,172 bytes PCM vs 10,630 bytes framecrc. No speed claim. Next inspect motion from the side and test UI, verification and rendering on actual Intel Mac Blender 4.5 EEVEE. Real song sync, customer testing and 37 distribution checks remain open.
 
 1.1.20 • Linux Blender 4.3.2 extracted ZIP passed tests/verification.py (real FFmpeg log plus simulated polling and panel), tests/save_export.py (intentional write failure), direct, recovery, preview, timing and installer tests. Next test live UI and rendering on 4.5 EEVEE and Intel Mac, investigate long-song verification costs and inspect motion from the side. No real song sync or customer evidence. 37 distribution checks still open.

@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.22 Commercial Beta
+
+- Widen the percussion stance, reposition drums and update strike height. [Side view comparison](stance.jpg) shows the original above and updated below at frames 1, 4, 6 and 9.
 ## 1.1.21 Commercial Beta
 
 - Count decoded audio samples using one FFmpeg framecrc record per second during direct and resumable MP4 verification. Probe capability and retain the original raw audio fallback. Add a 5,400-frame regression fixture.

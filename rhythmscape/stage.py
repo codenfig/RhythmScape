@@ -378,7 +378,9 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       motion(o,'rotation_euler',{1:(0,-.11,0),45+i:(.06,.09,0),90+2*i:(0,-.11,0)},True)
     # Palm bottom projected onto the 22-sided membrane at full contact.
     # The triangle height interpolates between the vibrating centre and rim.
-    strike_radius=V((.124,.53-.452+.014,0)).length/.331
+    drum_offset=.68
+    palm_reach=.47
+    strike_radius=V((.124,drum_offset-palm_reach+.014,0)).length/.331
     def strike_height(accent):
      centre=.93-.024*min(1,max(0,accent))
      return centre+(.928-centre)*strike_radius+.041
@@ -439,7 +441,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      root=obj(role+' • '+str(idx))
      root.location=(x,y,0);root.scale=(size,)*3;root.rotation_euler.z=heading
      before_cast=set(col.objects) if travel and idx!=12 else None
-     if music:drum(x+.53*size*sin(heading),y-.53*size*cos(heading),size,idx%2)
+     if music:drum(x+drum_offset*size*sin(heading),y-drum_offset*size*cos(heading),size,idx%2)
      # All unposed parts use the same local origin and are attached to a bone.
      parts={}
      bone='Chest'
@@ -757,6 +759,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       if not music and move=='GROOVE':
        sway+=.047*power*sin(2*t)
       hips=V((sway,.006,.887+power*(.076*spring-.048)+high-physics*compression))
+      if music:hips.z=.927+power*(.045*spring-.023)
       roll=.122*sin(t+.25*sin(phase))*power
       if physics:
        for tick in range(4*(f-previous)):
@@ -781,6 +784,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        if not music and move=='SHUFFLE':
         step=.145*power*max(0,h*sin(2*t))**2
        ankle=V((h*(.155+.29*step),(-.66 if phrase%2 else -.27)*step,.096+high+step))
+       if music:ankle.x=h*.225
        if trek:
         n=min(int(phase_walk),steps-1)
         q=phase_walk-n
@@ -796,7 +800,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         ankle.z+=clearance-.096
         ankle.y+=shift
         foot_rot=Matrix.Rotation(pitch,3,'X').to_quaternion()
-       hip=hips+V((h*.115,0,0));knee=solve(hip,ankle,V((h*.24,-1,0)),.457)
+       hip=hips+V((h*.115,0,0));knee=solve(hip,ankle,V((h*(.52 if music else .24),-1,0)),.457)
        if outfit=='GALA':
         if h==-1:knee_drive.append(0.)
         knee_drive[-1]=max(knee_drive[-1],hip.y-knee.y)
@@ -806,7 +810,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        if music:
         lift=(1-h*cos(t))*.5*(.12+.88*power)
         base=strike_height(strength[f]) if f in strength and lift<1e-6 else .971
-        hand=V((h*(.124+.06*lift),-.452+.112*lift,base+.47*lift))
+        hand=V((h*(.124+.06*lift),-palm_reach+.112*lift,base+.47*lift))
        elif move=='GROOVE':
         hand=hips+V((h*.32+.16*sin(t),-.32,.32+h*.19*cos(t)))
        elif move=='SHUFFLE':

@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.21 Commercial Beta
+# RhythmScape Studio 1.1.22 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -222,3 +222,7 @@ After a direct render in the Blender interface, the active master sidebar shows 
 ### Verification storage in 1.1.21
 
 Direct and resumable exports check whether FFmpeg supports compact audio verification. When supported, FFmpeg writes one record per second of decoded sound plus a final partial record. RhythmScape counts samples and checks video frames independently. Other builds use the original temporary mono audio file (about 16 KB per second). Both paths leave the exported soundtrack untouched. No extra setup is needed.
+
+### Percussion stance in 1.1.22
+
+Rebuild to place the drums farther from the knees and give the percussionists a wider stance. The palm targets account for the new strike position on the moving membrane. Existing baked performances stay unchanged.
