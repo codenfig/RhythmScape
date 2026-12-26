@@ -59,7 +59,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       if f<45 or f>end-65 or energy[f]<.35:continue
       if all(abs(f-x)>spacing for x in selected):selected.append(f)
      return sorted(selected)
-    spins=highlights(max(1,end//720),320) if style in ('AUTO','STEP','BOUNCE') else []
+    spins=stride.spin_frames(grid,end,energy,low,strength) if style in ('AUTO','STEP','BOUNCE') else []
     bursts=highlights(max(1,end//290),155)
     d=b.data; r=s.render
     r.engine='BLENDER_EEVEE_NEXT';r.resolution_x=3840;r.resolution_y=2160;r.resolution_percentage=100;r.fps=30

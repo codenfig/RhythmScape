@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.26 Commercial Beta
+
+- Spread dance turns across long songs by selecting energetic beats within separate time windows. Preserve staggered landings, minimum spacing and quiet sections. Added a 72-second synthetic choreography test.
+
 ## 1.1.25 Commercial Beta
 
 - Extended weight transfers from six to ten frames on each side of spins. Added shoe acceleration regression checks around takeoff and landing. No change to turn duration.

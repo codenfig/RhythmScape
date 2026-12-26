@@ -25,3 +25,24 @@ def support(profile,angle):
     # Trapezoidal integration of the contact radius limits planted-foot drift.
     offset=-angle*(height+.095)*.5
     return height,offset
+
+
+def spin_frames(grid, end, energy, low, strength):
+    """Prefer one musical peak per time window, skipping quiet passages."""
+    count = max(1, end // 720)
+    peaks = {}
+    for f in grid:
+        # Reserve 6 frames of stagger, 36 of rotation and 10 of landing.
+        if f < 45 or f > end - 65 or energy[f] < .35:
+            continue
+        window = (f - 1) * count // end
+        score = energy[f] + .5 * strength[f] + .25 * low[f]
+        peaks.setdefault(window, []).append((score, f))
+    selected = []
+    # Resolve competing beats near a boundary in favour of the stronger one.
+    for candidates in sorted(peaks.values(), key=lambda rows: max(rows)[0], reverse=True):
+        for _, f in sorted(candidates, key=lambda row: -row[0]):
+            if all(abs(f - other) > 320 for other in selected):
+                selected.append(f)
+                break
+    return sorted(selected)

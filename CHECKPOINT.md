@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.26 • Linux Blender 4.3.2 extracted ZIP passed long_spins.py (24 turns, synthetic 120 BPM, sampled headings), spins, direct, recovery, drums, shuffle and installer tests. Preview reported no MP4 after frame 91 under seven concurrent Blender processes. Passed alone and on concurrent rerun. Next stress preview encoding, capture Blender reports and investigate safe recovery without publishing incomplete output. Physical Intel Mac 4.5 EEVEE, live UI, real songs and distribution review remain open.
+
 1.1.25 • Linux Blender 4.3.2 extracted ZIP passed spins.py with RS_OUTFIT/RS_STYLE/RS_PERIOD combinations GALA STEP 10, SPORT BOUNCE 15, TRAIL AUTO 25. Peak sole second differences over 12-frame margins fell from 71.18 to 62.02, 71.63 to 60.84 and 27.02 to 11.83 mm/frame² respectively. Eight dancers per scene, outfit applies to lead only. Passed wardrobe, CLAP contact, shuffle, drums, preview, direct, recovery and installer checks. Next check multiple turns in long songs, especially partial spins at clip boundaries. Physical Intel Mac 4.5 EEVEE, UI, real songs and distribution review remain open.
 
 1.1.24 • Extracted ZIP on Linux Blender 4.3.2 passed tests/spins.py for STEP (default), RS_PERIOD=15 RS_RIG=1 RS_STYLE=BOUNCE and RS_PERIOD=25 RS_DYNAMICS=0 RS_STYLE=AUTO. Eight dancers per run, 37 frames each. Worst supporting sole point drift under 0.001 mm. Shuffle, drums, direct, recovery, preview and installer checks passed. Next measure landing and takeoff discontinuities outside the 36-frame pivot and check additional wardrobes. Intel Mac 4.5 EEVEE, live UI, real music and 37 distribution checks remain open.
