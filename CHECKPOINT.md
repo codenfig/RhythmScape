@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.33 • Linux Blender 4.3.2 extracted ZIP passed tests/story_camera.py (FALLS MIRA TRAIL, 300 Journey and 90 Love frames, at least 9.4% margin with Pip). Direct, recovery, framing, ETA and installer passed. First concurrent preview output missing at ffprobe. Preview passed alone and concurrent suite passed with separate TMPDIR per test. Next investigate preview file disappearance under shared temporary storage. Full EEVEE 4.5 visuals, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.32 • Linux Blender 4.3.2 extracted ZIP passed tests/visibility.py on a 1350-frame FALLS FINN TRAIL BOUNCE timeline. Six 105-frame shots, at least 8% margin for lead mesh or supporting head, zero unrelated first hits toward head center. This does not check facial self-occlusion. Framing, direct, recovery, preview, bilingual ETA and installer passed. Next check Story portrait shots and journey tracking. Full EEVEE 4.5 visuals, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.31 • Extracted ZIP on Linux Blender 4.3.2 passed tests/framing.py. Portrait Lead singer, STEP, GALA, FALLS/MIRA and GOLDEN/LUMI, frames 61–120 each. Previously 120 clipped frames, now zero with 13.1% minimum edge margin. Projection does not detect occlusion. Separate diagnostic location and audio test, direct, recovery, preview, bilingual ETA, wardrobe and installer passed. Next measure Headliner, Front row and Final chorus on longer timelines and check occlusion. Full EEVEE 4.5 visuals, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

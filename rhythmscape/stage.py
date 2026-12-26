@@ -1164,7 +1164,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       shots=[shots[0],(start,stop-1,'Wildlife crossing',p,q,a,z2,17 if world=='SAVANNA' else 24)]+[(max(t,stop),last,*rest) for t,last,*rest in shots[1:] if last>=stop+12]
       if len(shots)>2 and shots[2][0]>stop:shots[2]=(stop,*shots[2][1:])
     if story:
-     shots=director.camera(story,end,energy,spotlight)
+     shots=director.camera(story,end,energy,spotlight,portrait=s.get('rs_shape')=='TALL')
      cool={'Rain','Heartbreak'}
      if effects and any(k=='Rain' for _,k,_ in sections):
       group('Story • showers')
@@ -1211,7 +1211,19 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      if animals:
       cam.data.clip_start=3.05 if title=='Wildlife crossing' else .05
       for boundary in (first,last):cam.data.keyframe_insert('clip_start',frame=boundary)
-     for f,loc,aim in [(first,p,a),(last,q,z)]:
+     keys=[(first,p,a),(last,q,z)]
+     if first in travel and s.get('rs_shape')=='TALL':
+      # The walker reaches the lookout before the end of the shot.
+      # Follow longitudinal motion up to that point, then finish the dolly.
+      arrival=next((f for f in range(first,last) if travel[f][0]==travel[last][0]),last)
+      if first<arrival<last:
+       t=(arrival-first)/(last-first)
+       loc=V(p).lerp(V(q),t)
+       aim=V(a).lerp(V(z),t)
+       loc.y+=travel[arrival][0]-aim.y
+       aim.y=travel[arrival][0]
+       keys.insert(1,(arrival,loc,aim))
+     for f,loc,aim in keys:
       cam.location=loc;cam.rotation_euler=(V(aim)-V(loc)).to_track_quat('-Z','Y').to_euler()
       cam.data.lens=lens;cam.data.keyframe_insert('lens',frame=f)
       cam.data.dof.focus_distance=(V(aim)-V(loc)).length;cam.data.keyframe_insert('dof.focus_distance',frame=f)

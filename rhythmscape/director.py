@@ -84,7 +84,7 @@ def plan(rows,offset,end,grid,energy):
         shots.append((1 if not shots else cut,k,label))
     return dict(theme=dominant,sections=sections,shots=shots)
 
-def camera(plan,end,energy,close):
+def camera(plan,end,energy,close,portrait=False):
     travel=excursions(plan,end)
     rows=[]
     for i,(start,theme,label) in enumerate(plan['shots']):
@@ -100,10 +100,16 @@ def camera(plan,end,energy,close):
                 dest=travel[last][0]
                 shot=((side*2,y-3.7,1.23),(side*.87,dest-3.45,1.51),
                       (0,y,1.02),(.15,dest,1.04),32)
+                if portrait:
+                    shot=((side*1.4,y-4.8,1.28),(side*.75,dest-4.5,1.46),
+                          (.16,y,1.06),(.16,dest,1.08),27)
             elif wide and (j%2==0 or theme!='Instrumental'):
                 shot=((side*4,-15,3.6),(-side*1.7,-10,2.3),(0,1,3.28),(0,1,1.52),30)
             elif close and (theme in ('Heartbreak','Love','Rain','Faith') or (not wide and j%3==1)):
                 shot=((side*.62,-5.8,1.56),(-side*.52,-5.43,1.44),(-.06,-3,1.28),(-.06,-3,1.35),39)
+                if portrait:
+                    shot=((side*.62,-7.8,1.56),(-side*.52,-7.45,1.44),
+                          (.13,-3,1.06),(.13,-3,1.11),27)
             else:
                 distance=9+2*energy[start]
                 shot=((side*2,-distance,1.83),(-side*2,-8.8,1.69),(0,0,1.26),(0,0,1.31),32)

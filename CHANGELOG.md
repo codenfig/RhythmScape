@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.33 Commercial Beta
+
+- Follow the walker to the lookout and widen Journey and vocal shots in portrait Story videos. Added full lead and companion projection tests.
 ## 1.1.32 Commercial Beta
 
 - Widen three supporting portrait shots and raise the Pink hoodie aim. Add evaluated geometry and head sightline checks for six shots.
