@@ -1,0 +1,48 @@
+"""Render two actual portrait performance frames from the installed archive."""
+import bpy, json, os, platform, sys, time
+from pathlib import Path
+import numpy as np
+sys.path.insert(0, os.getcwd())
+import rhythmscape as rs
+
+def report(**fields):
+    print('RS_RENDER '+json.dumps(fields), flush=True)
+
+report(blender=bpy.app.version_string, system=platform.system(), architecture=platform.machine(),
+       graphics=rs.studio.graphics_info())
+if os.getenv('RS_REQUIRE_45','1')=='1' and bpy.app.version[:2]!=(4,5):
+    raise RuntimeError('Blender 4.5 LTS required for this test')
+rs.register()
+scene=bpy.context.scene
+bpy.ops.object.select_all(action='SELECT')
+bpy.ops.object.delete()
+scene['rs_shape']='TALL'
+scene['rs_outfit']='TRAIL'
+grid=list(range(1,181,15))
+rs.stage.build(scene,grid,180,0,False,[.8]*181,[.6]*181,[.7]*len(grid),
+               'STEP','FALLS',character='MIRA')
+r=scene.render
+assert r.engine=='BLENDER_EEVEE_NEXT'
+r.resolution_x,r.resolution_y,r.resolution_percentage=180,320,100
+scene.camera.data.sensor_fit='VERTICAL'
+scene.camera.data.sensor_height=25
+scene.eevee.taa_render_samples=2
+r.image_settings.file_format='PNG'
+frames=[]
+for f in (65,86):
+    scene.frame_set(f)
+    path=Path.cwd()/f'check-{f}.png'
+    r.filepath=str(path)
+    start=time.monotonic()
+    assert 'FINISHED' in bpy.ops.render.render(write_still=True)
+    image=bpy.data.images.load(str(path),check_existing=False)
+    assert tuple(image.size)==(180,320)
+    rgb=np.array(image.pixels[:]).reshape(-1,4)[:,:3]
+    bpy.data.images.remove(image)
+    assert np.isfinite(rgb).all() and rgb.std()>.01, 'Blank or invalid frame'
+    frames.append(rgb)
+    report(engine=r.engine,frame=f,seconds=round(time.monotonic()-start,2),samples=2)
+delta=float(np.mean(np.abs(frames[0]-frames[1])))
+assert delta>.001, 'Frames unexpectedly similar'
+report(mean_change=delta)
+rs.unregister()

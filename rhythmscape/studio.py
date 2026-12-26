@@ -14,8 +14,22 @@ def intel_mode():
     return platform.system() == 'Darwin' and platform.machine().lower() in ('x86_64','amd64')
 
 
+def graphics_info(sw=False):
+    """Report the current UI graphics context only when Blender exposes it."""
+    try:
+        import gpu
+        renderer = gpu.platform.renderer_get()
+        backend = gpu.platform.backend_type_get()
+        if renderer:
+            return f'{backend} • {renderer}'
+    except (ImportError, AttributeError, RuntimeError, SystemError):
+        pass
+    return 'Taarifa za GPU hazipatikani' if sw else 'GPU information unavailable'
+
+
 def checks(sw=False):
     lines = [f'Blender {bpy.app.version_string} • {platform.system()} {platform.machine()}']
+    lines.append(graphics_info(sw))
     try:
         exe = ffmpeg()
         result = subprocess.run([exe, '-hide_banner', '-encoders'], timeout=10,

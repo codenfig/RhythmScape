@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.37 Commercial Beta
+
+- Added version-specific EEVEE checks and graphics context reporting. Linux Blender 4.3.2 diagnostic frames [65](smoke37/check-65.png) and [86](smoke37/check-86.png) show the lead turning and facing forward.
 ## 1.1.36 Commercial Beta
 
 - Added isolated ZIP regression runner and optional build.py --verify gate. Require a successful exit and completion marker per Blender process. Added rollback tests for missing completion and failed workers.

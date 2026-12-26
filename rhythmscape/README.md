@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.36 Commercial Beta
+# RhythmScape Studio 1.1.37 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -254,3 +254,5 @@ In 1.1.33, rebuild portrait AI Story projects for wider vocal shots and Journey 
 In 1.1.34, preview saving checks the numbered file immediately and again after temporary scene cleanup. If the first link disappears immediately, RhythmScape tries another available number once. For repeated losses use a persistent local folder outside temporary or synchronized storage.
 
 In 1.1.35, both export modes check file identity, size and modification time before reporting success. If saving fails, check the destination before retrying. Direct export reports a recovery path when the verified render survives a failed link. For resumable export, keep the frame folder and retry Assemble MP4 after resolving the conflict.
+
+In 1.1.37, Check setup includes the graphics backend and renderer when Blender exposes them. Background sessions can report unavailable graphics information even if rendering works.

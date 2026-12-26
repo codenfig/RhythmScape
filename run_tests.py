@@ -29,6 +29,9 @@ def run_case(name, archive, blender, timeout):
         env.pop('PYTHONOPTIMIZE', None)
         env.pop('PYTHONPATH', None)
         marker = 'RS_COMPLETED_' + name
+        if name in ('eevee45','eevee'):
+            script = ROOT / 'tests' / 'eevee.py'
+            env['RS_REQUIRE_45'] = str(int(name=='eevee45'))
         cmd = [blender, '-b', '--factory-startup', '--python-exit-code', '1',
                '--python-expr', "import sys; assert sys.flags.optimize == 0",
                '-P', str(script), '--python-expr', f"print('{marker}', flush=True)"]
@@ -39,6 +42,9 @@ def run_case(name, archive, blender, timeout):
             print('FAIL', name, str(exc)[:300], flush=True)
             return False
         lines = result.stdout.decode(errors='replace').splitlines()
+        for line in lines:
+            if line.startswith('RS_RENDER '):
+                print(line, flush=True)
         if result.returncode or marker not in lines:
             print('FAIL', name, 'exit', result.returncode, 'completion', marker in lines,
                   *lines[-15:], sep='\n', flush=True)
@@ -50,7 +56,10 @@ def run_case(name, archive, blender, timeout):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--zip', type=Path)
-    cli.add_argument('--full', action='store_true')
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument('--full', action='store_true')
+    mode.add_argument('--eevee45', action='store_true', help='Require Blender 4.5 and render two frames')
+    mode.add_argument('--eevee', action='store_true', help='Render on the selected Blender version')
     cli.add_argument('--jobs', type=int, default=1)
     cli.add_argument('--timeout', type=int, default=300)
     cli.add_argument('--blender', default=os.environ.get('BLENDER', 'blender'))
@@ -61,6 +70,8 @@ def main():
     if len(files)!=1 or not files[0].is_file():
         cli.error('Specify one trusted Full installer with --zip')
     cases = FULL if args.full else QUICK
+    if args.eevee45 or args.eevee:
+        cases = ['eevee45' if args.eevee45 else 'eevee']
     with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
         archive = Path(tmp)/'candidate.zip'
         data = files[0].read_bytes()
