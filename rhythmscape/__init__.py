@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,15), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,16), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery, studio, progress

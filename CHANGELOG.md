@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.16 Commercial Beta
+
+- Decode preview frames and require the expected audio stream before publishing. Check reported frame count in Blender when external FFmpeg is unavailable. Test corrupt and truncated drafts, missing audio, cancellation and the final frame.
 ## 1.1.15 Commercial Beta
 
 - Rank beat anchors using adjacent pulses to reduce offbeat errors in automatic and manual tempo modes. Add WAV and MP3 timing tests, audio-driven drum checks and distinct errors for canceled, missing and empty preview outputs.

@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.16 • Linux Blender 4.3.2 extracted installer passed four concurrent tests/preview.py runs alongside recovery and timing. Failed draft injection left existing files intact. Previous intermittent failure did not recur and its cause remains unknown. Next test final MP4 validation, device diagnostics and Swahili failure messages. Real song sync, visual review, Intel Mac 4.5 EEVEE evidence and 37 distribution checks remain open.
+
 1.1.15 • Run python tests/timing.py and RS_AUDIO_TEST=1 blender -b --factory-startup --python-exit-code 1 -P tests/drums.py. Linux Blender 4.3.2 extracted build passed 200 MP3-driven hits. Synthetic WAV and MP3 tests reduced worst nearest beat error from nine frames to one. First concurrent preview failed after frame 91 with a generic error, then passed alone and in a concurrent rerun with improved diagnostics. Cause unknown. Next stress preview finalization and inspect real music timing and side views. No real song file available in checkout. Verify Blender 4.5 EEVEE and Intel Mac hardware, 37 documentation checks outstanding.
 
 1.1.14 • Run blender -b --factory-startup --python-exit-code 1 -P tests/drums.py both normally and with RS_RIG=1. Linux Blender 4.3.2 extracted ZIP passed 50 strikes per mode with absolute palm-bottom ray distance under 0.11 mm and expected two-frame resonance. Synthetic beat grid only. Rigify, contact, recovery, preview and installer passed. Next inspect side views of claps and drum motion, check real music timing, and test Blender 4.5 EEVEE on Intel Mac. 37 distribution documentation checks pending.

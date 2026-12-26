@@ -1,4 +1,5 @@
 """Run in Blender background mode from the repository root."""
+from unittest.mock import patch
 import bpy, tempfile, sys, subprocess, json
 from pathlib import Path
 sys.path.insert(0,str(Path.cwd()))
@@ -30,8 +31,29 @@ with tempfile.TemporaryDirectory() as temp:
     assert s.frame_end==100 and len(bpy.data.scenes)==1
     print('PASS portrait preview')
 
+    with patch.object(rs.studio,'ffmpeg',side_effect=ValueError('missing')):
+        rs.studio.validate_preview(draft,60,True)
+    s.frame_set(100)
+    short=rs.studio.preview(s)
+    rs.studio.validate_preview(short,1,True)
+    s.frame_set(32)
+    silent=Path(temp)/'silent.mp4'
+    subprocess.run(['ffmpeg','-v','error','-i',str(draft),'-an','-c:v','copy',str(silent)],check=True)
+    for bad in (b'bad container', short.read_bytes(), silent.read_bytes()):
+        def fake_render(*args,scene,**kwargs):
+            Path(bpy.data.scenes[scene].render.filepath).write_bytes(bad)
+            return {'FINISHED'}
+        from types import SimpleNamespace
+        api=SimpleNamespace(app=bpy.app,data=bpy.data,ops=SimpleNamespace(render=SimpleNamespace(render=fake_render)))
+        with patch.object(rs.studio,'bpy',api):
+            try:rs.studio.preview(s)
+            except ValueError as e:assert 'decode' in str(e) or 'Incomplete' in str(e)
+            else:raise AssertionError('Published a defective draft')
+        assert set(Path(temp).glob('final-preview-*'))=={short,draft}
+        assert out.read_bytes()==b'keep' and len(bpy.data.scenes)==1
+    print('PASS last frame, native fallback, corrupt, truncated and silent draft rejection')
+
 # Check the generated project's nested scene path and cleanup on cancellation.
-from unittest.mock import patch
 child=bpy.data.scenes.new('Concert')
 child.eevee.taa_render_samples=16
 strip=seq.new_scene('Concert',child,3,1)

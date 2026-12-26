@@ -42,6 +42,37 @@ class CheckSetup(bpy.types.Operator):
         return {'FINISHED'}
 
 
+def validate_preview(movie, expected, audio):
+    """Check the private draft before exposing a numbered file to the user."""
+    try:
+        exe = ffmpeg()
+    except ValueError:
+        # A packed project can still render using Blender alone.
+        clip = bpy.data.movieclips.load(str(movie), check_existing=False)
+        try:
+            frames = clip.frame_duration
+        finally:
+            bpy.data.movieclips.remove(clip)
+    else:
+        command = [exe, '-nostdin', '-v', 'error', '-xerror', '-threads', '1',
+                   '-i', str(movie), '-map', '0:v:0']
+        if audio:
+            command.extend(['-map', '0:a:0'])
+        command.extend(['-vsync', '0', '-progress', 'pipe:1', '-f', 'null', '-'])
+        try:
+            result = subprocess.run(command, capture_output=True, timeout=30)
+        except subprocess.TimeoutExpired as exc:
+            raise ValueError('Preview verification timed out. Retry when the computer is idle.') from exc
+        counts = [line.split(b'=',1)[1].strip() for line in result.stdout.splitlines()
+                  if line.startswith(b'frame=')]
+        if result.returncode or not counts or not counts[-1].isdigit():
+            reason = 'video and audio' if audio else 'video'
+            raise ValueError('Could not decode preview ' + reason + '. Check the soundtrack and retry.')
+        frames = int(counts[-1])
+    if frames != expected:
+        raise ValueError(f'Incomplete preview ({frames} of {expected} frames). Check disk space and retry.')
+
+
 def preview(source):
     if bpy.app.is_job_running('RENDER'):
         raise ValueError('Wait for the active render')
@@ -97,6 +128,10 @@ def preview(source):
                 raise ValueError('Preview encoder produced no MP4. Check Blender console and disk space.')
             if not movie.stat().st_size:
                 raise ValueError('Preview encoder produced an empty MP4. Check disk space and retry.')
+            audio = any(strip.type == 'SOUND' and not strip.mute and
+                        strip.frame_final_end > start and strip.frame_final_start <= draft.frame_end
+                        for strip in strips)
+            validate_preview(movie, draft.frame_end-start+1, audio)
             for n in range(1000):
                 target=output.with_name(f'{output.stem}-preview-{start}-{n:03}.mp4')
                 try:

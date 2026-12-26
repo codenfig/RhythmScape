@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.15 Commercial Beta
+# RhythmScape Studio 1.1.16 Commercial Beta
 
-[Download RhythmScape Full 1.1.15 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.15.zip)
+[Download RhythmScape Full 1.1.16 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.16.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).\n\n## AI Director beta
 
@@ -185,3 +185,7 @@ Rebuild a concert to update the five percussionists. Alternating hands now follo
 ### Beat alignment in 1.1.15
 
 Reanalyse and rebuild to use the updated timing. The tracker checks for recurring beats around each candidate so a loud pickup is less likely to shift the performance. Manual BPM fixes the tempo while the audio still determines beat placement. Preview a clear rhythmic passage before rendering the full track. Syncopation and tempo changes can still confuse the estimator.
+
+### Preview verification in 1.1.16
+
+Before saving a numbered preview, RhythmScape uses FFmpeg to decode the draft and count video frames. It requires an audio stream when an unmuted sound strip overlaps the preview. This check cannot tell whether the track sounds right or is synchronized. Without external FFmpeg, Blender checks the reported video frame count only. Incomplete drafts are discarded. If verification fails, check free space, confirm the soundtrack is available and retry with other renders stopped.
