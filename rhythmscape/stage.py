@@ -1198,6 +1198,15 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       p,q=portrait(p),portrait(q)
       a=z=(-.06,-3.01,1.03)
       lens={'Lead singer':32,'Headliner':30,'Front row':26,'Final chorus':24}[title]
+     if s.get('rs_shape')=='TALL' and spotlight and not story:
+      # Preserve the dolly path and leave room for hair and lateral head motion.
+      if title=='Pink hoodie':
+       lens=27
+       a,z=(0,-.32,1.63),(0,-.32,1.66)
+      elif title=='Drummer portrait':
+       lens=29
+      elif title=='Backbeat':
+       lens=34
      s.timeline_markers.new(title,frame=first)
      if animals:
       cam.data.clip_start=3.05 if title=='Wildlife crossing' else .05

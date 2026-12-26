@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.32 Commercial Beta
+
+- Widen three supporting portrait shots and raise the Pink hoodie aim. Add evaluated geometry and head sightline checks for six shots.
 ## 1.1.31 Commercial Beta
 
 - Widen four portrait Performance shots while retaining dolly travel. Added evaluated lead mesh framing tests for two scenic templates.

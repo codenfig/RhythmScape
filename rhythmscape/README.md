@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.31 Commercial Beta
+# RhythmScape Studio 1.1.32 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -246,3 +246,5 @@ In 1.1.27, if Blender reports a finished preview but leaves a missing or empty f
 In 1.1.28, FFmpeg checks that preview audio lasts through the last overlapping unmuted master sound strip, allowing for frame rounding and AAC padding. This measures decoded duration. It cannot identify silence within a full-length track.
 
 In 1.1.31, rebuild a portrait Performance video with Performer close-ups enabled for wider framing on Lead singer, Headliner, Front row and Final chorus shots. Saved camera keys, square and landscape compositions and Story shots are unchanged.
+
+In 1.1.32, rebuild portrait Performance videos with Performer close-ups enabled to apply wider Pink hoodie, Drummer portrait and Backbeat shots. Existing camera keys are preserved.
