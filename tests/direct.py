@@ -34,6 +34,49 @@ with tempfile.TemporaryDirectory() as folder:
     assert out.stat().st_size and not direct.busy() and r.filepath==str(out)
     assert opts.result.startswith('Saved ')
     print('PASS direct Blender video and audio')
+    from array import array
+    from rhythmscape import delivery
+    track = seq['audio']
+    seq['color'].keyframe_insert(data_path='color',frame=1)
+    assert delivery.original_audio(s)==track.sound
+
+    def blocked():
+        try:
+            delivery.original_audio(s)
+        except ValueError as exc:
+            assert 'export directly' in str(exc)
+        else:
+            raise AssertionError('Animated mix accepted at neutral playhead')
+
+    driver = track.driver_add('pan')
+    driver.driver.expression = '0.0'
+    blocked()
+    track.driver_remove('pan')
+    for frame,level in [(1,1),(10,1),(13,.2),(30,.2)]:
+        track.volume = level
+        track.keyframe_insert(data_path='volume',frame=frame)
+    s.frame_set(1)
+    assert track.volume==1
+    blocked()
+    mixed = root/'mixed.mp4'
+    r.filepath = str(mixed)
+    direct.start(s,opts)
+    samples = array('h',subprocess.check_output(['ffmpeg','-v','error','-i',str(mixed),
+                     '-ac','1','-ar','48000','-f','s16le','-']))
+    loud = sum(map(abs,samples[4800:14400]))
+    quiet = sum(map(abs,samples[28800:38400]))
+    assert loud and .14 < quiet/loud < .26, (loud,quiet)
+    print('PASS direct volume ratio',quiet/loud)
+    nla = s.animation_data.nla_tracks.new()
+    nla.strips.new('mix',1,s.animation_data.action)
+    s.animation_data.action = None
+    assert track.volume == 1
+    assert delivery._animated_mix(s,track)
+    blocked()
+    s.animation_data_clear()
+    track.volume = 1
+    assert delivery.original_audio(s)==track.sound
+    r.filepath = str(out)
     for mode in ('cancel','success','race','lost','replaced','changed','broken'):
         opts.ui_language='SW'
         target=root/(mode+'.mp4')

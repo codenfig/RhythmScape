@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.45 Commercial Beta
+
+- Detect animated soundtrack edits at neutral playhead values before resuming or assembling. Check master volume and test direct MP4 volume automation with decoded audio.
+
 ## 1.1.44 Commercial Beta
 
 - Check original soundtrack settings before resuming and assembling. Provide English and Swahili guidance on edits. Decode portrait intro framing and pulse timing through both export paths.

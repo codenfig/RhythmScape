@@ -205,14 +205,52 @@ def confirm_output(out, stamp, sw, cached):
                      'Could not confirm saved MP4. Check the output folder.')
 
 
+def _mix_curves(animation):
+    yield from animation.drivers
+
+    def action_curves(owner):
+        action = owner.action
+        if not action:
+            return
+        slot = getattr(owner, 'action_slot', None)
+        if slot and getattr(action, 'is_action_layered', False):
+            for layer in action.layers:
+                for strip in layer.strips:
+                    bag = strip.channelbag(slot)
+                    if bag:
+                        yield from bag.fcurves
+        else:
+            yield from action.fcurves
+
+    def clips(strips):
+        for strip in strips:
+            if strip.type == 'META':
+                yield from clips(strip.strips)
+            elif strip.type == 'CLIP':
+                yield from action_curves(strip)
+
+    yield from action_curves(animation)
+    for lane in animation.nla_tracks:
+        yield from clips(lane.strips)
+
+
+def _animated_mix(scene, track):
+    if not scene.animation_data:
+        return False
+    paths = {track.path_from_id(prop) for prop in ('volume', 'pan', 'mute')}
+    paths.add('audio_volume')
+    return any(curve.data_path in paths for curve in _mix_curves(scene.animation_data))
+
+
 def original_audio(scene, sw=False):
     editor = scene.sequence_editor
-    strips = editor.strips if hasattr(editor,'strips') else editor.sequences
+    strips = editor.strips if hasattr(editor,'strips') else getattr(editor, "sequences", ())
     audio = [s for s in (strips or ()) if s.type == 'SOUND']
     track = audio[0] if len(audio) == 1 else None
     if (not track or track.mute or track.frame_start != 1 or not track.sound
             or not track.sound.packed_file or track.frame_offset_start
-            or track.frame_offset_end or track.volume != 1 or track.pan != 0):
+            or track.frame_offset_end or track.volume != 1 or track.pan != 0
+            or scene.audio_volume != 1 or _animated_mix(scene, track)):
         raise ValueError('Tumia sauti asili iliyopakiwa au hamisha video moja kwa moja ili kuhifadhi mabadiliko.'
                          if sw else 'Use the original packed soundtrack or export directly to preserve audio edits.')
     return track.sound
