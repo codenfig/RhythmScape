@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.57 Commercial Beta
+
+- Recover retained MP4s after publication collisions with a numbered destination. Restrict retry to the original master and clear invalid records on retry. Test scene switching, file reload and preservation of existing outputs.
+
 ## 1.1.56 Commercial Beta
 
 - Recheck an unchanged retained MP4 from the original master in the same session without another render. Use fresh verification files, preserve existing outputs and show the original destination in the bilingual recovery panel.

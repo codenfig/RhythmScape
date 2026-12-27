@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,56), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,57), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery, studio, progress, direct
@@ -445,7 +445,9 @@ class Panel(bpy.types.Panel):
             box = ui.box()
             box.label(text=recovery['out'].name, icon='FILE_MOVIE')
             box.operator(direct.Retry.bl_idname, text='Kagua MP4 tena bila kuunda upya' if sw
-                         else direct.Retry.bl_label, icon='FILE_REFRESH')
+                         else direct.Retry.bl_label, icon='FILE_REFRESH').numbered = False
+            box.operator(direct.Retry.bl_idname, text='Kagua na uhifadhi kwa jina jipya' if sw
+                         else 'Recheck and save numbered copy', icon='DUPLICATE').numbered = True
         ui.separator()
 
         def expand(key):

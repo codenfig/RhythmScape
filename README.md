@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.56 Commercial Beta
+# RhythmScape Studio 1.1.57 Commercial Beta
 
-[Download RhythmScape Full 1.1.56 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.56.zip)
+[Download RhythmScape Full 1.1.57 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.57.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -295,3 +295,7 @@ Ukaguzi wa MP4 ukikwama kwa dakika mbili bila maendeleo ya video au sauti, vituf
 After an interactive verification failure, stay in the same Blender session and return to the original master. Fix the FFmpeg or drive issue and choose **Recheck MP4 without rendering**. This verifies the retained file against the original frame count and publishes to the original destination. It excludes later scene edits. Existing outputs are never replaced. Loading another file or disabling the add-on clears the retry button. Keep the reported recovery path.
 
 Ukaguzi ukishindikana, rudi kwenye mradi wa awali bila kufunga Blender. Rekebisha tatizo kisha chagua **Kagua MP4 tena bila kuunda upya**. Video itahifadhiwa mahali palipochaguliwa awali bila kuandika juu ya faili iliyopo.
+
+If another file occupies the destination, choose **Recheck and save numbered copy** on the original master. RhythmScape checks the retained MP4 again and saves to the first free name from `-recovered-001.mp4` through `-recovered-1000.mp4` in the same folder. A collision during publication leaves the retained file available to retry. Reopening the project clears the session action and keeps the file on disk.
+
+Ikiwa jina la faili tayari linatumika, chagua **Kagua na uhifadhi kwa jina jipya** kwenye mradi wa awali. Nakala itahifadhiwa katika folda ileile bila kufuta faili zilizopo.

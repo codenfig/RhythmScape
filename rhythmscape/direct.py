@@ -18,20 +18,32 @@ def retained(scene):
         return item
 
 
-def retry(scene, opts):
+def retry(scene, opts, *, numbered=False):
     sw = opts.ui_language == 'SW'
     message = progress.wait_message(sw)
     if message:
         raise ValueError(message)
     item = retained(scene)
-    if not item or not delivery.matches_movie(item['movie'], item['stamp']):
+    if item and not delivery.matches_movie(item['movie'], item['stamp']):
+        _retained.pop(scene.session_uid, None)
+        item = None
+    if not item:
         raise ValueError('Video imebadilika au haipo.' if sw else 'Retained render changed or disappeared.')
-    if os.path.lexists(item['out']):
+    out = item['out']
+    if numbered:
+        for index in range(1, 1001):
+            candidate = out.with_name(f'{out.stem}-recovered-{index:03}.mp4')
+            if not os.path.lexists(candidate):
+                out = candidate
+                break
+        else:
+            raise ValueError('Hakuna jina la bure.' if sw else 'No free recovery filename.')
+    if os.path.lexists(out):
         raise ValueError('Faili tayari ipo. Hamisha faili hiyo kabla ya kujaribu tena.' if sw else
                          'Output already exists. Move it before retrying.')
-    delivery.validate_output(item['out'])
+    delivery.validate_output(out)
     scratch = Path(tempfile.mkdtemp(prefix='RhythmScape-check-', dir=item['out'].parent))
-    _job.update(item, master=scene, opts=opts, sw=sw, status='done', scratch=scratch)
+    _job.update(item, out=out, master=scene, opts=opts, sw=sw, status='done', scratch=scratch)
     try:
         opts.result = _message('Rechecking MP4…', 'Inakagua MP4 tena…')
         bpy.app.timers.register(poll, first_interval=.1)
@@ -43,10 +55,15 @@ def retry(scene, opts):
 class Retry(progress.RequiresIdle, bpy.types.Operator):
     bl_idname = 'rhythmscape.retry_verification'
     bl_label = 'Recheck MP4 without rendering'
+    numbered: bpy.props.BoolProperty(default=False, options={'SKIP_SAVE','HIDDEN'})
+
+    @classmethod
+    def poll(cls, context):
+        return super().poll(context) and retained(context.scene) is not None
 
     def execute(self, ctx):
         try:
-            retry(ctx.scene, ctx.window_manager.rhythmscape)
+            retry(ctx.scene, ctx.window_manager.rhythmscape, numbered=self.numbered)
         except (OSError, ValueError, RuntimeError) as exc:
             self.report({'ERROR'}, str(exc))
             return {'CANCELLED'}
@@ -259,12 +276,13 @@ def poll():
     except Exception as exc:
         try:
             message = str(exc)
-            if ('stamp' in _job and not _job.get('verified')
-                    and delivery.matches_movie(movie, _job['stamp'])):
-                _retained[_job['master'].session_uid] = {
-                    k: _job[k] for k in ('id', 'frames', 'out', 'movie', 'stamp')}
-                message += _message(' Unverified render retained at ',
-                                    ' Video ambayo haijathibitishwa ipo ') + str(movie)
+            if 'stamp' in _job and delivery.matches_movie(movie, _job['stamp']):
+                if 'scratch' not in _job:
+                    _retained[_job['master'].session_uid] = {
+                        k: _job[k] for k in ('id', 'frames', 'out', 'movie', 'stamp')}
+                if not _job.get('verified'):
+                    message += _message(' Unverified render retained at ',
+                                        ' Video ambayo haijathibitishwa ipo ') + str(movie)
             _job['opts'].result = message
         except ReferenceError:
             print('RhythmScape export:', exc)

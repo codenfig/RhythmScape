@@ -263,9 +263,28 @@ with tempfile.TemporaryDirectory() as folder:
                 else:
                     raise AssertionError('Changed file accepted')
                 assert not target.exists() and not direct.busy()
+            if mode=='exit':
+                assert not direct.retained(s)
         elif mode=='race':
+            assert bpy.ops.rhythmscape.retry_verification.poll()
+            sibling = s.copy()
+            bpy.context.window.scene = sibling
+            assert not bpy.ops.rhythmscape.retry_verification.poll()
+            bpy.context.window.scene = s
+            bpy.data.scenes.remove(sibling)
+            assert bpy.ops.rhythmscape.retry_verification.poll()
             assert target.read_bytes()==b'keep'
             assert any(p.read_bytes()==out.read_bytes() for p in root.glob('RhythmScape-*/render.mp4'))
+            first = root/'race-recovered-001.mp4'
+            first.write_bytes(b'prior')
+            with patch.object(direct,'bpy', SimpleNamespace(app=api.app)):
+                direct.retry(s,opts,numbered=True)
+                while direct.poll():
+                    assert time.monotonic()<limit
+                    time.sleep(.02)
+            assert target.read_bytes()==b'keep' and first.read_bytes()==b'prior'
+            assert (root/'race-recovered-002.mp4').read_bytes()==out.read_bytes()
+            assert not bpy.ops.rhythmscape.retry_verification.poll()
         elif mode in ('lost','replaced'):
             assert 'iliyothibitishwa ipo' in opts.result
             assert Path(opts.result.split('ipo ',1)[1]).read_bytes()==out.read_bytes()
@@ -277,9 +296,12 @@ with tempfile.TemporaryDirectory() as folder:
         else:
             assert not target.exists() and 'Imehifadhiwa' not in opts.result
         print('PASS',mode,opts.result)
+    pending = direct.retained(s)['movie']
     project=str(root/'output.blend')
     bpy.ops.wm.save_as_mainfile(filepath=project,relative_remap=False)
     bpy.ops.wm.open_mainfile(filepath=project)
     assert bpy.context.scene.render.filepath==str(target)
-    print('PASS reopened output path')
+    assert pending.exists() and not direct._retained
+    assert not bpy.ops.rhythmscape.retry_verification.poll()
+    print('PASS reopened output path and session recovery cleanup')
 rs.unregister()

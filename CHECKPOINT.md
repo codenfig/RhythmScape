@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.57 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Real scene switch and file reopen cleared stale eligibility. Simulated UI with real FFmpeg saved recovered-002 and preserved both earlier files. Next address offline drives and transient errors during retry so reconnecting can restore recovery without losing state. Native Blender 4.5 actions and EEVEE, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.56 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Simulated UI with real FFmpeg recovered after a stall, rejected a changed file and preserved early and late output collisions. Next test recovery across scene switching and file reload, including stale button cleanup and non-destructive retry after a publication collision. Native Blender 4.5 actions and EEVEE, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.55 • Linux Blender 4.3.2 passed 24/24 extracted suites after updating verification fixture. Installer rollback passed. Simulated UI and elapsed time with real stalled and exit-17 subprocesses. Next allow rechecking a retained unverified MP4 without rerendering, preserving output collision safeguards. Native Blender 4.5 actions and EEVEE, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
