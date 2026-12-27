@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.58 Commercial Beta
+
+- Keep same-session MP4 recovery available during temporary file access failures. Show English and Swahili reconnect guidance. Continue rejecting confirmed file changes and occupied destinations.
+
 ## 1.1.57 Commercial Beta
 
 - Recover retained MP4s after publication collisions with a numbered destination. Restrict retry to the original master and clear invalid records on retry. Test scene switching, file reload and preservation of existing outputs.

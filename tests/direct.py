@@ -199,6 +199,11 @@ with tempfile.TemporaryDirectory() as folder:
                     assert direct.poll() is None
                 else:
                     assert proc.wait(timeout=5)==17
+                    # The first verification can lose access before it records recovery.
+                    with patch.object(Path,'lstat',side_effect=OSError('offline')):
+                        assert direct.poll() is None
+                    assert 'Unganisha' in opts.result and direct.retained(s)
+
             if mode=='success':
                 assert direct.poll() and direct.summary(s)
                 saved = (s['rs_id'], r.filepath, opts.result, set(bpy.data.scenes))
@@ -229,6 +234,37 @@ with tempfile.TemporaryDirectory() as folder:
             if mode=='stall': assert 'umekwama' in opts.result
             assert direct.retained(s)['movie']==retained
             if mode=='stall':
+                # Simulate a disconnected mount by taking the render folder offline.
+                hidden = retained.parent.with_name('offline')
+                retained.parent.rename(hidden)
+                try:
+                    for language,word in [('EN','Reconnect'),('SW','Unganisha')]:
+                        opts.ui_language = language
+                        try:
+                            direct.retry(s,opts,numbered=True)
+                        except ValueError as exc:
+                            assert word in str(exc), exc
+                        else:
+                            raise AssertionError('Offline render accepted')
+                        assert direct.retained(s) and not direct.busy()
+                finally:
+                    hidden.rename(retained.parent)
+                with patch.object(Path,'lstat',side_effect=PermissionError('drive busy')):
+                    try:
+                        direct.retry(s,opts)
+                    except ValueError as exc:
+                        assert 'Unganisha' in str(exc)
+                    else:
+                        raise AssertionError('Unreadable render accepted')
+                with patch.object(direct,'bpy',SimpleNamespace(app=api.app)):
+                    direct.retry(s,opts)
+                    retained.parent.rename(hidden)
+                    try:
+                        assert direct.poll() is None
+                        assert 'Unganisha' in opts.result and not direct.busy()
+                        assert direct.retained(s)['movie']==retained and not target.exists()
+                    finally:
+                        hidden.rename(retained.parent)
                 target.write_bytes(b'peer')
                 try:
                     direct.retry(s,opts)

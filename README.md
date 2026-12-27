@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.57 Commercial Beta
+# RhythmScape Studio 1.1.58 Commercial Beta
 
-[Download RhythmScape Full 1.1.57 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.57.zip)
+[Download RhythmScape Full 1.1.58 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.58.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -299,3 +299,7 @@ Ukaguzi ukishindikana, rudi kwenye mradi wa awali bila kufunga Blender. Rekebish
 If another file occupies the destination, choose **Recheck and save numbered copy** on the original master. RhythmScape checks the retained MP4 again and saves to the first free name from `-recovered-001.mp4` through `-recovered-1000.mp4` in the same folder. A collision during publication leaves the retained file available to retry. Reopening the project clears the session action and keeps the file on disk.
 
 Ikiwa jina la faili tayari linatumika, chagua **Kagua na uhifadhi kwa jina jipya** kwenye mradi wa awali. Nakala itahifadhiwa katika folda ileile bila kufuta faili zilizopo.
+
+If the retained file becomes inaccessible, reconnect the drive at its original path or restore file permissions. Stay in the same Blender session and retry from the original master. Missing files keep the retry option because the drive may be offline. A confirmed mismatch in file identity, size or modification time cancels recovery. A remounted drive can report a different identity.
+
+Diski ikikatika, iunganishe tena kwenye njia ya awali au rekebisha ruhusa za faili. Usifunge Blender. Jaribu kukagua video tena kwenye mradi wa awali.

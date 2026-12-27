@@ -18,17 +18,29 @@ def retained(scene):
         return item
 
 
+def _unavailable(sw):
+    return ('Unganisha diski tena au kagua ruhusa za faili, kisha jaribu tena.' if sw else
+            'Reconnect the drive or check file permissions, then retry.')
+
+
+def _check_retained(item, scene, sw):
+    status = delivery.movie_status(item['movie'], item['stamp'])
+    if status is None:
+        raise ValueError(_unavailable(sw))
+    if not status:
+        _retained.pop(scene.session_uid, None)
+        raise ValueError('Video imebadilika.' if sw else 'Retained render changed.')
+
+
 def retry(scene, opts, *, numbered=False):
     sw = opts.ui_language == 'SW'
     message = progress.wait_message(sw)
     if message:
         raise ValueError(message)
     item = retained(scene)
-    if item and not delivery.matches_movie(item['movie'], item['stamp']):
-        _retained.pop(scene.session_uid, None)
-        item = None
     if not item:
-        raise ValueError('Video imebadilika au haipo.' if sw else 'Retained render changed or disappeared.')
+        raise ValueError('Hakuna video ya kukagua.' if sw else 'No retained render to check.')
+    _check_retained(item, scene, sw)
     out = item['out']
     if numbered:
         for index in range(1, 1001):
@@ -167,6 +179,7 @@ def _publish():
         raise ValueError(_message('Cannot publish. Verified MP4 retained at ',
                                   'Imeshindikana kuhifadhi. MP4 iliyothibitishwa ipo ') + str(movie)) from exc
     movie.unlink()
+    _job["published"] = True
     delivery.confirm_output(out, _job['stamp'], _job['sw'], cached=False)
     _retained.pop(_job['master'].session_uid, None)
     if 'scratch' in _job:
@@ -256,8 +269,7 @@ def poll():
                     return .3
                 raise ValueError(_message('Render stopped without confirmation.', 'Uundaji umesimama bila uthibitisho.'))
             if 'scratch' in _job:
-                if not delivery.matches_movie(movie, _job['stamp']):
-                    raise ValueError(_message('Retained render changed.', 'Video imebadilika.'))
+                _check_retained(_job, _job['master'], _job['sw'])
             else:
                 _ready()
             pcm = _job['audio_check'] = delivery.audio_check_path(folder)
@@ -276,11 +288,15 @@ def poll():
     except Exception as exc:
         try:
             message = str(exc)
-            if 'stamp' in _job and delivery.matches_movie(movie, _job['stamp']):
+            status = (delivery.movie_status(movie, _job['stamp'])
+                      if 'stamp' in _job and not _job.get('published') else False)
+            if status is not False:
                 if 'scratch' not in _job:
                     _retained[_job['master'].session_uid] = {
                         k: _job[k] for k in ('id', 'frames', 'out', 'movie', 'stamp')}
-                if not _job.get('verified'):
+                if status is None:
+                    message = _unavailable(_job['sw']) + ' ' + str(movie)
+                elif not _job.get('verified'):
                     message += _message(' Unverified render retained at ',
                                         ' Video ambayo haijathibitishwa ipo ') + str(movie)
             _job['opts'].result = message

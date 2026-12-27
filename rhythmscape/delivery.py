@@ -176,15 +176,19 @@ def verify_movie(movie, expected, sw=False, cached=True):
         check_decode(result.returncode, result.stdout, pcm, expected, sw, cached)
 
 
-def matches_movie(path, stamp):
-    """Compare the saved file with the one that entered verification."""
+def movie_status(path, stamp):
+    """True for a match, False for a mismatch, None when inaccessible."""
     try:
         current = path.lstat()
     except OSError:
-        return False
+        return None
     return (stat.S_ISREG(current.st_mode) and os.path.samestat(current, stamp)
             and current.st_size == stamp.st_size > 0
             and current.st_mtime_ns == stamp.st_mtime_ns)
+
+
+def matches_movie(path, stamp):
+    return movie_status(path, stamp) is True
 
 
 def publish_movie(movie, out, stamp):
