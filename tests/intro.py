@@ -41,3 +41,41 @@ with tempfile.TemporaryDirectory() as tmp:
     samples = array('h',ff('-i',movie,'-ac','1','-ar','48000','-f','s16le','-'))
     for start in range(0,96000,480):
         assert max(map(abs,samples[start:start+480]))>1000, start
+
+    # A square clip should leave side bars when the user requests full framing.
+    rs.register()
+    opts = bpy.context.window_manager.rhythmscape
+    opts.size, opts.aspect, opts.world = '720', 'WIDE', 'STAG'
+    opts.crowd, opts.effects = 0, False
+    opts.output = str(folder/'square.mp4')
+    opts.intro = str(folder/'square-in.mp4')
+    assert not opts.fit_intro
+    opts.fit_intro = True
+    ff('-f','lavfi','-i','color=red:s=360x360:r=30:d=1',opts.intro)
+    pulse = folder/'pulse.wav'
+    ff('-f','lavfi','-i','sine=duration=0.05:sample_rate=48000','-af','adelay=1000,apad=whole_dur=11',pulse)
+    master = rs.generate(bpy.context,opts,str(pulse),330,120,list(range(1,331,15)),
+                         [.8]*331,[.6]*331,[.7]*22)
+    cuts = rs.strips(master.sequence_editor)
+    concert = cuts['Live festival'].scene
+    concert.render.engine = 'CYCLES'
+    concert.cycles.samples = 1
+    concert.cycles.use_denoising = False
+    for obj in concert.objects:
+        if obj.type != 'CAMERA':
+            obj.hide_render = True
+    concert.world.use_nodes = False
+    concert.world.color = (0,1,0)
+    master.frame_end = 33
+    master.frame_set(26)
+    clip = rs.studio.preview(master)
+    pixels = ff('-i',clip,'-vf','scale=16:8','-pix_fmt','rgb24','-f','rawvideo','-')
+    for i in range(8):
+        row = pixels[(8*i+4)*48:(8*i+5)*48]
+        if i < 5:
+            assert max(row[:3]+row[-3:])<30 and row[24]>180, row
+        else:
+            assert row[25]>150, row
+    pcm = array('h',ff('-i',clip,'-ac','1','-ar','48000','-f','s16le','-'))
+    onset = next(i for i,v in enumerate(pcm) if abs(v)>1000)
+    assert abs(onset-8000)<800, onset

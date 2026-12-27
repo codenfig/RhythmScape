@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,42), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,43), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery, studio, progress, direct
@@ -36,6 +36,7 @@ class Settings(bpy.types.PropertyGroup):
     lyrics: StringProperty(name="LRC or mouth JSON",subtype='FILE_PATH')
     song: StringProperty(name="Music",subtype='FILE_PATH')
     intro: StringProperty(name="Optional intro",subtype='FILE_PATH')
+    fit_intro: BoolProperty(name="Show entire intro", default=False)
     seconds: IntProperty(name="Intro seconds",default=6,min=1,max=60)
     automatic: BoolProperty(name="Detect tempo",default=True)
     style: EnumProperty(name="Dance",items=[('AUTO','Follow music',''),('GROOVE','Groove',''),('SHUFFLE','Shuffle',''),('SWAY','Gentle sway',''),('STEP','Side steps',''),('BOUNCE','Bounce',''),('WAVE','Wave and cheer',''),('CLAP','Clap along',''),('REPLY','Call and response','')])
@@ -96,7 +97,8 @@ def add_intro(seq, intro, opts, end):
     if end-offset<300:
         raise ValueError('Acha angalau sekunde 10 baada ya utangulizi.' if sw else 'Leave 10 seconds for the festival')
     clip.frame_final_duration = offset
-    clip.transform.scale_x = clip.transform.scale_y = max(
+    resize = min if getattr(opts, "fit_intro", False) else max
+    clip.transform.scale_x = clip.transform.scale_y = resize(
         1280/clip.elements[0].orig_width,720/clip.elements[0].orig_height)
     return offset
 
@@ -460,7 +462,9 @@ class Panel(bpy.types.Panel):
             if o.world!='CLASSIC' and BUNDLED and not o.backdrop:
                 field(box,'backdrop',text=tr('Custom image'))
             field(box,'intro')
-            if o.intro:field(box,'seconds')
+            if o.intro:
+                field(box,"seconds")
+                field(box,"fit_intro")
         if expand('render_open'):
             box=ui.box()
             field(box,'aspect')

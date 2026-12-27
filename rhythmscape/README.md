@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.42 Commercial Beta
+# RhythmScape Studio 1.1.43 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -266,3 +266,7 @@ In 1.1.40, Story and lip sync check numeric LRC timestamp tags and report the af
 In 1.1.41, Analyze music only checks the selected opening clip and enabled lip-sync guides. Story suggestions now cover the concert after the intro. The displayed concert start uses the shorter of the clip duration and the selected intro length. A warning about little mouth movement is informational. Check the guide timing or turn Lip sync off for an instrumental performance. Analysis does not require a free MP4 filename.
 
 To review an opening clip, choose landscape 720p and a 30 fps intro. Start Preview five frames before the first concert frame to check framing and sound across the cut. The preview scales movie strips on a temporary copy.
+
+Under Background and intro, select a clip and enable **Show entire intro** to preserve all edges with black bars as needed. Leave it off to fill the frame with a centered crop. Rebuild after changing framing.
+
+Washa **Onyesha picha nzima ya utangulizi** ili kuona picha yote yenye nafasi nyeusi pembeni inapohitajika. Tengeneza video upya baada ya kubadili mpangilio.

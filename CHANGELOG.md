@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.43 Commercial Beta
+
+- Add optional full-frame intro fitting with English and Swahili controls. Keep centered fill by default. Test square preview framing and pulse alignment at the first generated concert frame.
+
 ## 1.1.42 Commercial Beta
 
 - Preserve intro framing in reduced previews by scaling movie transforms on the draft. Decode a 60-frame preview to check the edges, center, first concert frame and soundtrack signal across the cut.
