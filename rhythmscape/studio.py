@@ -172,9 +172,33 @@ def _strip_curves(animation):
         yield from action.fcurves
 
 
+def _bake_transforms(draft, paths, scale):
+    """Sample the composed motion before changing the draft canvas."""
+    frames = range(draft.frame_start, draft.frame_end + 1)
+    values = {path: [] for path in paths}
+    with bpy.context.temp_override(scene=draft, view_layer=draft.view_layers[0]):
+        for frame in frames:
+            draft.frame_set(frame)
+            evaluated = draft.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            for path in values:
+                values[path].append(evaluated.path_resolve(path) * scale)
+        draft.frame_set(frames.start)
+    # A driver with frame as input maps each rendered frame to its sampled
+    # value. Drivers belong to the draft, unlike shared NLA actions.
+    for path, samples in values.items():
+        draft.driver_remove(path)
+        curve = draft.driver_add(path)
+        curve.driver.expression = 'frame'
+        for modifier in list(curve.modifiers):
+            curve.modifiers.remove(modifier)
+        for frame, value in zip(frames, samples):
+            curve.keyframe_points.insert(frame, value, options={'FAST'})
+        curve.update()
+
+
 def _scale_animation(draft, strips, scale, temporary):
     animation = draft.animation_data
-    if scale == 1 or not animation or not animation.action:
+    if scale == 1 or not animation:
         return
     paths = set()
     for strip in strips:
@@ -182,7 +206,14 @@ def _scale_animation(draft, strips, scale, temporary):
         if strip.type == 'MOVIE':
             props.extend(('scale_x', 'scale_y'))
         paths.update(strip.transform.path_from_id(prop) for prop in props)
-    if not any(c.data_path in paths for c in _strip_curves(animation)):
+    from .delivery import _mix_curves
+    active = [c for c in _mix_curves(animation) if c.data_path in paths and not c.mute]
+    if not active:
+        return
+    if animation.nla_tracks or any(c.modifiers or c.driver for c in active):
+        _bake_transforms(draft, {c.data_path for c in active}, scale)
+        return
+    if not animation.action:
         return
 
     # Scene.copy shares actions. Edit only an isolated copy of the active slot.

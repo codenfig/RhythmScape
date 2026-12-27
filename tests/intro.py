@@ -226,3 +226,26 @@ with tempfile.TemporaryDirectory() as tmp:
             raise AssertionError('Cancelled preview succeeded')
     assert set(bpy.data.actions)==actions and set(bpy.data.scenes)==before
     assert master.animation_data.action==original and saved==keys()
+
+    # Combine NLA zoom, an additive offset modifier and a frame-driven pan.
+    curve = original.fcurves.find(group.transform.path_from_id('offset_x'))
+    modifier = curve.modifiers.new('GENERATOR')
+    modifier.use_additive = True
+    modifier.coefficients = (48,0)
+    lane = master.animation_data.nla_tracks.new()
+    clip = lane.strips.new('Moving shots',27,original)
+    master.animation_data.action = None
+    driver = opening.transform.driver_add('offset_x')
+    driver.driver.expression = '60 + (frame - 28) * 25'
+    master.frame_set(28)
+    composite = folder/'composite-reference.mp4'
+    master.render.filepath = str(composite)
+    bpy.ops.render.render(animation=True,scene=master.name)
+    master.frame_set(28)
+    motion = rs.studio.preview(master)
+    reference, draft = bounds(composite), bounds(motion)
+    assert np.max(np.abs(reference-draft))<=2,(reference,draft)
+    assert clip.action == original and saved == keys()
+    assert set(bpy.data.actions)==actions and set(bpy.data.scenes)==before
+    assert driver.driver.expression == '60 + (frame - 28) * 25'
+    assert tuple(modifier.coefficients)==(48,0)

@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.52 Commercial Beta
+
+- Evaluate driven, modified and NLA strip transforms on a temporary preview scene. Check a six-frame grouped cut against full-size output and verify source animation preservation.
+
 ## 1.1.51 Commercial Beta
 
 - Scale active-action position and movie zoom keyframes on a temporary preview action. Compare six decoded frames with a full render and check source keys, handles and cleanup after success or cancellation.
