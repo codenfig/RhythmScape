@@ -205,15 +205,24 @@ def confirm_output(out, stamp, sw, cached):
                      'Could not confirm saved MP4. Check the output folder.')
 
 
-def encode(scene, folder, out, sw=False):
+def original_audio(scene, sw=False):
     editor = scene.sequence_editor
     strips = editor.strips if hasattr(editor,'strips') else editor.sequences
-    audio = [s for s in strips if s.type == 'SOUND']
-    if len(audio)!=1 or audio[0].mute or audio[0].frame_start!=1 or not audio[0].sound.packed_file:
-        raise ValueError('Use the original packed soundtrack or render directly')
+    audio = [s for s in (strips or ()) if s.type == 'SOUND']
+    track = audio[0] if len(audio) == 1 else None
+    if (not track or track.mute or track.frame_start != 1 or not track.sound
+            or not track.sound.packed_file or track.frame_offset_start
+            or track.frame_offset_end or track.volume != 1 or track.pan != 0):
+        raise ValueError('Tumia sauti asili iliyopakiwa au hamisha video moja kwa moja ili kuhifadhi mabadiliko.'
+                         if sw else 'Use the original packed soundtrack or export directly to preserve audio edits.')
+    return track.sound
+
+
+def encode(scene, folder, out, sw=False):
+    sound = original_audio(scene, sw)
     with tempfile.TemporaryDirectory(dir=folder) as temp:
         src = Path(temp)/'sound'
-        src.write_bytes(audio[0].sound.packed_file.data)
+        src.write_bytes(sound.packed_file.data)
         movie = Path(temp)/"finished.mp4"
         result = subprocess.run([ffmpeg(), '-nostdin','-v','error','-xerror','-n',
             '-framerate','30','-start_number','1','-i',str(folder).replace('%','%%')+'/f%06d.png',
@@ -253,6 +262,7 @@ class Delivery(bpy.types.Operator):
                 s['rs_id'] = str(uuid.uuid4())
                 self.report({'INFO'}, 'Hifadhi mpya ya fremu imechaguliwa. Hifadhi mradi kabla ya kuanza.' if sw else 'New cache selected. Save the project before rendering.')
                 return {'FINISHED'}
+            original_audio(s, sw)
             out, folder = job(s)
             missing = prepare(s,folder,not self.finish)
             if self.finish:

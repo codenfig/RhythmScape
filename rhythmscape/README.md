@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.43 Commercial Beta
+# RhythmScape Studio 1.1.44 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -270,3 +270,5 @@ To review an opening clip, choose landscape 720p and a 30 fps intro. Start Previ
 Under Background and intro, select a clip and enable **Show entire intro** to preserve all edges with black bars as needed. Leave it off to fill the frame with a centered crop. Rebuild after changing framing.
 
 Washa **Onyesha picha nzima ya utangulizi** ili kuona picha yote yenye nafasi nyeusi pembeni inapohitajika. Tengeneza video upya baada ya kubadili mpangilio.
+
+Resumable export uses the original packed song. Use direct export for edited audio, including keyframed mixing. Resume and Assemble check strip trims, current volume and pan. They cannot detect every animated change.

@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.44 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Portrait intro and pulse within half a frame in both 33-frame exports using CPU Cycles diagnostic color. Next detect animated soundtrack edits at neutral playhead values and test direct mix preservation. Blender 4.5 EEVEE, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.43 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Square fit tested against a generated scene with CPU Cycles diagnostic color and pulse within half a frame. Next compare framing and pulse timing in direct and resumable exports with a portrait intro. Blender 4.5 EEVEE, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.42 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Intro test checks a diagnostic clip against a color strip and continuous tone. Next test a non-16:9 intro into a generated scene and use a timed pulse to detect audio offsets. Blender 4.5 EEVEE, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

@@ -79,3 +79,43 @@ with tempfile.TemporaryDirectory() as tmp:
     pcm = array('h',ff('-i',clip,'-ac','1','-ar','48000','-f','s16le','-'))
     onset = next(i for i,v in enumerate(pcm) if abs(v)>1000)
     assert abs(onset-8000)<800, onset
+
+    from rhythmscape import delivery, direct
+    cuts.remove(cuts['Opening flight'])
+    opts.intro = str(folder/'portrait.mp4')
+    ff('-f','lavfi','-i','color=red:s=360x640:r=30:d=1',opts.intro)
+    assert rs.add_intro(cuts,opts.intro,opts,330)==30
+    master['rs_end'] = 33
+    master['rs_output'] = str(folder/'resume.mp4')
+    master.frame_set(1)
+    bpy.context.window.scene = master
+    master.render.filepath = opts.output
+    direct.start(master,opts)
+    out, cache = delivery.job(master)
+    assert delivery.prepare(master,cache,True)==33
+    bpy.ops.render.render(animation=True)
+    assert delivery.prepare(master,cache,False)==0
+    track = cuts['Original music']
+    for key,value in [('frame_offset_start',1),('frame_offset_end',1),('volume',.5),('pan',.5)]:
+        old = getattr(track,key)
+        setattr(track,key,value)
+        try:
+            delivery.encode(master,cache,out,True)
+        except ValueError as error:
+            assert 'Tumia sauti' in str(error), error
+        else:
+            raise AssertionError(key)
+        setattr(track,key,old)
+    delivery.encode(master,cache,out)
+    for movie in (opts.output,out):
+        rgb = ff('-i',movie,'-vf','scale=32:18','-pix_fmt','rgb24','-f','rawvideo','-')
+        assert len(rgb)==33*32*18*3
+        for i in range(33):
+            row = rgb[(18*i+9)*96:(18*i+10)*96]
+            if i<30:
+                assert max(row[:24]+row[-24:])<30 and row[48]>180, row
+            else:
+                assert row[49]>150, row
+        audio = array('h',ff('-i',movie,'-ac','1','-ar','48000','-f','s16le','-'))
+        onset = next(i for i,v in enumerate(audio) if abs(v)>1000)
+        assert abs(onset-48000)<800, onset

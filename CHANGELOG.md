@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.44 Commercial Beta
+
+- Check original soundtrack settings before resuming and assembling. Provide English and Swahili guidance on edits. Decode portrait intro framing and pulse timing through both export paths.
+
 ## 1.1.43 Commercial Beta
 
 - Add optional full-frame intro fitting with English and Swahili controls. Keep centered fill by default. Test square preview framing and pulse alignment at the first generated concert frame.
