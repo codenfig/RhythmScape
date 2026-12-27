@@ -37,6 +37,27 @@ with tempfile.TemporaryDirectory() as tmp:
     bad = bytearray(good)
     bad[bad.index(b'IDAT')+5] ^= 1
     f.write_bytes(bad)
+    snapshot = {p:p.read_bytes() for p in folder.iterdir()}
+    settings = (r.filepath, r.image_settings.file_format, r.use_overwrite)
+    d.check_assembly(d.original_audio(s),folder)
+    assert snapshot == {p:p.read_bytes() for p in folder.iterdir()}
+    for failure,word,lang in [(subprocess.CalledProcessError(1,'ffmpeg'),'PNG','EN'),
+                              (subprocess.TimeoutExpired('ffmpeg',15),'Muda','SW'),
+                              (PermissionError('link'),'hard link','EN')]:
+        bpy.context.window_manager.rhythmscape.ui_language = lang
+        module, name = (d.os,'link') if isinstance(failure,PermissionError) else (d.subprocess,'run')
+        with patch.object(module,name,side_effect=failure), patch.object(d,'prepare') as prepare:
+            try:
+                bpy.ops.rhythmscape.delivery()
+            except RuntimeError as exc:
+                assert word in str(exc), exc
+            else:
+                raise AssertionError('Preflight error ignored')
+            prepare.assert_not_called()
+        assert snapshot == {p:p.read_bytes() for p in folder.iterdir()}
+        assert settings == (r.filepath, r.image_settings.file_format, r.use_overwrite)
+        assert not out.exists()
+    print('PASS PNG assembly probe and non-destructive setup failures')
     assert d.prepare(s,folder,True)==1 and not f.exists()
     assert next(folder.glob('*.partial-*')).read_bytes()==bad
     f.write_bytes(good)

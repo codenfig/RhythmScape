@@ -271,17 +271,63 @@ def original_audio(scene, sw=False):
     return track.sound
 
 
+def _assembly_command(folder, src, movie, frames):
+    return [ffmpeg(), '-nostdin','-v','error','-xerror','-n',
+            '-framerate','30','-start_number','1','-i',str(folder).replace('%','%%')+'/f%06d.png',
+            '-i',str(src),'-map','0:v:0','-map','1:a:0','-t',str(frames/30),
+            '-c:v','libx264','-crf','17','-pix_fmt','yuv420p','-c:a','aac','-ar','48000',
+            '-b:a','320k','-movflags','+faststart',str(movie)]
+
+
+def _probe_png():
+    # Generate RGB8 frames independently of FFmpeg's optional PNG encoder.
+    def chunk(kind, data):
+        return (struct.pack('>I', len(data)) + kind + data +
+                struct.pack('>I', zlib.crc32(kind + data)))
+    header = struct.pack('>IIBBBBB', 64, 64, 8, 2, 0, 0, 0)
+    pixels = (b'\0' + b'\x33\x99\xcc' * 64) * 64
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', header) +
+            chunk(b'IDAT', zlib.compress(pixels)) + chunk(b'IEND', b''))
+
+
+def check_assembly(sound, folder, sw=False):
+    """Exercise the production sequence reader and muxer before touching saved frames."""
+    with tempfile.TemporaryDirectory(dir=folder) as temp:
+        root = Path(temp)
+        image = _probe_png()
+        for i in range(1, 4):
+            (root / f'f{i:06d}.png').write_bytes(image)
+        src = root / 'sound'
+        src.write_bytes(sound.packed_file.data)
+        movie = root / 'probe.mp4'
+        try:
+            subprocess.run(_assembly_command(root, src, movie, 3),
+                           capture_output=True, check=True, timeout=15)
+            pcm = audio_check_path(root)
+            result = subprocess.run(verification_command(movie, pcm),
+                                    capture_output=True, timeout=15)
+            check_decode(result.returncode, result.stdout, pcm, 3, sw, cached=False)
+        except subprocess.TimeoutExpired as exc:
+            raise ValueError('Muda wa jaribio la MP4 umeisha. Kagua FFmpeg na diski.' if sw else
+                             'MP4 assembly test timed out. Check FFmpeg and the drive.') from exc
+        except (OSError, subprocess.CalledProcessError, ValueError) as exc:
+            raise ValueError('Jaribio la PNG hadi MP4 limeshindwa. Kagua FFmpeg, libx264, AAC na sauti.' if sw else
+                             'PNG to MP4 test failed. Run Check setup and check PNG decoding, libx264, AAC and the soundtrack.') from exc
+        try:
+            publish_movie(movie, root/'published.mp4', movie.lstat())
+        except OSError as exc:
+            raise ValueError('Chagua diski inayoruhusu viungo vya faili (hard links).' if sw else
+                             'Choose an output drive with hard link support for safe MP4 publication.') from exc
+
+
 def encode(scene, folder, out, sw=False):
     sound = original_audio(scene, sw)
     with tempfile.TemporaryDirectory(dir=folder) as temp:
         src = Path(temp)/'sound'
         src.write_bytes(sound.packed_file.data)
         movie = Path(temp)/"finished.mp4"
-        result = subprocess.run([ffmpeg(), '-nostdin','-v','error','-xerror','-n',
-            '-framerate','30','-start_number','1','-i',str(folder).replace('%','%%')+'/f%06d.png',
-            '-i',str(src),'-map','0:v:0','-map','1:a:0','-t',str(scene.frame_end/30),
-            '-c:v','libx264','-crf','17','-pix_fmt','yuv420p','-c:a','aac','-ar','48000',
-            '-b:a','320k','-movflags','+faststart',str(movie)],capture_output=True)
+        result = subprocess.run(_assembly_command(folder, src, movie, scene.frame_end),
+                                capture_output=True)
         if result.returncode or not movie.is_file() or not movie.stat().st_size:
             raise ValueError('Encoding failed. Check disk space and FFmpeg. '+result.stderr.decode(errors='replace')[-240:])
 
@@ -317,8 +363,10 @@ class Delivery(progress.RequiresIdle, bpy.types.Operator):
                 s['rs_id'] = str(uuid.uuid4())
                 self.report({'INFO'}, 'Hifadhi mpya ya fremu imechaguliwa. Hifadhi mradi kabla ya kuanza.' if sw else 'New cache selected. Save the project before rendering.')
                 return {'FINISHED'}
-            original_audio(s, sw)
+            sound = original_audio(s, sw)
             out, folder = job(s)
+            if not self.finish:
+                check_assembly(sound, folder, sw)
             missing = prepare(s,folder,not self.finish)
             if self.finish:
                 if missing:

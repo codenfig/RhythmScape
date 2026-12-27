@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.61 Commercial Beta
+
+- Test PNG sequence assembly with the packed soundtrack, decoded MP4 duration and safe file publication before resumable rendering. Preserve cache and settings on setup failure.
+
 ## 1.1.60 Commercial Beta
 
 - Verify FFmpeg setup with a local H.264/AAC encode and decode. Explain missing encoders, timeouts and decode failures in English and Swahili. Test cancellation of the recovery confirmation with a simulated dialog.
