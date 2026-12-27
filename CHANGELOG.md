@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.48 Commercial Beta
+
+- Validate preview audio through active sound inside trimmed meta strips. Respect channel and strip mutes at each level. Test the decoded preview tone and exclusive cut boundaries.
+
 ## 1.1.47 Commercial Beta
 
 - Prevent resume and assembly from restoring a muted channel or dropping nested sound strips. Add English and Swahili guidance and decode a direct export to verify the active tone.

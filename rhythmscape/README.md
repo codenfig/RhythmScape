@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.47 Commercial Beta
+# RhythmScape Studio 1.1.48 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -274,3 +274,5 @@ Washa **Onyesha picha nzima ya utangulizi** ili kuona picha yote yenye nafasi ny
 Resumable export uses the original packed song. Use direct export for edited audio, including keyframed mixing. Resume and Assemble check trims, volume, pan and master volume. They also look for audio keyframes, drivers and NLA clips even at neutral playhead values. Muted curves, drivers, NLA strips and tracks are skipped. Current audio values must still match the original. Use direct export to keep the Blender mix.
 
 Use direct export for muted soundtrack channels or audio grouped inside meta strips. Resume and Assemble use the packed original, so they stop before discarding these edits. This includes muted nested sound strips.
+
+Preview checks audio duration through the last active sound strip in the preview range, including sound inside trimmed meta strips. Muted strips, groups and channels do not extend that requirement. Duration checks cannot detect silence within an audio stream.

@@ -69,6 +69,25 @@ with tempfile.TemporaryDirectory() as folder:
     import numpy as np
     spectrum = abs(np.fft.rfft(audio[4800:28800]))
     assert spectrum[440] > 100000 and spectrum[440] > 20*spectrum[220], spectrum.argmax()
+    # The only audible strip is inside a trimmed group.
+    meta.frame_final_duration = 20
+    s.frame_set(4)
+    s['rs_output'] = str(nested)
+    with patch.object(rs.studio,'validate_preview',wraps=rs.studio.validate_preview) as check:
+        sample = rs.studio.preview(s)
+        assert check.call_args.args[2] and check.call_args.kwargs['through']==17, check.call_args
+    pcm = array('h',subprocess.check_output(['ffmpeg','-v','error','-i',str(sample),
+                 '-ac','1','-ar','48000','-f','s16le','-']))
+    assert abs(np.fft.rfft(pcm[:24000])).argmax()==440
+    editor = s.sequence_editor
+    for control in (second,meta,meta.channels[second.channel],editor.channels[meta.channel]):
+        control.mute = True
+        assert rs.studio.audio_through(editor,4,31)==0
+        control.mute = False
+        assert rs.studio.audio_through(editor,4,31)==17
+    assert rs.studio.audio_through(editor,21,31)==0
+    assert rs.studio.audio_through(editor,4,9)==5
+    s.frame_set(1)
     channel.mute = False
     seq.remove(meta)
     assert delivery.original_audio(s)==track.sound

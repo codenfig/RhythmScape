@@ -138,6 +138,28 @@ def validate_preview(movie, expected, audio, *, through=None, fps=30, sw=False):
     return native
 
 
+def audio_through(editor, start, stop):
+    """Required audio extent from preview start, with exclusive strip ends."""
+    def last_end(group, left, right):
+        latest = start
+        strips = group.strips if hasattr(group, 'strips') else group.sequences
+        for strip in strips:
+            if strip.type not in {'SOUND', 'META'} or strip.mute:
+                continue
+            if group.channels[strip.channel].mute:
+                continue
+            first = max(left, strip.frame_final_start)
+            end = min(right, strip.frame_final_end)
+            if first >= end:
+                continue
+            if strip.type == 'META':
+                end = last_end(strip, first, end)
+            latest = max(latest, end)
+        return latest
+
+    return last_end(editor, start, stop) - start
+
+
 def preview(source, sw=False, *, notices=None):
     if bpy.app.is_job_running('RENDER'):
         raise ValueError('Wait for the active render')
@@ -210,10 +232,7 @@ def preview(source, sw=False, *, notices=None):
             else:
                 raise ValueError('Hakuna MP4 baada ya majaribio mawili. Angalia nafasi ya diski na ujumbe wa Blender.'
                                  if sw else 'No preview MP4 after two attempts. Check disk space and Blender console.')
-            through = max((min(strip.frame_final_end, draft.frame_end+1)-start
-                           for strip in strips if strip.type == 'SOUND' and not strip.mute
-                           and strip.frame_final_end > start and strip.frame_final_start <= draft.frame_end),
-                          default=0)
+            through = audio_through(editor, start, draft.frame_end+1)
             native = validate_preview(movie, draft.frame_end-start+1, through > 0,
                              through=through, fps=r.fps/r.fps_base, sw=sw)
             if native and notices is not None:
