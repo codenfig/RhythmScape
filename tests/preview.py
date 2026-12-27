@@ -5,7 +5,23 @@ from pathlib import Path
 sys.path.insert(0,str(Path.cwd()))
 import rhythmscape as rs
 rs.register()
-print(rs.studio.checks())
+report = rs.studio.checks()
+assert 'FFmpeg ready (MP4 H.264/AAC)' in report and rs.studio.ffmpeg() in report, report
+with patch.object(rs.studio,'ffmpeg',return_value='/missing/tools/ffmpeg'), patch.object(
+        rs.studio.shutil,'which',return_value='/bin/ffprobe'), patch.object(
+        subprocess,'run',return_value=subprocess.CompletedProcess([],0,stdout=b'')):
+    assert 'ffprobe found' in rs.studio.checks()
+encoders = subprocess.CompletedProcess([],0,stdout=b' V..... libx264\n A..... aac\n')
+failure = subprocess.CalledProcessError(1,'ffmpeg')
+for sw, expected in [(False,'MP4 decode test failed'),(True,'kusoma MP4')]:
+    with patch.object(subprocess,'run',side_effect=[encoders,encoders,failure]):
+        report = rs.studio.checks(sw)
+        assert expected in report and 'ready' not in report and 'tayari' not in report
+with patch.object(subprocess,'run',side_effect=[encoders,subprocess.TimeoutExpired('ffmpeg',10)]):
+    assert 'encode test timed out' in rs.studio.checks()
+with patch.object(subprocess,'run',return_value=subprocess.CompletedProcess([],0,stdout=b' V..... libx264\n')):
+    assert 'FFmpeg missing aac' in rs.studio.checks()
+print('PASS local MP4 round trip and simulated setup failures')
 s=bpy.context.scene
 s.render.resolution_x=1080
 s.render.resolution_y=1920

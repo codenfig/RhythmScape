@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.59 Commercial Beta
+# RhythmScape Studio 1.1.60 Commercial Beta
 
-[Download RhythmScape Full 1.1.59 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.59.zip)
+[Download RhythmScape Full 1.1.60 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.60.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -307,3 +307,9 @@ Diski ikikatika, iunganishe tena kwenye njia ya awali au rekebisha ruhusa za fai
 Choose **Dismiss recovery** only when you no longer need to retry that scene’s export. Confirming removes the session entry even if the drive is offline. The status shows the last known render path. Files and other scenes are unchanged. You cannot undo dismissal.
 
 Chagua **Ondoa chaguo la kujaribu tena** ikiwa huhitaji tena kukagua video ya mandhari hii. Ukithibitisha, huwezi kurejesha chaguo hilo. Faili zako zitabaki salama.
+
+### Check setup before rendering
+
+**Check setup** checks for libx264 and AAC, then uses FFmpeg to encode and decode a temporary three-frame MP4 with silent audio. It checks the decoded frame and sample counts without reading your song. Each FFmpeg command has a 10-second timeout. If the test fails, check temporary folder access, available space and codec support. Restart Blender after changing FFmpeg. This small test does not measure 4K performance.
+
+**Kagua mfumo** hujaribu kuunda na kusoma video fupi ya MP4 bila kutumia wimbo wako. Jaribio likishindwa, kagua nafasi ya diski, ruhusa za folda ya muda na usaidizi wa libx264 na AAC. Anzisha Blender upya baada ya kubadilisha FFmpeg.

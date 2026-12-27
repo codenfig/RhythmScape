@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.60 Commercial Beta
+
+- Verify FFmpeg setup with a local H.264/AAC encode and decode. Explain missing encoders, timeouts and decode failures in English and Swahili. Test cancellation of the recovery confirmation with a simulated dialog.
+
 ## 1.1.59 Commercial Beta
 
 - Dismiss stale MP4 recovery entries for the active master with English and Swahili confirmation. Preserve files and other recovery entries even when the drive is offline.

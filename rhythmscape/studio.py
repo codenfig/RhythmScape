@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import platform
+import shutil
 import subprocess
 import tempfile
 
@@ -28,25 +29,65 @@ def graphics_info(sw=False):
     return 'Taarifa za GPU hazipatikani' if sw else 'GPU information unavailable'
 
 
+def _mp4_probe(exe, sw):
+    """Test local H.264/AAC muxing and decoding without user media or lavfi."""
+    stage = 'kuunda' if sw else 'encode'
+    try:
+        with tempfile.TemporaryDirectory(prefix='RhythmScape-test-') as folder:
+            root = Path(folder)
+            audio = root/'silence.pcm'
+            audio.write_bytes(bytes(4800*2))
+            movie = root/'check.mp4'
+            common = [exe, '-nostdin', '-v', 'error', '-xerror']
+            subprocess.run(common + [
+                '-f','rawvideo','-pixel_format','yuv420p','-video_size','64x64',
+                '-framerate','30','-i','pipe:0','-f','s16le','-ar','48000','-ac','1',
+                '-i',str(audio),'-c:v','libx264','-threads','1','-crf','17',
+                '-c:a','aac','-ar','48000','-movflags','+faststart',str(movie)],
+                input=bytes([128])*(64*64*3//2*3), capture_output=True, check=True, timeout=10)
+            stage = 'kusoma' if sw else 'decode'
+            decoded = root/'decoded.pcm'
+            result = subprocess.run(common + [
+                '-threads','1','-i',str(movie),'-map','0:v:0','-f','rawvideo',
+                '-threads','1','-pix_fmt','yuv420p','pipe:1','-map','0:a:0',
+                '-f','s16le','-ar','48000','-ac','1',str(decoded)],
+                capture_output=True, check=True, timeout=10)
+            if len(result.stdout)!=64*64*3//2*3 or decoded.stat().st_size < 4800*2:
+                raise ValueError('Incomplete output')
+    except subprocess.TimeoutExpired:
+        return (f'Muda wa jaribio la {stage} MP4 umeisha. Kagua FFmpeg.' if sw else
+                f'MP4 {stage} test timed out. Check FFmpeg and retry.')
+    except OSError:
+        return ('Kagua ruhusa za FFmpeg na nafasi ya folda ya muda.' if sw else
+                'MP4 test unavailable. Check FFmpeg permissions and temporary disk space.')
+    except (subprocess.CalledProcessError, ValueError):
+        return (f'Jaribio la {stage} MP4 limeshindwa. Tumia FFmpeg yenye H.264 na AAC.' if sw else
+                f'MP4 {stage} test failed. Use FFmpeg with H.264 and AAC support.')
+    return 'FFmpeg iko tayari (MP4 H.264/AAC)' if sw else 'FFmpeg ready (MP4 H.264/AAC)'
+
+
 def checks(sw=False):
     lines = [f'Blender {bpy.app.version_string} • {platform.system()} {platform.machine()}']
     lines.append(graphics_info(sw))
     try:
         exe = ffmpeg()
+        lines.append('FFmpeg ' + str(exe))
         result = subprocess.run([exe, '-hide_banner', '-encoders'], timeout=10,
                                 capture_output=True, check=True)
         codecs = {parts[1] for row in result.stdout.splitlines()
                   if len(parts := row.split()) > 1}
         missing = [c for c in ('libx264','aac') if c.encode() not in codecs]
         if missing:
-            lines.append(('FFmpeg inakosa ' if sw else 'FFmpeg missing ')+', '.join(missing))
+            lines.append(('FFmpeg inakosa ' if sw else 'FFmpeg missing ')+', '.join(missing) +
+                         ('. Sakinisha FFmpeg yenye libx264 na AAC.' if sw else
+                          '. Install FFmpeg with libx264 and AAC.'))
         else:
-            lines.append('FFmpeg iko tayari' if sw else 'FFmpeg ready')
+            lines.append(_mp4_probe(exe, sw))
         probe = Path(exe).with_name('ffprobe.exe' if os.name=='nt' else 'ffprobe')
-        if probe.is_file() and os.access(probe,os.X_OK):
+        if (probe.is_file() and os.access(probe,os.X_OK)) or shutil.which('ffprobe'):
             lines.append('ffprobe imepatikana' if sw else 'ffprobe found')
         else:
-            lines.append('ffprobe haipo karibu na FFmpeg (si lazima)' if sw else 'Optional ffprobe missing beside FFmpeg')
+            lines.append('ffprobe haipatikani (si lazima)' if sw else 'Optional ffprobe unavailable')
     except (ValueError, OSError, subprocess.SubprocessError) as exc:
         lines.append('FFmpeg haipatikani. Angalia usakinishaji.' if sw else 'FFmpeg unavailable. '+str(exc))
     if whisper_path():

@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.60 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Real FFmpeg three-frame H.264/AAC encode and decode passed. Recovery confirmation cancellation simulated in both languages. Next test actual saved-frame PNG assembly dependencies before starting long resumable jobs. Live dialogs, physical drive remounts, native Blender 4.5 actions and EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.59 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Dismissal tested via background operators in both languages with simulated access denial and multiple scenes. Next verify interactive confirmation and cancellation, then audit setup checks for actionable FFmpeg encoder diagnostics. Physical drive remounts, native Blender 4.5 actions and EEVEE, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.58 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Simulated offline folder, permission denial and unavailable file during first verification. Real FFmpeg retry after restore. Next address stale recovery entries with an explicit forget option that leaves files intact. Physical drive remounts, native Blender 4.5 actions and EEVEE, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

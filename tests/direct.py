@@ -344,6 +344,12 @@ with tempfile.TemporaryDirectory() as folder:
         direct._retained[other.session_uid] = direct.retained(s).copy()
         with patch.object(direct,'busy',return_value=True):
             assert not dismiss.poll()
+        def cancel_dialog(operator,event,**kwargs):
+            assert kwargs['confirm_text']==('Ondoa chaguo' if lang=='SW' else 'Dismiss recovery')
+            return {'CANCELLED'}
+        ctx = SimpleNamespace(window_manager=SimpleNamespace(rhythmscape=opts,invoke_confirm=cancel_dialog))
+        assert direct.ForgetRecovery.invoke(None,ctx,None)=={'CANCELLED'}
+        assert dismiss.poll() and direct.retained(other)['movie']==pending
         contents = {p:p.read_bytes() for p in root.rglob('*.mp4')}
         with patch.object(Path,'lstat',side_effect=PermissionError('offline')):
             assert dismiss()=={'FINISHED'}
