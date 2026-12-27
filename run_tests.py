@@ -12,7 +12,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parent
 QUICK = 'direct recovery save_export preview publication verification'.split()
 FULL = QUICK + ('timing long_export wardrobe contact drums framing locations long_spins '
-                'rigify shuffle spins stance story_camera visibility vocal_turns cue_timing analysis').split()
+                'rigify shuffle spins stance story_camera visibility vocal_turns cue_timing analysis intro').split()
 
 
 def run_case(name, archive, blender, timeout):

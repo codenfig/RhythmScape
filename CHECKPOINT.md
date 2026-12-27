@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.42 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Intro test checks a diagnostic clip against a color strip and continuous tone. Next test a non-16:9 intro into a generated scene and use a timed pulse to detect audio offsets. Blender 4.5 EEVEE, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.41 • Linux Blender 4.3.2 passed 23/23 extracted suites and installer rollback. Analysis test uses actual 30 fps intro and synthetic guides with a fixed tempo fixture. Next check intro crop and soundtrack continuity at the first concert frame in rendered previews. Blender 4.5, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.40 • Linux Blender 4.3.2 passed 22/22 extracted suites and installer rollback. Expanded cue_timing.py for English and Swahili errors, invalid UTF-8, JSON structure, overlapping entries and valid repeated and enhanced LRC. Next check Analyze versus Build consistency for vocal guide errors and intro-only cues. Blender 4.5, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

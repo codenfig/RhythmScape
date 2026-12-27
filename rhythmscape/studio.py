@@ -174,6 +174,14 @@ def preview(source, sw=False, *, notices=None):
             strip.scene = concerts[original]
         r=draft.render
         scale=min(1,640/max(r.resolution_x,r.resolution_y))
+        # Movie transforms use output pixels. Resize only the isolated draft.
+        for strip in strips:
+            if strip.type == "MOVIE" and scale < 1:
+                transform = strip.transform
+                transform.scale_x *= scale
+                transform.scale_y *= scale
+                transform.offset_x *= scale
+                transform.offset_y *= scale
         r.resolution_x=max(4,2*round(r.resolution_x*scale/2))
         r.resolution_y=max(4,2*round(r.resolution_y*scale/2))
         r.resolution_percentage=100

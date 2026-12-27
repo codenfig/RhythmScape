@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.41 Commercial Beta
+# RhythmScape Studio 1.1.42 Commercial Beta
 
-[Download RhythmScape Full 1.1.41 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.41.zip)
+[Download RhythmScape Full 1.1.42 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.42.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -246,7 +246,7 @@ In 1.1.35, both export modes check file identity, size and modification time bef
 
 ### Testing a release candidate
 
-From the repository root, run `python3 run_tests.py` for six export and preview suites or add `--full` for 23 Blender suites. Use only trusted ZIPs, since the tests execute their code. Install FFmpeg and ffprobe on PATH. Set BLENDER to the executable path if needed, for example `export BLENDER=/Applications/Blender.app/Contents/MacOS/Blender`. Run one job on memory-constrained Macs. Use `--jobs 2` for parallel testing and `--timeout 600` to allow ten minutes per suite.
+From the repository root, run `python3 run_tests.py` for six export and preview suites or add `--full` for 24 Blender suites. Use only trusted ZIPs, since the tests execute their code. Install FFmpeg and ffprobe on PATH. Set BLENDER to the executable path if needed, for example `export BLENDER=/Applications/Blender.app/Contents/MacOS/Blender`. Run one job on memory-constrained Macs. Use `--jobs 2` for parallel testing and `--timeout 600` to allow ten minutes per suite.
 
 Run `python3 build.py --verify` to test the candidate before replacing any installer. RS_TEST_JOBS controls parallelism for that command. Run `python3 tests/installer.py` separately for rollback tests. A passing suite does not establish licensing clearance, live UI usability or Blender 4.5 EEVEE performance.
 
@@ -263,3 +263,5 @@ In 1.1.39, rebuild for frame-centered vocal analysis. Supply guides and LRC or R
 In 1.1.40, Story and lip sync check numeric LRC timestamp tags and report the affected line. Save as UTF-8. Use [mm:ss.xx] for lines and <mm:ss.xx> for words, with seconds below 60. For Rhubarb JSON, count mouthCues entries from one. Each needs non-overlapping start and end times in seconds and a value from A through H or X.
 
 In 1.1.41, Analyze music only checks the selected opening clip and enabled lip-sync guides. Story suggestions now cover the concert after the intro. The displayed concert start uses the shorter of the clip duration and the selected intro length. A warning about little mouth movement is informational. Check the guide timing or turn Lip sync off for an instrumental performance. Analysis does not require a free MP4 filename.
+
+To review an opening clip, choose landscape 720p and a 30 fps intro. Start Preview five frames before the first concert frame to check framing and sound across the cut. The preview scales movie strips on a temporary copy.

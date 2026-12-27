@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.42 Commercial Beta
+
+- Preserve intro framing in reduced previews by scaling movie transforms on the draft. Decode a 60-frame preview to check the edges, center, first concert frame and soundtrack signal across the cut.
+
 ## 1.1.41 Commercial Beta
 
 - Share intro timing and vocal guide validation across Analyze and Build. Analyze reports post-intro Story sections and concert start. Warn about quiet post-intro mouth cues in English and Swahili.
