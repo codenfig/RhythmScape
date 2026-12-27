@@ -76,8 +76,11 @@ def reset(*_):
     _restore()
     proc = _job.get('proc')
     if proc and proc.poll() is None:
-        proc.kill()
-        proc.wait()
+        try:
+            proc.kill()
+            proc.wait(timeout=1)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            print('RhythmScape verifier cleanup:', exc)
     folder = _job['movie'].parent
     _job.clear()
     for path in (folder/'check.pcm', folder/'check.framecrc', folder/'progress'):
@@ -149,6 +152,26 @@ def summary(scene, sw=False):
     return n/total, title, status
 
 
+# Idle time, not total elapsed time. Slow machines may keep decoding for hours.
+VERIFY_IDLE_SECONDS = 120
+
+
+def _check_activity(log, pcm):
+    frames = decoded_frames(log)
+    try:
+        size = pcm.stat().st_size
+    except FileNotFoundError:
+        size = 0
+    now = time.monotonic()
+    if frames > _job.get('decoded', 0) or size > _job.get('audio_bytes', 0):
+        _job['activity'] = now
+        _job['decoded'] = max(_job.get('decoded', 0), frames)
+        _job['audio_bytes'] = max(_job.get('audio_bytes', 0), size)
+    elif now - _job.get('activity', _job['since']) >= VERIFY_IDLE_SECONDS:
+        raise TimeoutError(_message('MP4 verification stalled. Check FFmpeg and the output drive.',
+                                    'Uthibitishaji wa MP4 umekwama. Kagua FFmpeg na diski ya kuhifadhi.'))
+
+
 def poll():
     if not _job:
         return None
@@ -172,14 +195,20 @@ def poll():
                     stdout=stream, stderr=subprocess.DEVNULL)
             return .3
         if proc.poll() is None:
-            _job['decoded'] = max(_job.get('decoded', 0), decoded_frames(log))
+            _check_activity(log, pcm)
             progress.refresh()
             return .3
         delivery.check_decode(proc.returncode, log.read_bytes(), pcm, _job['frames'], _job['sw'], False)
+        _job['verified'] = True
         _publish()
     except Exception as exc:
         try:
-            _job['opts'].result = str(exc)
+            message = str(exc)
+            if ('stamp' in _job and not _job.get('verified')
+                    and delivery.matches_movie(movie, _job['stamp'])):
+                message += _message(' Unverified render retained at ',
+                                    ' Video ambayo haijathibitishwa ipo ') + str(movie)
+            _job['opts'].result = message
         except ReferenceError:
             print('RhythmScape export:', exc)
     reset()

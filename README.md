@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.54 Commercial Beta
+# RhythmScape Studio 1.1.55 Commercial Beta
 
-[Download RhythmScape Full 1.1.54 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.54.zip)
+[Download RhythmScape Full 1.1.55 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.55.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -285,3 +285,7 @@ Preview reports frame progress in the Blender system console after the first fra
 Wait for the saved-file confirmation before starting another export, preview or location edit. The controls stay disabled while the MP4 is being verified, even if Blender has finished rendering.
 
 Subiri uthibitisho wa kuhifadhi faili kabla ya kuanza kazi nyingine. Vitufe vitatumika tena baada ya ukaguzi wa MP4 kukamilika.
+
+If interactive MP4 verification goes 120 seconds without advancing the video frame count or audio check file, RhythmScape stops the verifier and unlocks the controls. If the render is unchanged, the status shows its private path. Keep this unverified copy separate. Check FFmpeg and the output drive before retrying. This timeout applies only to verification after an interactive direct render.
+
+Ukaguzi wa MP4 ukikwama kwa dakika mbili bila maendeleo ya video au sauti, vitufe vitafunguliwa tena. Hifadhi nakala ambayo haijathibitishwa kando. Kagua FFmpeg na diski kabla ya kujaribu tena.

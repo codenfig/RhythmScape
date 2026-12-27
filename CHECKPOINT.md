@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.55 • Linux Blender 4.3.2 passed 24/24 extracted suites after updating verification fixture. Installer rollback passed. Simulated UI and elapsed time with real stalled and exit-17 subprocesses. Next allow rechecking a retained unverified MP4 without rerendering, preserving output collision safeguards. Native Blender 4.5 actions and EEVEE, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.54 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Simulated UI export with real FFmpeg verification blocked overlapping operators and preserved state in both languages. Next check stale busy status and recovery when the verifier exits unexpectedly or stalls. Native Blender 4.5 actions and EEVEE, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.53 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Standalone driven color preview 60 frames 360x640 took 1.99 s with three Blender threads. Simulated cancellation preserved output and cleared handler. Next test direct export versus preview job overlap while verification is pending and ensure bilingual busy guidance. Native Blender 4.5 actions and EEVEE, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

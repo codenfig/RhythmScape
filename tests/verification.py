@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory() as tmp:
     log.write_bytes(b'x'*9000+b'\nframe= 25\r\nframe=90')
     assert direct.decoded_frames(log)==25
     direct._job.update(proc=SimpleNamespace(poll=lambda:None),movie=root/'render.mp4',
-                       id='verify',frames=100,since=10)
+                       id='verify',frames=100,since=10,audio_check=root/'check.pcm')
     assert direct.poll()==.3
     log.write_bytes(b'frame=2\n')
     assert direct.poll()==.3

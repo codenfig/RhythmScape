@@ -1,7 +1,7 @@
 """Background render and simulated UI completion/cancellation. Run from the ZIP root."""
 import bpy
 from pathlib import Path
-import subprocess, sys, tempfile, time
+import shutil, subprocess, sys, tempfile, time
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -158,7 +158,7 @@ with tempfile.TemporaryDirectory() as folder:
     track.volume = 1
     assert delivery.original_audio(s)==track.sound
     r.filepath = str(out)
-    for mode in ('cancel','success','race','lost','replaced','changed','broken'):
+    for mode in ('cancel','stall','exit','success','race','lost','replaced','changed','broken'):
         opts.ui_language='SW'
         target=root/(mode+'.mp4')
         r.filepath=str(target)
@@ -182,6 +182,23 @@ with tempfile.TemporaryDirectory() as folder:
             if mode=='cancel':direct.cancel(s)
             else:direct.complete(s)
             limit=time.monotonic()+10
+            if mode in ('stall','exit'):
+                cmd = 'import time; time.sleep(30)' if mode=='stall' else 'raise SystemExit(17)'
+                with patch.object(delivery,'verification_command',return_value=[shutil.which("python3") or "python",'-c',cmd]):
+                    assert direct.poll()
+                proc = direct._job['proc']
+                retained = direct._job['movie']
+                if mode=='stall':
+                    with patch.object(direct,'time',SimpleNamespace(monotonic=lambda:direct._job['since']+121)):
+                        (retained.parent/'progress').write_text('frame=5\n')
+                        assert direct.poll() and direct._job['decoded']==5
+                    direct._job['activity'] = time.monotonic()-121
+                    direct._job['audio_check'].write_bytes(b'audio')
+                    assert direct.poll()
+                    direct._job['activity'] = time.monotonic()-121
+                    assert direct.poll() is None
+                else:
+                    assert proc.wait(timeout=5)==17
             if mode=='success':
                 assert direct.poll() and direct.summary(s)
                 saved = (s['rs_id'], r.filepath, opts.result, set(bpy.data.scenes))
@@ -205,7 +222,12 @@ with tempfile.TemporaryDirectory() as folder:
                 time.sleep(.02)
         assert not direct.busy() and r.filepath==str(target)
         assert bpy.ops.rhythmscape.preview.poll() and bpy.ops.rhythmscape.delivery.poll()
-        if mode=='race':
+        if mode in ('stall','exit'):
+            assert proc.poll() is not None and not target.exists()
+            assert str(retained) in opts.result and retained.read_bytes()==out.read_bytes()
+            assert list(retained.parent.iterdir())==[retained]
+            if mode=='stall': assert 'umekwama' in opts.result
+        elif mode=='race':
             assert target.read_bytes()==b'keep'
             assert any(p.read_bytes()==out.read_bytes() for p in root.glob('RhythmScape-*/render.mp4'))
         elif mode in ('lost','replaced'):

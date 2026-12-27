@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.55 Commercial Beta
+
+- Stop stalled interactive MP4 verification after 120 seconds without video or audio progress. Restore controls and report the unchanged unverified render path on failure in English or Swahili.
+
 ## 1.1.54 Commercial Beta
 
 - Keep competing operations disabled through direct MP4 verification. Explain busy states in English and Swahili and preserve export status, output path and cache identity during blocked previews.
