@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.62 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Simulated low space, write failure, duplicate progress callbacks and FFmpeg quota failure tested. Next test mid-render cancellation with a full drive and improve stopped-render diagnostics. Live dialogs, physical drive remounts, native Blender 4.5 actions and EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.61 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Three RGB PNGs plus packed tone assembled and decoded. Simulated encoder error, timeout and denied hard link preserved frames and settings. Next check low disk space and write errors before and during resumable rendering, with bilingual guidance. Live dialogs, physical drive remounts, native Blender 4.5 actions and EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.60 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Real FFmpeg three-frame H.264/AAC encode and decode passed. Recovery confirmation cancellation simulated in both languages. Next test actual saved-frame PNG assembly dependencies before starting long resumable jobs. Live dialogs, physical drive remounts, native Blender 4.5 actions and EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

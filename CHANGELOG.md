@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.62 Commercial Beta
+
+- Check free space for extracted audio before PNG preflight and assembly. Estimate remaining PNG storage from this run and explain disk or quota failures in English and Swahili.
+
 ## 1.1.61 Commercial Beta
 
 - Test PNG sequence assembly with the packed soundtrack, decoded MP4 duration and safe file publication before resumable rendering. Preserve cache and settings on setup failure.

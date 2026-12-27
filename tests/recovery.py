@@ -57,6 +57,22 @@ with tempfile.TemporaryDirectory() as tmp:
         assert snapshot == {p:p.read_bytes() for p in folder.iterdir()}
         assert settings == (r.filepath, r.image_settings.file_format, r.use_overwrite)
         assert not out.exists()
+    with patch.object(d.shutil,'disk_usage') as usage:
+        usage.return_value.free = 1
+        for action,word in [(lambda:d.check_assembly(d.original_audio(s),folder),'Free space'),
+                            (lambda:d.encode(s,folder,out,True),'Nafasi')]:
+            try:action()
+            except ValueError as exc:assert word in str(exc),exc
+            else:raise AssertionError('No space check')
+    with patch.object(Path,'write_bytes',side_effect=OSError(d.errno.ENOSPC,'full')):
+        try:bpy.ops.rhythmscape.delivery()
+        except RuntimeError as exc:assert 'Free space' in str(exc),exc
+        else:raise AssertionError('Write failure ignored')
+    assert snapshot == {p:p.read_bytes() for p in folder.iterdir()}
+    d.progress.start(s,3,folder)
+    for _ in range(2):d.progress.written(s)
+    assert d.progress.remaining_bytes(s)==2*(folder/'f000001.png').stat().st_size
+    d.progress.reset()
     print('PASS PNG assembly probe and non-destructive setup failures')
     assert d.prepare(s,folder,True)==1 and not f.exists()
     assert next(folder.glob('*.partial-*')).read_bytes()==bad
@@ -69,6 +85,11 @@ with tempfile.TemporaryDirectory() as tmp:
         except ValueError:pass
         else:raise AssertionError('Failure ignored')
     assert not out.exists()
+    with patch.object(d.subprocess,'run',return_value=subprocess.CompletedProcess([],1,stderr=b'Disk quota exceeded')):
+        try:d.encode(s,folder,out,True)
+        except ValueError as exc:assert 'Nafasi' in str(exc),exc
+        else:raise AssertionError('Quota ignored')
+    assert not out.exists() and f.read_bytes()==good
     real_run = subprocess.run
     for case, expected in [('broken','Could not decode'), ('short','Expected 30'),
                            ('audio','Audio length'), ('sw','Fremu zimehifadhiwa')]:

@@ -4,10 +4,10 @@ import bpy
 
 _state = {}
 
-def start(scene, missing):
+def start(scene, missing, folder=None):
     _state.clear()
     _state.update(job=scene['rs_id'], total=scene.frame_end, pending=missing,
-                  written=set(), since=monotonic(), status='Rendering')
+                  folder=folder, sizes={}, written=set(), since=monotonic(), status='Rendering')
     if not bpy.app.background and not bpy.app.timers.is_registered(refresh):
         bpy.app.timers.register(refresh, first_interval=.5)
 
@@ -25,7 +25,23 @@ def current(scene):
 
 def written(scene,*args):
     if current(scene):
-        _state['written'].add(scene.frame_current)
+        frame = scene.frame_current
+        _state['written'].add(frame)
+        folder = _state.get('folder')
+        if folder:
+            try:
+                size = (folder / f'f{frame:06d}.png').stat().st_size
+                if size:
+                    _state['sizes'][frame] = size
+            except OSError:
+                pass
+
+
+def remaining_bytes(scene):
+    if not current(scene) or not _state['sizes']:
+        return None
+    remaining = max(0, _state['pending'] - len(_state['written']))
+    return round(remaining * sum(_state['sizes'].values()) / len(_state['sizes']))
 
 def cancelled(scene,*args):
     if current(scene):

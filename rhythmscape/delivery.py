@@ -1,5 +1,7 @@
 """Checkpointed rendering for the original generated master."""
 import os
+import errno
+import shutil
 import stat
 import struct
 from functools import lru_cache
@@ -290,8 +292,28 @@ def _probe_png():
             chunk(b'IDAT', zlib.compress(pixels)) + chunk(b'IEND', b''))
 
 
+def storage_error(exc, sw):
+    detail = str(getattr(exc, 'stderr', '') or exc).lower()
+    if (getattr(exc, 'errno', None) in (errno.ENOSPC, getattr(errno, 'EDQUOT', -1))
+            or 'no space left on device' in detail or 'disk quota exceeded' in detail):
+        return ('Nafasi haitoshi. Ongeza nafasi kwenye diski kisha endelea na fremu zilizohifadhiwa.' if sw else
+                'Insufficient space or quota. Free space on the output drive and resume saved frames.')
+    return None
+
+
+def check_space(sound, folder, sw):
+    # The extracted soundtrack alone is a known minimum. PNG sizes vary.
+    try:
+        free = shutil.disk_usage(folder).free
+    except OSError:
+        return
+    if free < sound.packed_file.size:
+        raise ValueError(storage_error(OSError(errno.ENOSPC, 'sound'), sw))
+
+
 def check_assembly(sound, folder, sw=False):
     """Exercise the production sequence reader and muxer before touching saved frames."""
+    check_space(sound, folder, sw)
     with tempfile.TemporaryDirectory(dir=folder) as temp:
         root = Path(temp)
         image = _probe_png()
@@ -311,17 +333,22 @@ def check_assembly(sound, folder, sw=False):
             raise ValueError('Muda wa jaribio la MP4 umeisha. Kagua FFmpeg na diski.' if sw else
                              'MP4 assembly test timed out. Check FFmpeg and the drive.') from exc
         except (OSError, subprocess.CalledProcessError, ValueError) as exc:
+            if message := storage_error(exc, sw):
+                raise ValueError(message) from exc
             raise ValueError('Jaribio la PNG hadi MP4 limeshindwa. Kagua FFmpeg, libx264, AAC na sauti.' if sw else
                              'PNG to MP4 test failed. Run Check setup and check PNG decoding, libx264, AAC and the soundtrack.') from exc
         try:
             publish_movie(movie, root/'published.mp4', movie.lstat())
         except OSError as exc:
+            if message := storage_error(exc, sw):
+                raise ValueError(message) from exc
             raise ValueError('Chagua diski inayoruhusu viungo vya faili (hard links).' if sw else
                              'Choose an output drive with hard link support for safe MP4 publication.') from exc
 
 
 def encode(scene, folder, out, sw=False):
     sound = original_audio(scene, sw)
+    check_space(sound, folder, sw)
     with tempfile.TemporaryDirectory(dir=folder) as temp:
         src = Path(temp)/'sound'
         src.write_bytes(sound.packed_file.data)
@@ -329,6 +356,8 @@ def encode(scene, folder, out, sw=False):
         result = subprocess.run(_assembly_command(folder, src, movie, scene.frame_end),
                                 capture_output=True)
         if result.returncode or not movie.is_file() or not movie.stat().st_size:
+            if message := storage_error(result, sw):
+                raise ValueError(message)
             raise ValueError('Encoding failed. Check disk space and FFmpeg. '+result.stderr.decode(errors='replace')[-240:])
 
         stamp = movie.lstat()
@@ -340,6 +369,8 @@ def encode(scene, folder, out, sw=False):
             raise ValueError('Faili tayari ipo. Chagua jina jipya.' if sw else
                              'Output appeared during encoding. Choose a new filename.') from exc
         except OSError as exc:
+            if message := storage_error(exc, sw):
+                raise ValueError(message) from exc
             raise ValueError('MP4 haijathibitishwa. Fremu zimehifadhiwa. Angalia folda.' if sw else
                              'Cannot confirm MP4. Frames retained. Check the folder and hard link support. '+str(exc)) from exc
     confirm_output(out, stamp, sw, cached=True)
@@ -376,7 +407,7 @@ class Delivery(progress.RequiresIdle, bpy.types.Operator):
                 self.report({'INFO'}, ('Imehifadhiwa ' if sw else 'Saved ')+str(out))
             elif missing:
                 self.report({'INFO'},f'Zimebaki fremu {missing}' if sw else f'{missing} frames remaining')
-                progress.start(s,missing)
+                progress.start(s,missing,folder)
                 result = bpy.ops.render.render('INVOKE_DEFAULT', animation=True)
                 if 'CANCELLED' in result:
                     raise ValueError('Blender imeshindwa kuanza kuunda fremu' if sw else 'Blender could not start the render')
@@ -385,5 +416,5 @@ class Delivery(progress.RequiresIdle, bpy.types.Operator):
             return {'FINISHED'}
         except Exception as exc:
             if not bpy.app.is_job_running("RENDER"):progress.cancelled(s)
-            self.report({'ERROR'},str(exc))
+            self.report({'ERROR'},storage_error(exc, sw) or str(exc))
             return {'CANCELLED'}

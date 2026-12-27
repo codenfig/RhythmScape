@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,61), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,62), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery, studio, progress, direct
@@ -505,7 +505,16 @@ class Panel(bpy.types.Panel):
             try:
                 free=shutil.disk_usage(os.path.dirname(s['rs_output'])).free/2**30
                 raw=s.render.resolution_x*s.render.resolution_y*3*s.frame_end/2**30
-                box.label(text=f"{free:.1f} GiB free • {raw:.1f} GiB raw RGB",icon='ERROR' if free<raw else 'INFO')
+                estimate=progress.remaining_bytes(s)
+                available=f"{free:.2f} GiB " + ("wazi" if sw else "free")
+                if estimate is None:
+                    box.label(text=available+f" • {raw:.1f} GiB RGB",icon='INFO')
+                else:
+                    need=estimate/2**30
+                    label="PNG zilizobaki" if sw else "PNG left"
+                    box.label(text=available+f" • {label} ~{need:.2f} GiB",icon='INFO')
+                    if free<need:
+                        box.label(text="Ongeza nafasi kisha endelea" if sw else "Free space and resume",icon='ERROR')
             except OSError:
                 box.label(text=tr('Check output drive'),icon='ERROR')
             box.label(text=tr('Save .blend before rendering'))

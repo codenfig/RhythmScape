@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.61 Commercial Beta
+# RhythmScape Studio 1.1.62 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -320,3 +320,5 @@ Chagua **Ondoa chaguo la kujaribu tena** ikiwa huhitaji tena kukagua video ya ma
 Render or resume frames first tests the output drive with three temporary RGB PNGs and a local copy of the packed soundtrack. FFmpeg assembles 0.1 seconds of H.264/AAC video, checks decoded frame and audio counts and tests hard link support. Allow temporary space for the soundtrack. Each encode and decode test has a 15-second timeout. If the test fails, saved frames and render settings remain unchanged. Check setup, the soundtrack and drive permissions before retrying. This short check cannot predict free space for the entire sequence or detect damage later in the song.
 
 Kabla ya kuunda au kuendelea kuunda fremu, programu hujaribu kuunganisha picha tatu za PNG na sauti ya mradi kwenye diski uliyochagua. Jaribio likishindwa, fremu zilizohifadhiwa hazitabadilika. Kagua FFmpeg, sauti na ruhusa za diski kisha ujaribu tena.
+
+During resumable rendering, the PNG estimate uses the average size of frames written this run. Allow extra space for more detailed scenes, extracted audio and MP4 assembly. If space runs low, stop rendering, free space without deleting the cache and resume saved frames.
