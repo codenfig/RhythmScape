@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.58 Commercial Beta
+# RhythmScape Studio 1.1.59 Commercial Beta
 
-[Download RhythmScape Full 1.1.58 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.58.zip)
+[Download RhythmScape Full 1.1.59 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.59.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -303,3 +303,7 @@ Ikiwa jina la faili tayari linatumika, chagua **Kagua na uhifadhi kwa jina jipya
 If the retained file becomes inaccessible, reconnect the drive at its original path or restore file permissions. Stay in the same Blender session and retry from the original master. Missing files keep the retry option because the drive may be offline. A confirmed mismatch in file identity, size or modification time cancels recovery. A remounted drive can report a different identity.
 
 Diski ikikatika, iunganishe tena kwenye njia ya awali au rekebisha ruhusa za faili. Usifunge Blender. Jaribu kukagua video tena kwenye mradi wa awali.
+
+Choose **Dismiss recovery** only when you no longer need to retry that scene’s export. Confirming removes the session entry even if the drive is offline. The status shows the last known render path. Files and other scenes are unchanged. You cannot undo dismissal.
+
+Chagua **Ondoa chaguo la kujaribu tena** ikiwa huhitaji tena kukagua video ya mandhari hii. Ukithibitisha, huwezi kurejesha chaguo hilo. Faili zako zitabaki salama.

@@ -82,6 +82,37 @@ class Retry(progress.RequiresIdle, bpy.types.Operator):
         return {'FINISHED'}
 
 
+class ForgetRecovery(progress.RequiresIdle, bpy.types.Operator):
+    bl_idname = 'rhythmscape.forget_recovery'
+    bl_label = 'Dismiss recovery'
+    bl_description = 'Remove this session’s retry option and leave all files untouched'
+    bl_options = {'INTERNAL'}
+
+    @classmethod
+    def poll(cls, context):
+        return super().poll(context) and retained(context.scene) is not None
+
+    def invoke(self, ctx, event):
+        sw = ctx.window_manager.rhythmscape.ui_language == 'SW'
+        return ctx.window_manager.invoke_confirm(
+            self, event,
+            title='Ondoa chaguo la kujaribu tena?' if sw else 'Dismiss recovery?',
+            message=('Hutaweza kujaribu tena hapa. Faili hazitafutwa.' if sw else
+                     'This removes the retry option for this scene. Files stay on disk.'),
+            confirm_text='Ondoa chaguo' if sw else 'Dismiss recovery')
+
+    def execute(self, ctx):
+        item = retained(ctx.scene)
+        if not item or progress.wait_message():
+            return {'CANCELLED'}
+        opts = ctx.window_manager.rhythmscape
+        del _retained[ctx.scene.session_uid]
+        opts.result = ('Chaguo limeondolewa. Njia ya video ni ' if opts.ui_language == 'SW'
+                       else 'Recovery dismissed. Render path ') + str(item['movie'])
+        self.report({'INFO'}, opts.result)
+        return {'FINISHED'}
+
+
 def verifying():
     return "proc" in _job
 

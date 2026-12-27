@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.59 Commercial Beta
+
+- Dismiss stale MP4 recovery entries for the active master with English and Swahili confirmation. Preserve files and other recovery entries even when the drive is offline.
+
 ## 1.1.58 Commercial Beta
 
 - Keep same-session MP4 recovery available during temporary file access failures. Show English and Swahili reconnect guidance. Continue rejecting confirmed file changes and occupied destinations.

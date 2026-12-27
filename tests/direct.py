@@ -333,6 +333,28 @@ with tempfile.TemporaryDirectory() as folder:
             assert not target.exists() and 'Imehifadhiwa' not in opts.result
         print('PASS',mode,opts.result)
     pending = direct.retained(s)['movie']
+    # A second master's dismissal must not affect the original recovery.
+    dismiss = bpy.ops.rhythmscape.forget_recovery
+    assert dismiss.poll()
+    for lang in ('EN','SW'):
+        opts.ui_language = lang
+        other = s.copy()
+        bpy.context.window.scene = other
+        assert not dismiss.poll()
+        direct._retained[other.session_uid] = direct.retained(s).copy()
+        with patch.object(direct,'busy',return_value=True):
+            assert not dismiss.poll()
+        contents = {p:p.read_bytes() for p in root.rglob('*.mp4')}
+        with patch.object(Path,'lstat',side_effect=PermissionError('offline')):
+            assert dismiss()=={'FINISHED'}
+        assert not dismiss.poll() and not direct.retained(other)
+        assert str(pending) in opts.result
+        assert ('Chaguo' if lang=='SW' else 'Recovery dismissed') in opts.result
+        assert contents == {p:p.read_bytes() for p in root.rglob('*.mp4')}
+        bpy.context.window.scene = s
+        bpy.data.scenes.remove(other)
+        assert dismiss.poll() and direct.retained(s)['movie']==pending
+    print('PASS offline dismissal, bilingual status, busy and scene isolation')
     project=str(root/'output.blend')
     bpy.ops.wm.save_as_mainfile(filepath=project,relative_remap=False)
     bpy.ops.wm.open_mainfile(filepath=project)

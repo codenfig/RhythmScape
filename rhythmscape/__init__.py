@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,58), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,59), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery, studio, progress, direct
@@ -448,6 +448,8 @@ class Panel(bpy.types.Panel):
                          else direct.Retry.bl_label, icon='FILE_REFRESH').numbered = False
             box.operator(direct.Retry.bl_idname, text='Kagua na uhifadhi kwa jina jipya' if sw
                          else 'Recheck and save numbered copy', icon='DUPLICATE').numbered = True
+            box.operator(direct.ForgetRecovery.bl_idname, icon='X',
+                         text='Ondoa chaguo la kujaribu tena' if sw else direct.ForgetRecovery.bl_label)
         ui.separator()
 
         def expand(key):
@@ -516,7 +518,7 @@ class Panel(bpy.types.Panel):
             box.operator(delivery.Delivery.bl_idname,text=tr('New cache after edits')).fresh=True
 
 
-classes = (Settings,direct.Retry,ChangeLocation,ChooseTemplate,Analyze,Export,Build,delivery.Delivery,studio.CheckSetup,studio.Preview,Panel)
+classes = (Settings,direct.Retry,direct.ForgetRecovery,ChangeLocation,ChooseTemplate,Analyze,Export,Build,delivery.Delivery,studio.CheckSetup,studio.Preview,Panel)
 def register():
     global _thumbs
     if BUNDLED and not bpy.app.background:
