@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.46 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Two preview gain windows within 5% of direct export. Layered slot routing simulated only. Next test channel mute and nested soundtrack handling before resume. Native Blender 4.5 actions and EEVEE, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.45 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Direct decoded synthetic volume ratio 0.1996 for 0.2. Next test muted curve handling and layered action slots on Blender 4.5, then check preview mix parity. EEVEE 4.5, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.44 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Portrait intro and pulse within half a frame in both 33-frame exports using CPU Cycles diagnostic color. Next detect animated soundtrack edits at neutral playhead values and test direct mix preservation. Blender 4.5 EEVEE, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

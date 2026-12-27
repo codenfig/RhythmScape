@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.45 Commercial Beta
+# RhythmScape Studio 1.1.46 Commercial Beta
 
-[Download RhythmScape Full 1.1.45 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.45.zip)
+[Download RhythmScape Full 1.1.46 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.46.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -270,4 +270,4 @@ Under Background and intro, select a clip and enable **Show entire intro** to pr
 
 Washa **Onyesha picha nzima ya utangulizi** ili kuona picha yote yenye nafasi nyeusi pembeni inapohitajika. Tengeneza video upya baada ya kubadili mpangilio.
 
-Resumable export uses the original packed song. Use direct export for edited audio, including keyframed mixing. Resume and Assemble check trims, volume, pan and master volume. They also look for audio keyframes, drivers and NLA clips even at neutral playhead values. Muted curves can trigger this check. Use direct export to keep the Blender mix.
+Resumable export uses the original packed song. Use direct export for edited audio, including keyframed mixing. Resume and Assemble check trims, volume, pan and master volume. They also look for audio keyframes, drivers and NLA clips even at neutral playhead values. Muted curves, drivers, NLA strips and tracks are skipped. Current audio values must still match the original. Use direct export to keep the Blender mix.

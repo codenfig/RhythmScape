@@ -51,12 +51,31 @@ with tempfile.TemporaryDirectory() as folder:
     driver = track.driver_add('pan')
     driver.driver.expression = '0.0'
     blocked()
+    driver.mute = True
+    assert delivery.original_audio(s)==track.sound
     track.driver_remove('pan')
     for frame,level in [(1,1),(10,1),(13,.2),(30,.2)]:
         track.volume = level
         track.keyframe_insert(data_path='volume',frame=frame)
     s.frame_set(1)
     assert track.volume==1
+    blocked()
+    volume = next(c for c in delivery._mix_curves(s.animation_data)
+                  if c.data_path == track.path_from_id('volume'))
+    # Simulate the layered Action API on versions with legacy Actions.
+    slot = object()
+    layer_strip = SimpleNamespace(channelbag=lambda key: SimpleNamespace(fcurves=[volume]) if key is slot else None)
+    layered = SimpleNamespace(is_action_layered=True, layers=[SimpleNamespace(strips=[layer_strip])])
+    anim = SimpleNamespace(action=layered, action_slot=slot, drivers=[], nla_tracks=[])
+    assert list(delivery._mix_curves(anim)) == [volume]
+    anim.action_slot = object()
+    assert not list(delivery._mix_curves(anim))
+    volume.mute = True
+    assert delivery.original_audio(s)==track.sound
+    track.volume = .5
+    blocked()
+    track.volume = 1
+    volume.mute = False
     blocked()
     mixed = root/'mixed.mp4'
     r.filepath = str(mixed)
@@ -67,11 +86,29 @@ with tempfile.TemporaryDirectory() as folder:
     quiet = sum(map(abs,samples[28800:38400]))
     assert loud and .14 < quiet/loud < .26, (loud,quiet)
     print('PASS direct volume ratio',quiet/loud)
+    s['rs_output'] = str(mixed)
+    s.frame_set(4)
+    preview = rs.studio.preview(s)
+    pcm = array('h',subprocess.check_output(['ffmpeg','-v','error','-i',str(preview),
+                 '-ac','1','-ar','48000','-f','s16le','-']))
+    # Frame 4 starts 4800 samples into the full movie.
+    for start in (2400,24000):
+        reference = sum(map(abs,samples[start+4800:start+14400]))
+        actual = sum(map(abs,pcm[start:start+9600]))
+        assert reference and .95 < actual/reference < 1.05, (start,actual,reference)
+    s.frame_set(1)
     nla = s.animation_data.nla_tracks.new()
     nla.strips.new('mix',1,s.animation_data.action)
     s.animation_data.action = None
     assert track.volume == 1
     assert delivery._animated_mix(s,track)
+    blocked()
+    nla.mute = True
+    assert delivery.original_audio(s)==track.sound
+    nla.mute = False
+    nla.strips[0].mute = True
+    assert delivery.original_audio(s)==track.sound
+    nla.strips[0].mute = False
     blocked()
     s.animation_data_clear()
     track.volume = 1

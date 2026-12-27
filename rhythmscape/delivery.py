@@ -224,6 +224,8 @@ def _mix_curves(animation):
 
     def clips(strips):
         for strip in strips:
+            if strip.mute:
+                continue
             if strip.type == 'META':
                 yield from clips(strip.strips)
             elif strip.type == 'CLIP':
@@ -231,7 +233,8 @@ def _mix_curves(animation):
 
     yield from action_curves(animation)
     for lane in animation.nla_tracks:
-        yield from clips(lane.strips)
+        if not lane.mute:
+            yield from clips(lane.strips)
 
 
 def _animated_mix(scene, track):
@@ -239,7 +242,8 @@ def _animated_mix(scene, track):
         return False
     paths = {track.path_from_id(prop) for prop in ('volume', 'pan', 'mute')}
     paths.add('audio_volume')
-    return any(curve.data_path in paths for curve in _mix_curves(scene.animation_data))
+    return any(curve.data_path in paths and not curve.mute
+               for curve in _mix_curves(scene.animation_data))
 
 
 def original_audio(scene, sw=False):

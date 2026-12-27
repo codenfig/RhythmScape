@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.46 Commercial Beta
+
+- Skip muted audio curves, drivers, NLA tracks and strips during resume checks while retaining current-value checks. Compare preview audio to direct export at matching times.
+
 ## 1.1.45 Commercial Beta
 
 - Detect animated soundtrack edits at neutral playhead values before resuming or assembling. Check master volume and test direct MP4 volume automation with decoded audio.
