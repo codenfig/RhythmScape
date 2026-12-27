@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.54 Commercial Beta
+
+- Keep competing operations disabled through direct MP4 verification. Explain busy states in English and Swahili and preserve export status, output path and cache identity during blocked previews.
+
 ## 1.1.53 Commercial Beta
 
 - Report preview frame progress and render ETA in the console. Separate preview callbacks from master export IDs. Exercise a driven 60-frame preview and check handler cleanup after simulated cancellation.

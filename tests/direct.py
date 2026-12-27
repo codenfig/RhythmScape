@@ -182,6 +182,20 @@ with tempfile.TemporaryDirectory() as folder:
             if mode=='cancel':direct.cancel(s)
             else:direct.complete(s)
             limit=time.monotonic()+10
+            if mode=='success':
+                assert direct.poll() and direct.summary(s)
+                saved = (s['rs_id'], r.filepath, opts.result, set(bpy.data.scenes))
+                for language, phrase in [('EN','verification'),('SW','uthibitishaji')]:
+                    opts.ui_language = language
+                    for name in ('preview','delivery','generate','analyze','export_video','change_location'):
+                        assert not getattr(bpy.ops.rhythmscape,name).poll(), name
+                    try:
+                        rs.studio.preview(s,sw=language=='SW')
+                    except ValueError as exc:
+                        assert phrase in str(exc), exc
+                    else:
+                        raise AssertionError('Preview during MP4 verification')
+                    assert saved == (s['rs_id'], r.filepath, opts.result, set(bpy.data.scenes))
             if mode=='changed':
                 assert direct.poll()
                 direct._job['proc'].wait(timeout=10)
@@ -190,6 +204,7 @@ with tempfile.TemporaryDirectory() as folder:
                 assert time.monotonic()<limit
                 time.sleep(.02)
         assert not direct.busy() and r.filepath==str(target)
+        assert bpy.ops.rhythmscape.preview.poll() and bpy.ops.rhythmscape.delivery.poll()
         if mode=='race':
             assert target.read_bytes()==b'keep'
             assert any(p.read_bytes()==out.read_bytes() for p in root.glob('RhythmScape-*/render.mp4'))

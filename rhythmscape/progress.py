@@ -72,3 +72,25 @@ def install(enable):
         reset()
         if bpy.app.timers.is_registered(refresh):
             bpy.app.timers.unregister(refresh)
+
+
+def wait_message(sw=False):
+    """A render can end before the direct export finishes checking its MP4."""
+    from . import direct
+    if direct.verifying():
+        return 'Subiri uthibitishaji wa MP4 ukamilike.' if sw else 'Wait for MP4 verification to finish.'
+    if direct.busy():
+        return 'Subiri uhamishaji wa MP4 ukamilike.' if sw else 'Wait for the current MP4 export.'
+    if bpy.app.is_job_running('RENDER'):
+        return 'Subiri uundaji wa video ukamilike.' if sw else 'Wait for the active render.'
+    return None
+
+
+class RequiresIdle:
+    @classmethod
+    def poll(cls, context):
+        message = wait_message(context.window_manager.rhythmscape.ui_language == 'SW')
+        if message:
+            cls.poll_message_set(message)
+            return False
+        return True

@@ -7,6 +7,7 @@ import tempfile
 
 import bpy
 from .pulse import ffmpeg
+from . import progress
 from .director import whisper_path
 
 
@@ -58,7 +59,7 @@ def checks(sw=False):
     return ' • '.join(lines)
 
 
-class CheckSetup(bpy.types.Operator):
+class CheckSetup(progress.RequiresIdle, bpy.types.Operator):
     bl_idname = 'rhythmscape.check_setup'
     bl_label = 'Check setup'
 
@@ -270,8 +271,9 @@ def _render_preview(draft, sw):
 
 
 def preview(source, sw=False, *, notices=None):
-    if bpy.app.is_job_running('RENDER'):
-        raise ValueError('Wait for the active render')
+    message = progress.wait_message(sw)
+    if message:
+        raise ValueError(message)
     output = Path(source['rs_output'])
     if not output.parent.is_dir():
         raise ValueError('Reconnect the output drive first')
@@ -405,7 +407,7 @@ def missing_preview(sw):
                       'Preview disappeared during saving. Try a different local folder.')
 
 
-class Preview(bpy.types.Operator):
+class Preview(progress.RequiresIdle, bpy.types.Operator):
     bl_idname='rhythmscape.preview'
     bl_label='Preview up to 2 seconds'
     bl_description='Render from the master playhead at up to 640 pixels. Blender waits for completion'

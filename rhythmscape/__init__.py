@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,53), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,54), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery, studio, progress, direct
@@ -249,9 +249,11 @@ def dimensions(o):
 
 def run_build(operator,ctx,action):
     opts=ctx.window_manager.rhythmscape
+    message = progress.wait_message(opts.ui_language == 'SW')
+    if message:
+        operator.report({'WARNING'}, message)
+        return {'CANCELLED'}
     try:
-        if direct.busy() or bpy.app.is_job_running('RENDER'):
-            raise ValueError("A render is already running")
         path=os.path.abspath(bpy.path.abspath(opts.song))
         if not os.path.isfile(path):
             raise ValueError("Select an audio file first")
@@ -290,14 +292,14 @@ def run_build(operator,ctx,action):
         return {'CANCELLED'}
 
 
-class Analyze(bpy.types.Operator):
+class Analyze(progress.RequiresIdle, bpy.types.Operator):
     bl_idname="rhythmscape.analyze"
     bl_label="Analyze music only"
     def execute(self,ctx):
         return run_build(self,ctx,'ANALYZE')
 
 
-class Export(bpy.types.Operator):
+class Export(progress.RequiresIdle, bpy.types.Operator):
     bl_idname="rhythmscape.export_video"
     bl_label="Create MP4"
     bl_description="Build a new project and start rendering to the selected MP4 file"
@@ -305,7 +307,7 @@ class Export(bpy.types.Operator):
         return run_build(self,ctx,'EXPORT')
 
 
-class Build(bpy.types.Operator):
+class Build(progress.RequiresIdle, bpy.types.Operator):
     bl_idname="rhythmscape.generate"
     bl_label="Build editable project"
     # Keep older scripts working without persisting their flags across invocations.
@@ -336,7 +338,7 @@ class ChooseTemplate(bpy.types.Operator):
         return {'FINISHED'}
 
 
-class ChangeLocation(bpy.types.Operator):
+class ChangeLocation(progress.RequiresIdle, bpy.types.Operator):
     bl_idname = "rhythmscape.change_location"
     bl_label = "Create location edit"
     bl_options = {'REGISTER', 'UNDO'}
@@ -430,6 +432,10 @@ class Panel(bpy.types.Panel):
             ui.label(text='Inathibitisha MP4' if sw else 'Verifying MP4')
             ui.progress(factor=verification[0],text=verification[1])
             ui.label(text=verification[2])
+        elif direct.busy():
+            import textwrap
+            for line in textwrap.wrap(progress.wait_message(sw),width=max(18,int(ctx.region.width/8))):
+                ui.label(text=line)
         elif o.result:
             import textwrap
             for line in textwrap.wrap(o.result,width=max(18,int(ctx.region.width/8))):

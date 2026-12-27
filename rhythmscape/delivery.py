@@ -295,7 +295,7 @@ def encode(scene, folder, out, sw=False):
     confirm_output(out, stamp, sw, cached=True)
 
 
-class Delivery(bpy.types.Operator):
+class Delivery(progress.RequiresIdle, bpy.types.Operator):
     bl_idname = 'rhythmscape.delivery'
     bl_label = 'Render or resume frames'
     finish: bpy.props.BoolProperty(default=False,options={'SKIP_SAVE','HIDDEN'})
@@ -304,9 +304,11 @@ class Delivery(bpy.types.Operator):
     def execute(self, ctx):
         s = ctx.scene
         sw = ctx.window_manager.rhythmscape.ui_language == "SW"
+        message = progress.wait_message(sw)
+        if message:
+            self.report({'WARNING'}, message)
+            return {'CANCELLED'}
         try:
-            if bpy.app.is_job_running('RENDER'):
-                raise ValueError('Subiri uundaji ukamilike' if sw else 'Wait for the active render')
             if self.fresh:
                 s['rs_id'] = str(uuid.uuid4())
                 self.report({'INFO'}, 'Hifadhi mpya ya fremu imechaguliwa. Hifadhi mradi kabla ya kuanza.' if sw else 'New cache selected. Save the project before rendering.')

@@ -11,6 +11,10 @@ from . import delivery, progress
 _job = {}
 
 
+def verifying():
+    return "proc" in _job
+
+
 def busy():
     return bool(_job)
 

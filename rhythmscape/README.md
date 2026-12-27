@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.53 Commercial Beta
+# RhythmScape Studio 1.1.54 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -282,3 +282,7 @@ Preview follows movie and concert strips inside meta groups. It respects group t
 Preview scales temporary concert render dimensions with the draft canvas. Position offsets on movies, concerts and enclosing groups scale together. Preview copies the active action to scale position and movie zoom keyframes. For driven, modified or NLA position and movie zoom curves, Preview samples the temporary scene at each output frame. This can add setup time for complex scenes. Check custom rigs on your target Blender version.
 
 Preview reports frame progress in the Blender system console after the first frame, every ten frames and at completion. Estimates cover rendering only, excluding setup and final MP4 checks. Preview remains synchronous.
+
+Wait for the saved-file confirmation before starting another export, preview or location edit. The controls stay disabled while the MP4 is being verified, even if Blender has finished rendering.
+
+Subiri uthibitisho wa kuhifadhi faili kabla ya kuanza kazi nyingine. Vitufe vitatumika tena baada ya ukaguzi wa MP4 kukamilika.
