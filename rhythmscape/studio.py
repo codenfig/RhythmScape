@@ -138,26 +138,26 @@ def validate_preview(movie, expected, audio, *, through=None, fps=30, sw=False):
     return native
 
 
+def _active_strips(group, start, stop):
+    """Yield visible timeline intervals clipped by every enclosing meta strip."""
+    strips = group.strips if hasattr(group, 'strips') else group.sequences
+    for strip in strips:
+        if strip.mute or group.channels[strip.channel].mute:
+            continue
+        first = max(start, strip.frame_final_start)
+        end = min(stop, strip.frame_final_end)
+        if first >= end:
+            continue
+        if strip.type == 'META':
+            yield from _active_strips(strip, first, end)
+        else:
+            yield strip, end
+
+
 def audio_through(editor, start, stop):
     """Required audio extent from preview start, with exclusive strip ends."""
-    def last_end(group, left, right):
-        latest = start
-        strips = group.strips if hasattr(group, 'strips') else group.sequences
-        for strip in strips:
-            if strip.type not in {'SOUND', 'META'} or strip.mute:
-                continue
-            if group.channels[strip.channel].mute:
-                continue
-            first = max(left, strip.frame_final_start)
-            end = min(right, strip.frame_final_end)
-            if first >= end:
-                continue
-            if strip.type == 'META':
-                end = last_end(strip, first, end)
-            latest = max(latest, end)
-        return latest
-
-    return last_end(editor, start, stop) - start
+    return max((end - start for strip, end in _active_strips(editor, start, stop)
+                if strip.type == 'SOUND'), default=0)
 
 
 def preview(source, sw=False, *, notices=None):
@@ -172,7 +172,6 @@ def preview(source, sw=False, *, notices=None):
         copies.append(draft)
         draft.name='RhythmScape preview'
         editor=draft.sequence_editor
-        strips=editor.strips if hasattr(editor,'strips') else editor.sequences
         start=max(source.frame_start,min(source.frame_current,source.frame_end))
         draft.use_preview_range=False
         draft.frame_start=start
@@ -181,10 +180,10 @@ def preview(source, sw=False, *, notices=None):
         # Scene strips have an exclusive end. A return cut can reuse the
         # same isolated scene at a different point on the master timeline.
         concerts = {}
+        strips = [strip for strip, _ in _active_strips(editor, start, draft.frame_end+1)
+                  if strip.type in {'SCENE', 'MOVIE'}]
         for strip in strips:
-            if strip.type != 'SCENE' or not strip.scene or strip.mute:
-                continue
-            if strip.frame_final_end <= start or strip.frame_final_start > draft.frame_end:
+            if strip.type != 'SCENE' or not strip.scene:
                 continue
             original = strip.scene
             if original not in concerts:

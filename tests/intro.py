@@ -119,3 +119,42 @@ with tempfile.TemporaryDirectory() as tmp:
         audio = array('h',ff('-i',movie,'-ac','1','-ar','48000','-f','s16le','-'))
         onset = next(i for i,v in enumerate(audio) if abs(v)>1000)
         assert abs(onset-48000)<800, onset
+
+    # Group both shots and inspect the temporary scene during rendering.
+    group = cuts.new_meta('Shots',3,1)
+    opening = cuts['Opening flight']
+    live = cuts['Live festival']
+    opening.move_to_meta(group)
+    live.move_to_meta(group)
+    # Recalculate the new meta strip from its children before trimming.
+    live.frame_final_end = 34
+    group.frame_final_duration = 33
+    assert group.frame_offset_end == 0
+    master.frame_set(26)
+    original_scale = opening.transform.scale_x
+    concert.eevee.taa_render_samples = 16
+    seen = []
+    def observe(draft,*args):
+        if draft.name.startswith('RhythmScape preview') and draft.sequence_editor:
+            nested = rs.strips(rs.strips(draft.sequence_editor)['Shots'])
+            child = nested['Live festival'].scene
+            seen.append((child != concert,child.eevee.taa_render_samples,
+                         nested['Opening flight'].transform.scale_x))
+    before = set(bpy.data.scenes)
+    bpy.app.handlers.render_pre.append(observe)
+    try:
+        grouped = rs.studio.preview(master)
+    finally:
+        bpy.app.handlers.render_pre.remove(observe)
+    assert seen and all(item == (True,1,original_scale/2) for item in seen),seen
+    assert before == set(bpy.data.scenes)
+    assert opening.transform.scale_x == original_scale and live.scene == concert
+    assert concert.eevee.taa_render_samples == 16
+    frames = ff('-i',grouped,'-vf','scale=32:18','-pix_fmt','rgb24','-f','rawvideo','-')
+    assert len(frames)==8*32*18*3
+    for i in range(8):
+        row = frames[(18*i+9)*96:(18*i+10)*96]
+        if i < 5:
+            assert max(row[:24]+row[-24:])<30 and row[48]>180, row
+        else:
+            assert row[49]>150, row

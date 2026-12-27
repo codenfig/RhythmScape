@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.49 • Linux Blender 4.3.2 passed 24/24 extracted suites after correcting test group timing. Installer rollback passed. Eight grouped frames checked for draft isolation, scale, color and cleanup using CPU Cycles diagnostic color. Next verify grouped preview offsets and transformed shots with nonzero translation. Native Blender 4.5 actions and EEVEE, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.48 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Preview detected nested 880 Hz tone and required 17 of 27 frames after trimming. Next test preview scaling and scene isolation for movie and concert strips inside meta groups. Native Blender 4.5 actions and EEVEE, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.47 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Direct MP4 preserved nested 880 Hz tone with 440 Hz channel muted. Next verify preview validation detects nested audio and handles muted channels. Native Blender 4.5 actions and EEVEE, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

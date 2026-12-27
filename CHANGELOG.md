@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.49 Commercial Beta
+
+- Scale grouped movies and isolate grouped concerts during preview. Share trim and mute handling with audio validation. Inspect temporary render settings and decode the grouped cut in tests.
+
 ## 1.1.48 Commercial Beta
 
 - Validate preview audio through active sound inside trimmed meta strips. Respect channel and strip mutes at each level. Test the decoded preview tone and exclusive cut boundaries.
