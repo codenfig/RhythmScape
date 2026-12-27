@@ -251,6 +251,13 @@ def original_audio(scene, sw=False):
     strips = editor.strips if hasattr(editor,'strips') else getattr(editor, "sequences", ())
     audio = [s for s in (strips or ()) if s.type == 'SOUND']
     track = audio[0] if len(audio) == 1 else None
+    if track and editor.channels[track.channel].mute:
+        raise ValueError("Washa kituo cha sauti au hamisha video moja kwa moja." if sw else
+                         "Unmute the soundtrack channel or export directly.")
+    all_strips = editor.strips_all if hasattr(editor, "strips_all") else getattr(editor, "sequences_all", ())
+    if sum(strip.type == "SOUND" for strip in all_strips) > len(audio):
+        raise ValueError("Hamisha video moja kwa moja ili kuhifadhi sauti ndani ya vikundi." if sw else
+                         "For audio inside meta strips, export directly to preserve the mix.")
     if (not track or track.mute or track.frame_start != 1 or not track.sound
             or not track.sound.packed_file or track.frame_offset_start
             or track.frame_offset_end or track.volume != 1 or track.pan != 0

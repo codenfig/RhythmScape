@@ -47,6 +47,31 @@ with tempfile.TemporaryDirectory() as folder:
             assert 'export directly' in str(exc)
         else:
             raise AssertionError('Animated mix accepted at neutral playhead')
+    channel = s.sequence_editor.channels[track.channel]
+    channel.mute = True
+    blocked()
+    channel.mute = False
+    assert delivery.original_audio(s)==track.sound
+    meta = seq.new_meta('Additional mix',3,1)
+    alt = root/'additional.wav'
+    subprocess.check_call(['ffmpeg','-v','error','-f','lavfi','-i',
+                           'sine=frequency=880:duration=1',str(alt)])
+    second = seq.new_sound('Second track',str(alt),4,1)
+    second.move_to_meta(meta)
+    meta.frame_final_duration = 30
+    blocked()
+    channel.mute = True
+    nested = root/'nested.mp4'
+    r.filepath = str(nested)
+    direct.start(s,opts)
+    audio = array('h',subprocess.check_output(['ffmpeg','-v','error','-i',str(nested),
+                 '-ac','1','-ar','48000','-f','s16le','-']))
+    import numpy as np
+    spectrum = abs(np.fft.rfft(audio[4800:28800]))
+    assert spectrum[440] > 100000 and spectrum[440] > 20*spectrum[220], spectrum.argmax()
+    channel.mute = False
+    seq.remove(meta)
+    assert delivery.original_audio(s)==track.sound
 
     driver = track.driver_add('pan')
     driver.driver.expression = '0.0'

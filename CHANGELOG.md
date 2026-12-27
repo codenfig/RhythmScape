@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.47 Commercial Beta
+
+- Prevent resume and assembly from restoring a muted channel or dropping nested sound strips. Add English and Swahili guidance and decode a direct export to verify the active tone.
+
 ## 1.1.46 Commercial Beta
 
 - Skip muted audio curves, drivers, NLA tracks and strips during resume checks while retaining current-value checks. Compare preview audio to direct export at matching times.
