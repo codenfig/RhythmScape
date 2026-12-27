@@ -148,10 +148,9 @@ def _active_strips(group, start, stop):
         end = min(stop, strip.frame_final_end)
         if first >= end:
             continue
+        yield strip, end
         if strip.type == 'META':
             yield from _active_strips(strip, first, end)
-        else:
-            yield strip, end
 
 
 def audio_through(editor, start, stop):
@@ -181,7 +180,7 @@ def preview(source, sw=False, *, notices=None):
         # same isolated scene at a different point on the master timeline.
         concerts = {}
         strips = [strip for strip, _ in _active_strips(editor, start, draft.frame_end+1)
-                  if strip.type in {'SCENE', 'MOVIE'}]
+                  if strip.type in {'SCENE', 'MOVIE', 'META'}]
         for strip in strips:
             if strip.type != 'SCENE' or not strip.scene:
                 continue
@@ -195,16 +194,21 @@ def preview(source, sw=False, *, notices=None):
             strip.scene = concerts[original]
         r=draft.render
         scale=min(1,640/max(r.resolution_x,r.resolution_y))
-        # Movie transforms use output pixels. Resize only the isolated draft.
+        # Offsets are output pixels at every level. Movie textures also
+        # retain their source dimensions when the preview canvas shrinks.
         for strip in strips:
-            if strip.type == "MOVIE" and scale < 1:
-                transform = strip.transform
+            transform = strip.transform
+            if strip.type == "MOVIE":
                 transform.scale_x *= scale
                 transform.scale_y *= scale
-                transform.offset_x *= scale
-                transform.offset_y *= scale
-        r.resolution_x=max(4,2*round(r.resolution_x*scale/2))
-        r.resolution_y=max(4,2*round(r.resolution_y*scale/2))
+            transform.offset_x *= scale
+            transform.offset_y *= scale
+        # Scene strips render at their own resolution. Keep the source-to-canvas
+        # ratio intact and avoid rendering full-size concerts for small previews.
+        for scene in copies:
+            settings = scene.render
+            settings.resolution_x = max(4, 2*round(settings.resolution_x*scale/2))
+            settings.resolution_y = max(4, 2*round(settings.resolution_y*scale/2))
         r.resolution_percentage=100
         r.image_settings.file_format='FFMPEG'
         r.ffmpeg.format='MPEG4'

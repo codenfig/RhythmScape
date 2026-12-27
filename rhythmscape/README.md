@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.49 Commercial Beta
+# RhythmScape Studio 1.1.50 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -278,3 +278,5 @@ Use direct export for muted soundtrack channels or audio grouped inside meta str
 Preview checks audio duration through the last active sound strip in the preview range, including sound inside trimmed meta strips. Muted strips, groups and channels do not extend that requirement. Duration checks cannot detect silence within an audio stream.
 
 Preview follows movie and concert strips inside meta groups. It respects group trims and mutes, scales movies on the draft and reuses a temporary concert copy for repeated shots.
+
+Preview scales temporary concert render dimensions with the draft canvas. Static position offsets on movies, concerts and enclosing groups scale together. Check animated transforms against a full render.

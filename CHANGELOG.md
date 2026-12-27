@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.50 Commercial Beta
+
+- Scale temporary concert render dimensions with the preview. Preserve static offsets on grouped movies, scenes and parent groups. Compare decoded shot boundaries to a full-size reference at the cut.
+
 ## 1.1.49 Commercial Beta
 
 - Scale grouped movies and isolate grouped concerts during preview. Share trim and mute handling with audio validation. Inspect temporary render settings and decode the grouped cut in tests.

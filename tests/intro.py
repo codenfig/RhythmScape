@@ -138,7 +138,7 @@ with tempfile.TemporaryDirectory() as tmp:
         if draft.name.startswith('RhythmScape preview') and draft.sequence_editor:
             nested = rs.strips(rs.strips(draft.sequence_editor)['Shots'])
             child = nested['Live festival'].scene
-            seen.append((child != concert,child.eevee.taa_render_samples,
+            seen.append((child != concert,child.render.resolution_x,child.eevee.taa_render_samples,
                          nested['Opening flight'].transform.scale_x))
     before = set(bpy.data.scenes)
     bpy.app.handlers.render_pre.append(observe)
@@ -146,10 +146,11 @@ with tempfile.TemporaryDirectory() as tmp:
         grouped = rs.studio.preview(master)
     finally:
         bpy.app.handlers.render_pre.remove(observe)
-    assert seen and all(item == (True,1,original_scale/2) for item in seen),seen
+    assert seen and all(item == (True,640,1,original_scale/2) for item in seen),seen
     assert before == set(bpy.data.scenes)
     assert opening.transform.scale_x == original_scale and live.scene == concert
     assert concert.eevee.taa_render_samples == 16
+    assert concert.render.resolution_x == 1280
     frames = ff('-i',grouped,'-vf','scale=32:18','-pix_fmt','rgb24','-f','rawvideo','-')
     assert len(frames)==8*32*18*3
     for i in range(8):
@@ -158,3 +159,30 @@ with tempfile.TemporaryDirectory() as tmp:
             assert max(row[:24]+row[-24:])<30 and row[48]>180, row
         else:
             assert row[49]>150, row
+
+    # Compare translated shots against the full-size master, including group offsets.
+    import numpy as np
+    group.transform.offset_x = 80
+    opening.transform.offset_x = 120
+    live.transform.offset_y = 120
+    master.frame_start = 30
+    master.frame_end = 31
+    master.frame_set(30)
+    full = folder/'offset-reference.mp4'
+    master.render.image_settings.file_format = 'FFMPEG'
+    master.render.filepath = str(full)
+    master.render.use_overwrite = True
+    bpy.ops.render.render(animation=True,scene=master.name)
+    master.frame_set(30)
+    translated = rs.studio.preview(master)
+    def bounds(path):
+        raw = ff('-i',path,'-vf','scale=320:180','-pix_fmt','rgb24','-f','rawvideo','-')
+        images = np.frombuffer(raw,dtype=np.uint8).reshape(2,180,320,3)
+        boxes = []
+        for index,image in enumerate(images):
+            y,x = np.where(image[:,:,index]>140)
+            boxes.append((x.min(),y.min(),x.max(),y.max()))
+        return np.array(boxes)
+    reference, draft = bounds(full), bounds(translated)
+    assert np.max(np.abs(reference-draft))<=2,(reference,draft)
+    assert (group.transform.offset_x, opening.transform.offset_x, live.transform.offset_y)==(80,120,120)

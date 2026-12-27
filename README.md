@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.49 Commercial Beta
+# RhythmScape Studio 1.1.50 Commercial Beta
 
-[Download RhythmScape Full 1.1.49 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.49.zip)
+[Download RhythmScape Full 1.1.50 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.50.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -277,3 +277,5 @@ Use direct export for muted soundtrack channels or audio grouped inside meta str
 Preview checks audio duration through the last active sound strip in the preview range, including sound inside trimmed meta strips. Muted strips, groups and channels do not extend that requirement. Duration checks cannot detect silence within an audio stream.
 
 Preview follows movie and concert strips inside meta groups. It respects group trims and mutes, scales movies on the draft and reuses a temporary concert copy for repeated shots.
+
+Preview scales temporary concert render dimensions with the draft canvas. Static position offsets on movies, concerts and enclosing groups scale together. Check animated transforms against a full render.
