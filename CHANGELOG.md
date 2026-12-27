@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.51 Commercial Beta
+
+- Scale active-action position and movie zoom keyframes on a temporary preview action. Compare six decoded frames with a full render and check source keys, handles and cleanup after success or cancellation.
+
 ## 1.1.50 Commercial Beta
 
 - Scale temporary concert render dimensions with the preview. Preserve static offsets on grouped movies, scenes and parent groups. Compare decoded shot boundaries to a full-size reference at the cut.

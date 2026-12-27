@@ -177,12 +177,52 @@ with tempfile.TemporaryDirectory() as tmp:
     translated = rs.studio.preview(master)
     def bounds(path):
         raw = ff('-i',path,'-vf','scale=320:180','-pix_fmt','rgb24','-f','rawvideo','-')
-        images = np.frombuffer(raw,dtype=np.uint8).reshape(2,180,320,3)
+        images = np.frombuffer(raw,dtype=np.uint8).reshape(-1,180,320,3)
         boxes = []
         for index,image in enumerate(images):
-            y,x = np.where(image[:,:,index]>140)
+            y,x = np.where(image[:,:,int(index>=len(images)//2)]>140)
             boxes.append((x.min(),y.min(),x.max(),y.max()))
         return np.array(boxes)
     reference, draft = bounds(full), bounds(translated)
     assert np.max(np.abs(reference-draft))<=2,(reference,draft)
     assert (group.transform.offset_x, opening.transform.offset_x, live.transform.offset_y)==(80,120,120)
+
+    # Animated group translation, movie zoom and concert movement.
+    for frame,dx,zoom,dy in [(27,-120,.65,40),(33,120,1.35,200)]:
+        for transform,prop,value in [(group.transform,'offset_x',dx),
+                                     (opening.transform,'scale_x',zoom),
+                                     (live.transform,'offset_y',dy)]:
+            setattr(transform,prop,value)
+            transform.keyframe_insert(data_path=prop,frame=frame)
+    master.frame_start,master.frame_end = 28,33
+    master.frame_set(28)
+    animated = folder/'animated-reference.mp4'
+    master.render.filepath = str(animated)
+    bpy.ops.render.render(animation=True,scene=master.name)
+    master.frame_set(28)
+    original = master.animation_data.action
+    def keys():
+        return [(tuple(k.co),tuple(k.handle_left),tuple(k.handle_right))
+                for c in original.fcurves for k in c.keyframe_points]
+    saved = keys()
+    actions = set(bpy.data.actions)
+    motion = rs.studio.preview(master)
+    assert master.animation_data.action==original and saved==keys()
+    assert set(bpy.data.actions)==actions
+    reference, draft = bounds(animated), bounds(motion)
+    assert len(reference)==6 and len(draft)==6
+    assert np.max(np.abs(reference-draft))<=2,(reference,draft)
+
+    # An interrupted preview must release the temporary action too.
+    from unittest.mock import patch
+    with patch.object(rs.studio, 'bpy', SimpleNamespace(
+            app=bpy.app, data=bpy.data, ops=SimpleNamespace(render=SimpleNamespace(
+                render=lambda *args,**kwargs: {'CANCELLED'})))):
+        try:
+            rs.studio.preview(master)
+        except ValueError as exc:
+            assert 'CANCELLED' in str(exc), exc
+        else:
+            raise AssertionError('Cancelled preview succeeded')
+    assert set(bpy.data.actions)==actions and set(bpy.data.scenes)==before
+    assert master.animation_data.action==original and saved==keys()

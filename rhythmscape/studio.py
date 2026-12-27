@@ -159,6 +159,53 @@ def audio_through(editor, start, stop):
                 if strip.type == 'SOUND'), default=0)
 
 
+def _strip_curves(animation):
+    action = animation.action
+    slot = getattr(animation, 'action_slot', None)
+    if slot and getattr(action, 'is_action_layered', False):
+        for layer in action.layers:
+            for strip in layer.strips:
+                bag = strip.channelbag(slot)
+                if bag:
+                    yield from bag.fcurves
+    else:
+        yield from action.fcurves
+
+
+def _scale_animation(draft, strips, scale, temporary):
+    animation = draft.animation_data
+    if scale == 1 or not animation or not animation.action:
+        return
+    paths = set()
+    for strip in strips:
+        props = ['offset_x', 'offset_y']
+        if strip.type == 'MOVIE':
+            props.extend(('scale_x', 'scale_y'))
+        paths.update(strip.transform.path_from_id(prop) for prop in props)
+    if not any(c.data_path in paths for c in _strip_curves(animation)):
+        return
+
+    # Scene.copy shares actions. Edit only an isolated copy of the active slot.
+    slot = getattr(animation, 'action_slot', None)
+    action = animation.action.copy()
+    temporary.append(action)
+    action.use_fake_user = False
+    animation.action = action
+    if slot:
+        animation.action_slot = next(s for s in action.slots if s.identifier == slot.identifier)
+    for curve in _strip_curves(animation):
+        if curve.data_path not in paths:
+            continue
+        for key in curve.keyframe_points:
+            left, right = key.handle_left.y, key.handle_right.y
+            key.co.y *= scale
+            key.handle_left.y = left * scale
+            key.handle_right.y = right * scale
+        for point in curve.sampled_points:
+            point.co.y *= scale
+        curve.update()
+
+
 def preview(source, sw=False, *, notices=None):
     if bpy.app.is_job_running('RENDER'):
         raise ValueError('Wait for the active render')
@@ -166,6 +213,7 @@ def preview(source, sw=False, *, notices=None):
     if not output.parent.is_dir():
         raise ValueError('Reconnect the output drive first')
     copies=[]
+    temporary_actions=[]
     try:
         draft=source.copy()
         copies.append(draft)
@@ -194,6 +242,7 @@ def preview(source, sw=False, *, notices=None):
             strip.scene = concerts[original]
         r=draft.render
         scale=min(1,640/max(r.resolution_x,r.resolution_y))
+        _scale_animation(draft, strips, scale, temporary_actions)
         # Offsets are output pixels at every level. Movie textures also
         # retain their source dimensions when the preview canvas shrinks.
         for strip in strips:
@@ -245,6 +294,9 @@ def preview(source, sw=False, *, notices=None):
     finally:
         for scene in copies:
             bpy.data.scenes.remove(scene)
+        for action in temporary_actions:
+            if not action.users:
+                bpy.data.actions.remove(action)
     if not confirm_preview(target, stamp, sw):
         raise missing_preview(sw)
     return target
