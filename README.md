@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.52 Commercial Beta
+# RhythmScape Studio 1.1.53 Commercial Beta
 
-[Download RhythmScape Full 1.1.52 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.52.zip)
+[Download RhythmScape Full 1.1.53 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.53.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -279,3 +279,5 @@ Preview checks audio duration through the last active sound strip in the preview
 Preview follows movie and concert strips inside meta groups. It respects group trims and mutes, scales movies on the draft and reuses a temporary concert copy for repeated shots.
 
 Preview scales temporary concert render dimensions with the draft canvas. Position offsets on movies, concerts and enclosing groups scale together. Preview copies the active action to scale position and movie zoom keyframes. For driven, modified or NLA position and movie zoom curves, Preview samples the temporary scene at each output frame. This can add setup time for complex scenes. Check custom rigs on your target Blender version.
+
+Preview reports frame progress in the Blender system console after the first frame, every ten frames and at completion. Estimates cover rendering only, excluding setup and final MP4 checks. Preview remains synchronous.

@@ -237,6 +237,38 @@ def _scale_animation(draft, strips, scale, temporary):
         curve.update()
 
 
+def _render_preview(draft, sw):
+    """Keep render callbacks independent of the UI and the master export job."""
+    from time import monotonic
+    from .progress import eta
+    started = monotonic()
+    total = draft.frame_end - draft.frame_start + 1
+    label = 'Onyesho' if sw else 'Preview'
+    last = 0
+
+    def report(scene, *_):
+        nonlocal last
+        if scene != draft:
+            return
+        done = scene.frame_current - scene.frame_start + 1
+        if done <= last or (done not in (1, total) and done % 10):
+            return
+        last = done
+        elapsed = monotonic() - started
+        timing = f'{elapsed:.2f} s'
+        if 1 < done < total:
+            timing = eta(elapsed * (total-done)/done, sw)
+        print(f'RhythmScape {label} {done}/{total} • {timing}', flush=True)
+
+    handlers = bpy.app.handlers.render_post
+    handlers.append(report)
+    try:
+        return bpy.ops.render.render('EXEC_DEFAULT', animation=True, scene=draft.name)
+    finally:
+        if report in handlers:
+            handlers.remove(report)
+
+
 def preview(source, sw=False, *, notices=None):
     if bpy.app.is_job_running('RENDER'):
         raise ValueError('Wait for the active render')
@@ -249,6 +281,9 @@ def preview(source, sw=False, *, notices=None):
         draft=source.copy()
         copies.append(draft)
         draft.name='RhythmScape preview'
+        # A copied job ID would let preview callbacks finish a pending export.
+        if 'rs_id' in draft:
+            del draft['rs_id']
         editor=draft.sequence_editor
         start=max(source.frame_start,min(source.frame_current,source.frame_end))
         draft.use_preview_range=False
@@ -304,7 +339,7 @@ def preview(source, sw=False, *, notices=None):
                     for scene in copies:
                         scene.render.threads_mode='FIXED'
                         scene.render.threads=1
-                result=bpy.ops.render.render('EXEC_DEFAULT',animation=True,scene=draft.name)
+                result=_render_preview(draft, sw)
                 if 'FINISHED' not in result:
                     message='Onyesho halikukamilika' if sw else 'Preview did not finish'
                     raise ValueError(message+' ('+', '.join(sorted(result))+')')

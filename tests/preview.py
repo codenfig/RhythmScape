@@ -23,7 +23,40 @@ with tempfile.TemporaryDirectory() as temp:
     seq.new_sound('audio',str(audio),2,1).sound.pack()
     s['rs_output']=str(out)
     original=s.render.filepath
-    draft=rs.studio.preview(s)
+    from time import monotonic
+    from contextlib import redirect_stdout
+    from io import StringIO
+    group = seq.new_meta('Motion',3,1)
+    seq['color'].move_to_meta(group)
+    group.frame_final_duration = 100
+    driver = group.transform.driver_add('offset_x')
+    driver.driver.expression = 'frame * 2'
+    s['rs_id'] = 'preview-test'
+    handlers = list(bpy.app.handlers.render_post)
+    started = monotonic()
+    log = StringIO()
+    with redirect_stdout(log):
+        draft=rs.studio.preview(s)
+    print('PASS 60-frame driven preview seconds',monotonic()-started,log.getvalue())
+    assert 'Preview 10/60 • ETA' in log.getvalue() and 'Preview 60/60' in log.getvalue()
+    assert list(bpy.app.handlers.render_post)==handlers
+
+    def interrupt(*args,scene,**kwargs):
+        copy = bpy.data.scenes[scene]
+        assert 'rs_id' not in copy
+        assert len(bpy.app.handlers.render_post)==len(handlers)+1
+        return {'CANCELLED'}
+    from types import SimpleNamespace
+    api=SimpleNamespace(app=bpy.app,data=bpy.data,context=bpy.context,
+                        ops=SimpleNamespace(render=SimpleNamespace(render=interrupt)))
+    with patch.object(rs.studio,'bpy',api):
+        try:rs.studio.preview(s,sw=True)
+        except ValueError as exc:assert 'Onyesho' in str(exc)
+        else:raise AssertionError('Cancellation ignored')
+    assert list(bpy.app.handlers.render_post)==handlers
+    assert s['rs_id']=='preview-test' and driver.driver.expression=='frame * 2'
+    assert list(Path(temp).glob('final-preview-*'))==[draft]
+    group.transform.driver_remove('offset_x')
     info=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',str(draft)]))
     v,a=info['streams']
     assert (v['width'],v['height'],v['nb_frames'],a['codec_name'])==(360,640,'60','aac')

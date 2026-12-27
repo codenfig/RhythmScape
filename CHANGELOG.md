@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.53 Commercial Beta
+
+- Report preview frame progress and render ETA in the console. Separate preview callbacks from master export IDs. Exercise a driven 60-frame preview and check handler cleanup after simulated cancellation.
+
 ## 1.1.52 Commercial Beta
 
 - Evaluate driven, modified and NLA strip transforms on a temporary preview scene. Check a six-frame grouped cut against full-size output and verify source animation preservation.
