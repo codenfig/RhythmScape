@@ -227,6 +227,42 @@ with tempfile.TemporaryDirectory() as folder:
             assert str(retained) in opts.result and retained.read_bytes()==out.read_bytes()
             assert list(retained.parent.iterdir())==[retained]
             if mode=='stall': assert 'umekwama' in opts.result
+            assert direct.retained(s)['movie']==retained
+            if mode=='stall':
+                target.write_bytes(b'peer')
+                try:
+                    direct.retry(s,opts)
+                except ValueError:
+                    assert target.read_bytes()==b'peer' and not direct.busy()
+                else:
+                    raise AssertionError('Occupied output accepted')
+                target.unlink()
+                with patch.object(direct,'bpy', SimpleNamespace(app=api.app)):
+                    direct.retry(s,opts)
+                    assert direct.poll()
+                    target.write_bytes(b'late peer')
+                    while direct.poll():
+                        assert time.monotonic()<limit
+                        time.sleep(.02)
+                    assert target.read_bytes()==b'late peer' and retained.exists()
+                    target.unlink()
+                    direct.retry(s,opts)
+                    assert direct.poll()
+                    while direct.poll():
+                        assert time.monotonic()<limit
+                        time.sleep(.02)
+                assert not direct.retained(s) and not direct.busy()
+                assert target.read_bytes()==out.read_bytes() and not retained.exists()
+                assert not list(root.glob('RhythmScape-check-*'))
+            else:
+                retained.write_bytes(b'changed')
+                try:
+                    direct.retry(s,opts)
+                except ValueError as exc:
+                    assert 'imebadilika' in str(exc)
+                else:
+                    raise AssertionError('Changed file accepted')
+                assert not target.exists() and not direct.busy()
         elif mode=='race':
             assert target.read_bytes()==b'keep'
             assert any(p.read_bytes()==out.read_bytes() for p in root.glob('RhythmScape-*/render.mp4'))

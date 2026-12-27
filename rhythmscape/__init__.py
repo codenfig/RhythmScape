@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,55), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,56), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery, studio, progress, direct
@@ -440,6 +440,12 @@ class Panel(bpy.types.Panel):
             import textwrap
             for line in textwrap.wrap(o.result,width=max(18,int(ctx.region.width/8))):
                 ui.label(text=line)
+        recovery = direct.retained(ctx.scene)
+        if recovery and not direct.busy():
+            box = ui.box()
+            box.label(text=recovery['out'].name, icon='FILE_MOVIE')
+            box.operator(direct.Retry.bl_idname, text='Kagua MP4 tena bila kuunda upya' if sw
+                         else direct.Retry.bl_label, icon='FILE_REFRESH')
         ui.separator()
 
         def expand(key):
@@ -508,7 +514,7 @@ class Panel(bpy.types.Panel):
             box.operator(delivery.Delivery.bl_idname,text=tr('New cache after edits')).fresh=True
 
 
-classes = (Settings,ChangeLocation,ChooseTemplate,Analyze,Export,Build,delivery.Delivery,studio.CheckSetup,studio.Preview,Panel)
+classes = (Settings,direct.Retry,ChangeLocation,ChooseTemplate,Analyze,Export,Build,delivery.Delivery,studio.CheckSetup,studio.Preview,Panel)
 def register():
     global _thumbs
     if BUNDLED and not bpy.app.background:

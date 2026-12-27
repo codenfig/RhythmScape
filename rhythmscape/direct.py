@@ -9,6 +9,48 @@ import bpy
 from . import delivery, progress
 
 _job = {}
+_retained = {}
+
+
+def retained(scene):
+    item = _retained.get(scene.session_uid)
+    if item and item['id'] == scene.get('rs_id'):
+        return item
+
+
+def retry(scene, opts):
+    sw = opts.ui_language == 'SW'
+    message = progress.wait_message(sw)
+    if message:
+        raise ValueError(message)
+    item = retained(scene)
+    if not item or not delivery.matches_movie(item['movie'], item['stamp']):
+        raise ValueError('Video imebadilika au haipo.' if sw else 'Retained render changed or disappeared.')
+    if os.path.lexists(item['out']):
+        raise ValueError('Faili tayari ipo. Hamisha faili hiyo kabla ya kujaribu tena.' if sw else
+                         'Output already exists. Move it before retrying.')
+    delivery.validate_output(item['out'])
+    scratch = Path(tempfile.mkdtemp(prefix='RhythmScape-check-', dir=item['out'].parent))
+    _job.update(item, master=scene, opts=opts, sw=sw, status='done', scratch=scratch)
+    try:
+        opts.result = _message('Rechecking MP4…', 'Inakagua MP4 tena…')
+        bpy.app.timers.register(poll, first_interval=.1)
+    except Exception:
+        reset()
+        raise
+
+
+class Retry(progress.RequiresIdle, bpy.types.Operator):
+    bl_idname = 'rhythmscape.retry_verification'
+    bl_label = 'Recheck MP4 without rendering'
+
+    def execute(self, ctx):
+        try:
+            retry(ctx.scene, ctx.window_manager.rhythmscape)
+        except (OSError, ValueError, RuntimeError) as exc:
+            self.report({'ERROR'}, str(exc))
+            return {'CANCELLED'}
+        return {'FINISHED'}
 
 
 def verifying():
@@ -37,6 +79,8 @@ def _message(en, sw):
 
 
 def _restore():
+    if 'scratch' in _job:
+        return
     try:
         render = _job['master'].render
         if render.filepath == str(_job['movie']):
@@ -81,7 +125,7 @@ def reset(*_):
             proc.wait(timeout=1)
         except (OSError, subprocess.TimeoutExpired) as exc:
             print('RhythmScape verifier cleanup:', exc)
-    folder = _job['movie'].parent
+    folder = _job.get('scratch', _job['movie'].parent)
     _job.clear()
     for path in (folder/'check.pcm', folder/'check.framecrc', folder/'progress'):
         try:
@@ -107,6 +151,12 @@ def _publish():
                                   'Imeshindikana kuhifadhi. MP4 iliyothibitishwa ipo ') + str(movie)) from exc
     movie.unlink()
     delivery.confirm_output(out, _job['stamp'], _job['sw'], cached=False)
+    _retained.pop(_job['master'].session_uid, None)
+    if 'scratch' in _job:
+        try:
+            movie.parent.rmdir()
+        except OSError:
+            pass
     _job['opts'].result = _message('Saved ', 'Imehifadhiwa ') + str(out)
 
 
@@ -178,7 +228,8 @@ def poll():
     try:
         movie = _job['movie']
         pcm = _job.get('audio_check')
-        log = movie.parent/'progress'
+        folder = _job.get('scratch', movie.parent)
+        log = folder/'progress'
         proc = _job.get('proc')
         if proc is None:
             if bpy.app.is_job_running('RENDER'):
@@ -187,8 +238,12 @@ def poll():
                 if time.monotonic() < _job['deadline']:
                     return .3
                 raise ValueError(_message('Render stopped without confirmation.', 'Uundaji umesimama bila uthibitisho.'))
-            _ready()
-            pcm = _job['audio_check'] = delivery.audio_check_path(movie.parent)
+            if 'scratch' in _job:
+                if not delivery.matches_movie(movie, _job['stamp']):
+                    raise ValueError(_message('Retained render changed.', 'Video imebadilika.'))
+            else:
+                _ready()
+            pcm = _job['audio_check'] = delivery.audio_check_path(folder)
             _job['since'] = time.monotonic()
             with log.open('wb') as stream:
                 _job['proc'] = subprocess.Popen(delivery.verification_command(movie, pcm),
@@ -206,6 +261,8 @@ def poll():
             message = str(exc)
             if ('stamp' in _job and not _job.get('verified')
                     and delivery.matches_movie(movie, _job['stamp'])):
+                _retained[_job['master'].session_uid] = {
+                    k: _job[k] for k in ('id', 'frames', 'out', 'movie', 'stamp')}
                 message += _message(' Unverified render retained at ',
                                     ' Video ambayo haijathibitishwa ipo ') + str(movie)
             _job['opts'].result = message
@@ -243,10 +300,15 @@ def start(master, opts):
     reset()
 
 
+def _unload(*_):
+    _retained.clear()
+    reset()
+
+
 def install(enable):
     handlers = bpy.app.handlers
     for events, fn in ((handlers.render_complete, complete), (handlers.render_cancel, cancel),
-                       (handlers.load_pre, reset), (handlers.save_pre, before_save),
+                       (handlers.load_pre, _unload), (handlers.save_pre, before_save),
                        (handlers.save_post, after_save), (handlers.save_post_fail, after_save)):
         if enable and fn not in events:
             events.append(handlers.persistent(fn))
@@ -255,4 +317,4 @@ def install(enable):
     if not enable:
         if bpy.app.timers.is_registered(poll):
             bpy.app.timers.unregister(poll)
-        reset()
+        _unload()

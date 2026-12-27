@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.56 Commercial Beta
+
+- Recheck an unchanged retained MP4 from the original master in the same session without another render. Use fresh verification files, preserve existing outputs and show the original destination in the bilingual recovery panel.
+
 ## 1.1.55 Commercial Beta
 
 - Stop stalled interactive MP4 verification after 120 seconds without video or audio progress. Restore controls and report the unchanged unverified render path on failure in English or Swahili.

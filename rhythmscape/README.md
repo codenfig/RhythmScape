@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.55 Commercial Beta
+# RhythmScape Studio 1.1.56 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -290,3 +290,9 @@ Subiri uthibitisho wa kuhifadhi faili kabla ya kuanza kazi nyingine. Vitufe vita
 If interactive MP4 verification goes 120 seconds without advancing the video frame count or audio check file, RhythmScape stops the verifier and unlocks the controls. If the render is unchanged, the status shows its private path. Keep this unverified copy separate. Check FFmpeg and the output drive before retrying. This timeout applies only to verification after an interactive direct render.
 
 Ukaguzi wa MP4 ukikwama kwa dakika mbili bila maendeleo ya video au sauti, vitufe vitafunguliwa tena. Hifadhi nakala ambayo haijathibitishwa kando. Kagua FFmpeg na diski kabla ya kujaribu tena.
+
+### Retry a failed MP4 check
+
+After an interactive verification failure, stay in the same Blender session and return to the original master. Fix the FFmpeg or drive issue and choose **Recheck MP4 without rendering**. This verifies the retained file against the original frame count and publishes to the original destination. It excludes later scene edits. Existing outputs are never replaced. Loading another file or disabling the add-on clears the retry button. Keep the reported recovery path.
+
+Ukaguzi ukishindikana, rudi kwenye mradi wa awali bila kufunga Blender. Rekebisha tatizo kisha chagua **Kagua MP4 tena bila kuunda upya**. Video itahifadhiwa mahali palipochaguliwa awali bila kuandika juu ya faili iliyopo.
