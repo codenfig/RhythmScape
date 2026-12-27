@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.38 Commercial Beta
+# RhythmScape Studio 1.1.39 Commercial Beta
 
-[Download RhythmScape Full 1.1.38 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.38.zip)
+[Download RhythmScape Full 1.1.39 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.39.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -246,7 +246,7 @@ In 1.1.35, both export modes check file identity, size and modification time bef
 
 ### Testing a release candidate
 
-From the repository root, run `python3 run_tests.py` for six export and preview suites or add `--full` for 21 Blender suites. Use only trusted ZIPs, since the tests execute their code. Install FFmpeg and ffprobe on PATH. Set BLENDER to the executable path if needed, for example `export BLENDER=/Applications/Blender.app/Contents/MacOS/Blender`. Run one job on memory-constrained Macs. Use `--jobs 2` for parallel testing and `--timeout 600` to allow ten minutes per suite.
+From the repository root, run `python3 run_tests.py` for six export and preview suites or add `--full` for 22 Blender suites. Use only trusted ZIPs, since the tests execute their code. Install FFmpeg and ffprobe on PATH. Set BLENDER to the executable path if needed, for example `export BLENDER=/Applications/Blender.app/Contents/MacOS/Blender`. Run one job on memory-constrained Macs. Use `--jobs 2` for parallel testing and `--timeout 600` to allow ten minutes per suite.
 
 Run `python3 build.py --verify` to test the candidate before replacing any installer. RS_TEST_JOBS controls parallelism for that command. Run `python3 tests/installer.py` separately for rollback tests. A passing suite does not establish licensing clearance, live UI usability or Blender 4.5 EEVEE performance.
 
@@ -257,3 +257,5 @@ In 1.1.37, Check setup includes the graphics backend and renderer when Blender e
 Run `python3 run_tests.py --eevee45 --timeout 600` with BLENDER set to the Blender 4.5 executable. This separate test requires 4.5 and renders two 180 × 320 portrait frames of Mira at Kilimanjaro Falls using two samples. It checks dimensions, image variation and change between frames. Keep the printed installer hash, system information and render timings. Use `--eevee` instead for a diagnostic run with other versions. Neither command establishes full-song performance, hardware acceleration or visual quality. Check setup in Blender's UI for renderer details if background mode cannot report them.
 
 In 1.1.38, rebuild with Lead singer or All dancers to place singing performers’ spins in breaks in the mouth animation. When no suitable beat fits, singers continue their dance without a full turn. A busy full mix can suppress turns even during instrumental passages. For finer control use a vocal guide or timed mouth cues. Off keeps the original spin schedule.
+
+In 1.1.39, rebuild for frame-centered vocal analysis. Supply guides and LRC or Rhubarb JSON cues relative to the complete song, including any opening video. The opening is removed from the animation cues automatically. A guide up to five frames short or long is padded or trimmed at the end.

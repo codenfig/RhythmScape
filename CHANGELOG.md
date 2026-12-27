@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.39 Commercial Beta
+
+- Center vocal analysis on video frames and normalize accepted guide lengths. Added intro timing tests and EEVEE synthetic vocal samples [65](smoke39/check-65.png) and [86](smoke39/check-86.png).
 ## 1.1.38 Commercial Beta
 
 - Select singer turns around active mouth cues. Preserve non-singer timing and skip turns when no gap fits. Added portrait vocal facing, mouth key and group stagger checks.

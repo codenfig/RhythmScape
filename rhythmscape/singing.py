@@ -41,17 +41,21 @@ def cues(path,lyrics,end,offset):
     if result.returncode or not result.stdout:raise ValueError('Cannot decode the vocal guide')
     a=np.frombuffer(result.stdout,dtype='<f4')
     if abs(len(a)/400-end)>5:raise ValueError('Vocal guide must match the complete song duration')
-    frames=np.lib.stride_tricks.sliding_window_view(np.pad(a,(512,912)),1024)[::400][:end+1]
+    # Each 30 fps frame spans 400 samples at 12 kHz. Center the FFT on
+    # sample 200 of each interval and reserve index zero for the LRC timeline.
+    a=np.pad(a[:end*400],(312,712+max(0,end*400-len(a))))
+    frames=np.lib.stride_tricks.sliding_window_view(a,1024)[::400][:end]
     bands=[]
     for start in range(0,len(frames),1024):
         spec=np.abs(np.fft.rfft(frames[start:start+1024]*np.hanning(1024)))
         bands.extend(np.stack([np.linalg.norm(spec[:,lo:hi],axis=1) for lo,hi in ((19,78),(78,265),(265,460))],axis=1))
-    low,mid,air=np.pad(np.array(bands),((0,end+1-len(bands)),(0,0))).T
+    low,mid,air=np.asarray(bands).T
     level=low+mid
     floor=np.percentile(level,14)*.65
     voice=np.clip((level-floor)/max(1e-5,np.percentile(level,92)-floor),0,1)**.65
     voice*=np.clip(1.2-air/(level+1e-6),.25,1)
     rounding=voice*np.clip((low-mid)/(level+1e-6),-.65,.82)
+    voice,rounding=np.pad(voice,(1,0)),np.pad(rounding,(1,0))
     if lyrics:
         opening,rounding=timed(lyrics,end)
         voice=opening*(.36+.64*voice)

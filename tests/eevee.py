@@ -19,8 +19,13 @@ bpy.ops.object.delete()
 scene['rs_shape']='TALL'
 scene['rs_outfit']='TRAIL'
 grid=list(range(1,181,15))
+from rhythmscape.singing import cues
+guide=Path.cwd()/'vocal-test.json'
+guide.write_text(json.dumps({'mouthCues':[
+    dict(start=2.4,end=3.5,value='D'),dict(start=3.5,end=4.1,value='F')]}))
+track=cues(None,guide,210,30)
 rs.stage.build(scene,grid,180,0,False,[.8]*181,[.6]*181,[.7]*len(grid),
-               'STEP','FALLS',character='MIRA')
+               'STEP','FALLS',character='MIRA',singer='LEAD',singing_track=track)
 r=scene.render
 assert r.engine=='BLENDER_EEVEE_NEXT'
 r.resolution_x,r.resolution_y,r.resolution_percentage=180,320,100
@@ -31,6 +36,11 @@ r.image_settings.file_format='PNG'
 frames=[]
 for f in (65,86):
     scene.frame_set(f)
+    lead=scene.objects['Pop crew • 12']
+    keys=lead.data.shape_keys.key_blocks
+    assert abs(keys['Sing • close'].value-(1-track[0][f-1]))<.001
+    assert abs(keys['Sing • round'].value-track[1][f-1])<.001
+    assert abs(lead.parent.rotation_euler.z)<.1
     path=Path.cwd()/f'check-{f}.png'
     r.filepath=str(path)
     start=time.monotonic()

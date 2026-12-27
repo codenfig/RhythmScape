@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.39 • Linux Blender 4.3.2 passed 22/22 extracted suites and installer rollback. Confirmed one-frame early impulse before fix. Tested 86, 90 and 94 frame guides for a 90 frame source with 30 frame intro. EEVEE rendered synthetic Rhubarb D and F at 180×320 despite EGL startup warnings. Next audit malformed timed guides and bilingual diagnostics. Blender 4.5, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.38 • Linux Blender 4.3.2 passed 21/21 extracted suites and installer rollback. Synthetic vocal_turns.py measured head facing and mouth keys over 30 frames per mode and checked 12 cue boundaries. Next verify generated LRC and Rhubarb cues with intro offsets and rebuild an EEVEE singing sample. Full mix may suppress instrumental turns. Blender 4.5, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.37 • Extracted ZIP passed 20/20 Linux Blender 4.3.2 suites plus installer rollback. EGL_PLATFORM=surfaceless python run_tests.py --eevee --timeout 420 rendered two 180×320 frames with 2 samples (126.52s and 17.03s under variable load). Graphics info unavailable. --eevee45 correctly refused 4.3.2. Next check vocal close-ups for faces turned away during spins and coordinate with lip sync. Blender 4.5, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
