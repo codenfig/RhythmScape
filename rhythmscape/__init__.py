@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,40), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,41), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery, studio, progress, direct
@@ -75,12 +75,78 @@ def strips(editor):
     return editor.strips if hasattr(editor,'strips') else editor.sequences
 
 
+def intro_path(opts):
+    if not opts.intro:
+        return None
+    intro = os.path.abspath(bpy.path.abspath(opts.intro))
+    if not os.path.isfile(intro) or opts.size!='720' or opts.aspect!='WIDE':
+        raise ValueError('Chagua video ya utangulizi na mpangilio wa mlalo wa 720p.' if opts.ui_language=='SW'
+                         else 'Use an existing intro clip and landscape 720p. Clear intro for higher resolutions.')
+    return intro
+
+
+def add_intro(seq, intro, opts, end):
+    if not intro:
+        return 0
+    sw = opts.ui_language=='SW'
+    clip = seq.new_movie("Opening flight",intro,2,1)
+    if abs(clip.fps-30)>.01:
+        raise ValueError('Chagua utangulizi wa fremu 30 kwa sekunde.' if sw else 'Choose a 30 fps intro')
+    offset = min(clip.frame_duration,opts.seconds*30)
+    if end-offset<300:
+        raise ValueError('Acha angalau sekunde 10 baada ya utangulizi.' if sw else 'Leave 10 seconds for the festival')
+    clip.frame_final_duration = offset
+    clip.transform.scale_x = clip.transform.scale_y = max(
+        1280/clip.elements[0].orig_width,720/clip.elements[0].orig_height)
+    return offset
+
+
+def analyze_intro(opts,end):
+    intro = intro_path(opts)
+    if not intro:
+        return 0
+    probe = bpy.data.scenes.new('RhythmScape intro check')
+    try:
+        probe.render.fps = 30
+        probe.render.fps_base = 1
+        return add_intro(strips(probe.sequence_editor_create()),intro,opts,end)
+    finally:
+        bpy.data.scenes.remove(probe)
+
+
+def performance(opts,path,end,offset,active,energy,*,analyzing=False):
+    sw = opts.ui_language=='SW'
+    track = story = None
+    guide = opts.lyrics or (opts.script_file if opts.mode=='STORY' else '')
+    # The mix was already decoded by tempo analysis. Only decode again
+    # during Analyze when a separate guide needs validation.
+    if opts.singing!='OFF' and (not analyzing or guide or opts.vocals):
+        from .singing import cues
+        def local_file(value):
+            name=os.path.abspath(bpy.path.abspath(value))
+            if not os.path.isfile(name):
+                raise ValueError(('Faili haipo: ' if sw else 'Missing file: ')+name)
+            return name
+        track=cues(local_file(opts.vocals) if opts.vocals else path,
+                   local_file(guide) if guide else None,end,offset,sw=sw)
+    if opts.mode=='STORY':
+        from . import director
+        story=director.plan(director.source(opts,path),offset,end-offset,
+                            [f for f,a in active],energy[offset:],sw=sw)
+    return track,story
+
+
+def quiet_guide(opts,track,offset):
+    if offset and track is not None and not any(max(abs(j),abs(l))>=.09 for j,l in zip(*track)):
+        return ('Hakuna mwendo dhahiri wa mdomo baada ya utangulizi.' if opts.ui_language=='SW'
+                else 'No clear mouth movement after the intro.')
+    return ''
+
+
 def generate(ctx, opts, path, end, bpm, grid,energy,bass,accents):
     if opts.rigify and not hasattr(bpy.types.PoseBone, "rigify_type"):
         raise ValueError("Enable Rigify in Blender Preferences or turn off Rigify controls.")
-    intro = os.path.abspath(bpy.path.abspath(opts.intro)) if opts.intro else None
-    if intro and (not os.path.isfile(intro) or opts.size!='720' or opts.aspect!='WIDE'):
-        raise ValueError("Use an existing intro clip and landscape 720p. Clear intro for higher resolutions.")
+    intro = intro_path(opts)
     output = os.path.abspath(bpy.path.abspath(opts.output))
     if os.path.exists(output):
         raise ValueError("Choose a new output filename to preserve the previous render")
@@ -103,39 +169,21 @@ def generate(ctx, opts, path, end, bpm, grid,energy,bass,accents):
             scene.render.fps_base = 1
         master.frame_end = end
         seq = strips(master.sequence_editor_create())
-        offset = 0
-        if intro:
-            clip = seq.new_movie("Opening flight",intro,2,1)
-            if abs(clip.fps-30)>.01:
-                raise ValueError("Choose a 30 fps intro")
-            offset = min(clip.frame_duration,opts.seconds*30)
-            if end-offset<300:
-                raise ValueError("Leave 10 seconds for the festival")
-            clip.frame_final_duration = offset
-            clip.transform.scale_x = clip.transform.scale_y = max(
-                1280/clip.elements[0].orig_width,720/clip.elements[0].orig_height)
+        offset = add_intro(seq, intro, opts, end)
         ctx.window.scene = concert
         active=[(f-offset,a) for f,a in zip(grid,accents) if offset<f<=end]
         concert["rs_wind"]=opts.wind
         concert["rs_dynamics"]=opts.dynamics
         concert["rs_shape"] = opts.aspect
         if image: concert["rs_image"] = image
-        singing_track=None
-        if opts.singing!='OFF':
-            from .singing import cues
-            def local_file(value):
-                name=os.path.abspath(bpy.path.abspath(value))
-                if not os.path.isfile(name):raise ValueError("Missing file: "+name)
-                return name
-            guide=opts.lyrics or (opts.script_file if opts.mode=='STORY' else '')
-            singing_track=cues(local_file(opts.vocals) if opts.vocals else path,
-                               local_file(guide) if guide else None,end,offset,sw=opts.ui_language=="SW")
-        story=None
+        singing_track, story = performance(opts,path,end,offset,active,energy)
+        notice=quiet_guide(opts,singing_track,offset)
+        if notice:
+            master['rs_guide_notice']=notice
         world,actor,fx=opts.world,opts.character,opts.vfx
-        if opts.mode=='STORY':
+        if story:
             import json
             from . import director
-            story=director.plan(director.source(opts,path),offset,end-offset,[f for f,a in active],energy[offset:],sw=opts.ui_language=="SW")
             if opts.auto_scene and story['theme'] in director.THEMES:
                 world,_,fx,actor,_=director.THEMES[story['theme']]
                 if image:world=opts.world
@@ -211,18 +259,26 @@ def run_build(operator,ctx,action):
         end,bpm,grid=data[:3]
         stats=f"{bpm:.1f} BPM • {end} frames • {len(grid)} beats"
         if action=='ANALYZE':
-            opts.result="Analysis only • "+stats
-            if opts.mode=='STORY':
-                from . import director
-                plan=director.plan(director.source(opts,path),0,end,grid,data[3],sw=opts.ui_language=="SW")
-                opts.result+=' • Full song: '+' → '.join(k for f,k,label in plan['sections'][:8])
-
+            sw=opts.ui_language=='SW'
+            offset=analyze_intro(opts,end)
+            active=[(f-offset,a) for f,a in zip(grid,data[5]) if offset<f<=end]
+            track,plan=performance(opts,path,end,offset,active,data[3],analyzing=True)
+            notice=quiet_guide(opts,track,offset)
+            opts.result=(f'Uchambuzi • {bpm:.1f} BPM • fremu {end} • midundo {len(grid)}'
+                         if sw else 'Analysis only • '+stats)
+            if offset:
+                opts.result+=(' • Fremu ya kwanza ya onyesho ' if sw else ' • Concert starts at frame ')+str(offset+1)
+            if plan:
+                opts.result+=' • '+' → '.join(k for f,k,label in plan['sections'][:8])
         else:
             master=generate(ctx,opts,path,*data)
-            opts.result=master.get("direction","Project built")+" • no MP4 yet"
+            notice=master.get('rs_guide_notice','')
+            opts.result=master.get("direction","Mradi umeundwa" if opts.ui_language=="SW" else "Project built")+(" • MP4 bado haijaundwa" if opts.ui_language=="SW" else " • no MP4 yet")
             if action=='EXPORT':
                 direct.start(master,opts)
-        operator.report({'INFO'},opts.result)
+        if notice:
+            opts.result=notice+' • '+opts.result
+        operator.report({'WARNING'} if notice else {'INFO'},opts.result)
         return {'FINISHED'}
     except Exception as exc:
         import traceback

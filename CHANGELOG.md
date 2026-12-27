@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.41 Commercial Beta
+
+- Share intro timing and vocal guide validation across Analyze and Build. Analyze reports post-intro Story sections and concert start. Warn about quiet post-intro mouth cues in English and Swahili.
 ## 1.1.40 Commercial Beta
 
 - Share LRC timestamp validation between Story and lip sync. Report malformed numeric tags by line and invalid Rhubarb JSON entries by number in English and Swahili.
