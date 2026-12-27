@@ -30,3 +30,35 @@ with tempfile.TemporaryDirectory() as folder:
                 assert trimmed[0,0]>.2 and trimmed[1,18]>.8
                 assert not trimmed[:,32:].any()
     print('PASS audio center, short and long guides, LRC and Rhubarb offsets')
+
+from rhythmscape import singing, director
+with tempfile.TemporaryDirectory() as folder:
+    path=Path(folder)/'guide.lrc'
+    path.write_text('[ar:Example]\n[00:00][00:01]Twende\n[00:02]<00:02.1>a',encoding='utf-8-sig')
+    assert director.timed(path)==[(0,None,'Twende'),(1,None,'Twende'),(2,None,'a')]
+    assert singing.timed(path,90)[0].any()
+    def reject(fn, text):
+        try:fn()
+        except ValueError as exc:assert text in str(exc), exc
+        else:raise AssertionError('Invalid guide accepted')
+    for sw in (False,True):
+        for bad in ('[00:60]', '[00:03>', '<01:xx>', '[-1:10]', '[00:00'):
+            path.write_text('[00:00]a\n'+bad+'b')
+            for fn in (lambda:director.timed(path,sw), lambda:singing.timed(path,90,sw)):
+                reject(fn,'mstari 2' if sw else 'line 2')
+        path.write_bytes(b'\xff')
+        reject(lambda:director.timed(path,sw),'UTF-8')
+        path=Path(folder)/'guide.json'
+        def check():
+            return cues(None,path,90,0,sw=sw)
+        path.write_text('{\n "mouthCues": ]')
+        reject(check,'mstari 2' if sw else 'line 2')
+        for obj in ([],None,{},dict(mouthCues='bad')):
+            path.write_text(json.dumps(obj))
+            reject(check,'orodha' if sw else 'array')
+        good=dict(start=0,end=1,value='D')
+        for bad in (None,{},good,dict(start=True,end=2,value='F'),
+                    dict(start=1,end=2,value=[]),dict(start=1,end='inf',value='X')):
+            path.write_text(json.dumps(dict(mouthCues=[good,bad])))
+            reject(check,'namba 2' if sw else 'entry 2')
+    print('PASS bilingual guide diagnostics, BOM, metadata, repeated and enhanced timestamps')

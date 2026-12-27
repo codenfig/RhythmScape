@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.40 • Linux Blender 4.3.2 passed 22/22 extracted suites and installer rollback. Expanded cue_timing.py for English and Swahili errors, invalid UTF-8, JSON structure, overlapping entries and valid repeated and enhanced LRC. Next check Analyze versus Build consistency for vocal guide errors and intro-only cues. Blender 4.5, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.39 • Linux Blender 4.3.2 passed 22/22 extracted suites and installer rollback. Confirmed one-frame early impulse before fix. Tested 86, 90 and 94 frame guides for a 90 frame source with 30 frame intro. EEVEE rendered synthetic Rhubarb D and F at 180×320 despite EGL startup warnings. Next audit malformed timed guides and bilingual diagnostics. Blender 4.5, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.38 • Linux Blender 4.3.2 passed 21/21 extracted suites and installer rollback. Synthetic vocal_turns.py measured head facing and mouth keys over 30 frames per mode and checked 12 cue boundaries. Next verify generated LRC and Rhubarb cues with intro offsets and rebuild an EEVEE singing sample. Full mix may suppress instrumental turns. Blender 4.5, Intel Mac, live UI, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

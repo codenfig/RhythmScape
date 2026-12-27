@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.39 Commercial Beta
+# RhythmScape Studio 1.1.40 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -260,3 +260,5 @@ In 1.1.37, Check setup includes the graphics backend and renderer when Blender e
 In 1.1.38, rebuild with Lead singer or All dancers to place singing performers’ spins in breaks in the mouth animation. When no suitable beat fits, singers continue their dance without a full turn. A busy full mix can suppress turns even during instrumental passages. For finer control use a vocal guide or timed mouth cues. Off keeps the original spin schedule.
 
 In 1.1.39, rebuild for frame-centered vocal analysis. Supply guides and LRC or Rhubarb JSON cues relative to the complete song, including any opening video. The opening is removed from the animation cues automatically. A guide up to five frames short or long is padded or trimmed at the end.
+
+In 1.1.40, Story and lip sync check numeric LRC timestamp tags and report the affected line. Save as UTF-8. Use [mm:ss.xx] for lines and <mm:ss.xx> for words, with seconds below 60. For Rhubarb JSON, count mouthCues entries from one. Each needs non-overlapping start and end times in seconds and a value from A through H or X.

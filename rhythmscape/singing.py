@@ -6,10 +6,35 @@ import numpy as np
 from .pulse import ffmpeg
 
 
-def timed(path,end):
+def guide_text(path, sw):
+    try:
+        return Path(path).read_text(encoding='utf-8-sig')
+    except UnicodeError as exc:
+        raise ValueError('Hifadhi faili kwa UTF-8.' if sw else 'Save the guide as UTF-8.') from exc
+    except OSError as exc:
+        raise ValueError('Haiwezekani kusoma faili. Angalia njia na ruhusa.' if sw else
+                         'Cannot read the guide. Check its path and permissions.') from exc
+
+
+def lyric_lines(path, sw=False):
+    """Validate numeric timestamp tags while allowing metadata and plain text."""
+    stamp=re.compile(r'[\[<](\d+):(\d+(?:\.\d+)?)[\]>]')
+    for number,line in enumerate(guide_text(path,sw).splitlines(),1):
+        tags=[]
+        for token in re.finditer(r'[\[<]\s*[+-]?\d+\s*:',line):
+            tag=stamp.match(line,token.start())
+            if (not tag or tag[0][-1]!=(']' if tag[0][0]=='[' else '>')
+                    or len(tag[1])>9 or float(tag[2])>=60):
+                raise ValueError(f'LRC, mstari {number}. Tumia [mm:ss.xx] au <mm:ss.xx>. Sekunde ziwe chini ya 60.'
+                                 if sw else f'LRC line {number}. Use [mm:ss.xx] or <mm:ss.xx> with seconds below 60.')
+            tags.append(tag)
+        if tags:
+            yield line,tags
+
+
+def timed(path,end,sw=False):
     cues=[]
-    for line in Path(path).read_text(encoding='utf-8-sig').splitlines():
-        tags=list(re.finditer(r'[\[<](\d+):(\d+(?:\.\d+)?)[\]>]',line))
+    for line,tags in lyric_lines(path,sw):
         for j,m in enumerate(tags):
             f=1+round(30*(60*int(m[1])+float(m[2])))
             text=line[m.end():tags[j+1].start() if j+1<len(tags) else None].strip()
@@ -17,7 +42,7 @@ def timed(path,end):
             cues.append((f,text))
     cues.sort()
     if not any(t and f<=end for f,t in cues):
-        raise ValueError('Use timed LRC lyrics with [mm:ss.xx] before each line')
+        raise ValueError('Tumia [mm:ss.xx] kabla ya kila mstari wa LRC.' if sw else 'Use timed LRC lyrics with [mm:ss.xx] before each line')
     jaw=np.zeros(end+1)
     lips=np.zeros(end+1)
     for i,(f,text) in enumerate(cues):
@@ -33,14 +58,14 @@ def timed(path,end):
     return jaw,lips
 
 
-def cues(path,lyrics,end,offset):
+def cues(path,lyrics,end,offset,sw=False):
     if lyrics and Path(lyrics).suffix.lower()==".json":
-        return mouth_cues(lyrics,end,offset)
+        return mouth_cues(lyrics,end,offset,sw)
     result=subprocess.run([ffmpeg(),'-v','error','-nostdin','-i',path,'-map','0:a:0',
                            '-ac','1','-ar','12000','-f','f32le','-'],capture_output=True)
-    if result.returncode or not result.stdout:raise ValueError('Cannot decode the vocal guide')
+    if result.returncode or not result.stdout:raise ValueError('Sauti ya mwongozo haikusomeka.' if sw else 'Cannot decode the vocal guide')
     a=np.frombuffer(result.stdout,dtype='<f4')
-    if abs(len(a)/400-end)>5:raise ValueError('Vocal guide must match the complete song duration')
+    if abs(len(a)/400-end)>5:raise ValueError('Muda wa sauti ya mwongozo ulingane na wimbo mzima.' if sw else 'Vocal guide must match the complete song duration')
     # Each 30 fps frame spans 400 samples at 12 kHz. Center the FFT on
     # sample 200 of each interval and reserve index zero for the LRC timeline.
     a=np.pad(a[:end*400],(312,712+max(0,end*400-len(a))))
@@ -57,7 +82,7 @@ def cues(path,lyrics,end,offset):
     rounding=voice*np.clip((low-mid)/(level+1e-6),-.65,.82)
     voice,rounding=np.pad(voice,(1,0)),np.pad(rounding,(1,0))
     if lyrics:
-        opening,rounding=timed(lyrics,end)
+        opening,rounding=timed(lyrics,end,sw)
         voice=opening*(.36+.64*voice)
     def smooth(v):
         return np.convolve(v,[.2,.6,.2],'same')[offset+1:]
@@ -82,22 +107,35 @@ def bake(mesh,indices,track,anim):
         anim(mesh.data.shape_keys,key.path_from_id('value'),0,range(1,len(data)+1),data)
 
 
-def mouth_cues(path,end,offset):
+def mouth_cues(path,end,offset,sw=False):
     """Read full-song Rhubarb JSON, with half-frame transitions at boundaries."""
     import json
     shapes={'X':(0,0),'A':(0,.1),'B':(.22,-.25),'C':(.59,-.35),
             'D':(1,0),'E':(.62,.55),'F':(.32,1),'G':(.16,-.1),'H':(.44,.04)}
-    rows=json.loads(Path(path).read_text(encoding='utf-8-sig'))['mouthCues']
+    try:
+        doc=json.loads(guide_text(path,sw))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f'JSON, mstari {exc.lineno}, safu {exc.colno}. Rekebisha faili.' if sw else
+                         f'Invalid JSON at line {exc.lineno}, column {exc.colno}.') from exc
+    rows=doc.get('mouthCues') if isinstance(doc,dict) else None
+    if not isinstance(rows,list):
+        raise ValueError('JSON inahitaji orodha ya mouthCues.' if sw else 'Expected a Rhubarb mouthCues array.')
     values=np.zeros((2,end+1))
     last=0
-    for cue in rows:
-        start,stop=float(cue['start']),float(cue['end'])
-        shape=cue['value']
-        if not last<=start<stop or not np.isfinite(stop) or shape not in shapes:
-            raise ValueError("Check mouth cue order, times and shape codes A–H or X")
+    for number,cue in enumerate(rows,1):
+        try:
+            if any(isinstance(cue[key],bool) for key in ('start','end')):
+                raise ValueError
+            start,stop=float(cue['start']),float(cue['end'])
+            shape=cue['value']
+            if not last<=start<stop or not np.isfinite(stop*30) or shape not in shapes:
+                raise ValueError
+        except (KeyError,TypeError,ValueError,OverflowError) as exc:
+            raise ValueError(f'mouthCues namba {number}. Hakiki muda wa start na end bila kuingiliana na value A–H au X.'
+                             if sw else f'mouthCues entry {number}. Check non-overlapping start and end times and value A–H or X.') from exc
         last=stop
         lo,hi=round(start*30),round(stop*30)
         values[:,lo:hi]=np.asarray(shapes[shape])[:,None]
     if not rows or not values[0,:end].any():
-        raise ValueError('No active mouth cues in song range')
+        raise ValueError('Hakuna ishara za mdomo ndani ya muda wa wimbo.' if sw else 'No active mouth cues in song range')
     return tuple(np.convolve(row,[.12,.76,.12],'same')[offset:end] for row in values)

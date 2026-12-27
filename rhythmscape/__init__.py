@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,39), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,40), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery, studio, progress, direct
@@ -129,13 +129,13 @@ def generate(ctx, opts, path, end, bpm, grid,energy,bass,accents):
                 return name
             guide=opts.lyrics or (opts.script_file if opts.mode=='STORY' else '')
             singing_track=cues(local_file(opts.vocals) if opts.vocals else path,
-                               local_file(guide) if guide else None,end,offset)
+                               local_file(guide) if guide else None,end,offset,sw=opts.ui_language=="SW")
         story=None
         world,actor,fx=opts.world,opts.character,opts.vfx
         if opts.mode=='STORY':
             import json
             from . import director
-            story=director.plan(director.source(opts,path),offset,end-offset,[f for f,a in active],energy[offset:])
+            story=director.plan(director.source(opts,path),offset,end-offset,[f for f,a in active],energy[offset:],sw=opts.ui_language=="SW")
             if opts.auto_scene and story['theme'] in director.THEMES:
                 world,_,fx,actor,_=director.THEMES[story['theme']]
                 if image:world=opts.world
@@ -214,7 +214,7 @@ def run_build(operator,ctx,action):
             opts.result="Analysis only • "+stats
             if opts.mode=='STORY':
                 from . import director
-                plan=director.plan(director.source(opts,path),0,end,grid,data[3])
+                plan=director.plan(director.source(opts,path),0,end,grid,data[3],sw=opts.ui_language=="SW")
                 opts.result+=' • Full song: '+' → '.join(k for f,k,label in plan['sections'][:8])
 
         else:
@@ -227,7 +227,7 @@ def run_build(operator,ctx,action):
     except Exception as exc:
         import traceback
         traceback.print_exc()
-        opts.result="Error • "+str(exc)
+        opts.result=("Hitilafu • " if opts.ui_language=="SW" else "Error • ")+str(exc)
         operator.report({'ERROR'},str(exc))
         return {'CANCELLED'}
 

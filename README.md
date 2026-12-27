@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.39 Commercial Beta
+# RhythmScape Studio 1.1.40 Commercial Beta
 
-[Download RhythmScape Full 1.1.39 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.39.zip)
+[Download RhythmScape Full 1.1.40 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.40.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -259,3 +259,5 @@ Run `python3 run_tests.py --eevee45 --timeout 600` with BLENDER set to the Blend
 In 1.1.38, rebuild with Lead singer or All dancers to place singing performers’ spins in breaks in the mouth animation. When no suitable beat fits, singers continue their dance without a full turn. A busy full mix can suppress turns even during instrumental passages. For finer control use a vocal guide or timed mouth cues. Off keeps the original spin schedule.
 
 In 1.1.39, rebuild for frame-centered vocal analysis. Supply guides and LRC or Rhubarb JSON cues relative to the complete song, including any opening video. The opening is removed from the animation cues automatically. A guide up to five frames short or long is padded or trimmed at the end.
+
+In 1.1.40, Story and lip sync check numeric LRC timestamp tags and report the affected line. Save as UTF-8. Use [mm:ss.xx] for lines and <mm:ss.xx> for words, with seconds below 60. For Rhubarb JSON, count mouthCues entries from one. Each needs non-overlapping start and end times in seconds and a value from A through H or X.

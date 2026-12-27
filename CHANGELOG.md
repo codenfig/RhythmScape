@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.40 Commercial Beta
+
+- Share LRC timestamp validation between Story and lip sync. Report malformed numeric tags by line and invalid Rhubarb JSON entries by number in English and Swahili.
 ## 1.1.39 Commercial Beta
 
 - Center vocal analysis on video frames and normalize accepted guide lengths. Added intro timing tests and EEVEE synthetic vocal samples [65](smoke39/check-65.png) and [86](smoke39/check-86.png).

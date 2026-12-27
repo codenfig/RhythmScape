@@ -17,12 +17,16 @@ THEMES = {
  'Party':('HARBOR','BOUNCE','SHOW','FINN','dance danced dancing party celebrate celebration drums beat sherehe ngoma cheza tucheze furaha')
 }
 
-def timed(path):
+def timed(path,sw=False):
+    from .singing import lyric_lines
     rows=[]
-    for line in Path(path).read_text(encoding='utf-8-sig').splitlines():
-        text=re.sub(r'[<\[]\d+:\d+(?:\.\d+)?[>\]]','',line).strip()
-        for m,s in re.findall(r'\[(\d+):(\d+(?:\.\d+)?)\]',line):
-            rows.append((60*int(m)+float(s),None,text))
+    for line,tags in lyric_lines(path,sw):
+        text=line
+        for tag in reversed(tags):
+            text=text[:tag.start()]+text[tag.end():]
+        for tag in tags:
+            if tag[0].startswith('['):
+                rows.append((60*int(tag[1])+float(tag[2]),None,text.strip()))
     return rows
 
 def whisper_path():
@@ -34,7 +38,7 @@ def whisper_path():
 def source(opts,path):
     import bpy
     if opts.script_file or opts.lyrics.lower().endswith('.lrc'):
-        return timed(bpy.path.abspath(opts.script_file or opts.lyrics))
+        return timed(bpy.path.abspath(opts.script_file or opts.lyrics),getattr(opts,'ui_language','EN')=='SW')
     exe=whisper_path()
     if not exe:raise ValueError('Story needs timed .lrc lyrics or the local OpenAI Whisper CLI. Use Performance for audio only.')
     with tempfile.TemporaryDirectory() as folder:
@@ -46,7 +50,7 @@ def source(opts,path):
         data=json.loads((Path(folder)/(Path(audio).stem+'.json')).read_text())
         return [(r['start'],r['end'],r['text']) for r in data['segments']]
 
-def plan(rows,offset,end,grid,energy):
+def plan(rows,offset,end,grid,energy,sw=False):
     rows=sorted(rows,key=lambda r:r[0])
     cleaned=[]
     for i,(start,stop,text) in enumerate(rows):
@@ -58,7 +62,7 @@ def plan(rows,offset,end,grid,energy):
         scores={k:len(set(words).intersection(row[4].split())) for k,row in THEMES.items()}
         theme=max(scores,key=scores.get)
         cleaned.append((max(1,a),min(end+1,b),' '.join(words),theme if scores[theme] else 'Verse'))
-    if not cleaned:raise ValueError('No timed words after the intro. Check lyric timestamps.')
+    if not cleaned:raise ValueError('Hakuna maneno yenye muda baada ya utangulizi. Hakiki muda wa maneno.' if sw else 'No timed words after the intro. Check lyric timestamps.')
     counts=Counter(t for _,_,t,_ in cleaned)
     main=Counter(k for *_,k in cleaned if k!='Verse')
     dominant=main.most_common(1)[0][0] if main else 'Verse'
