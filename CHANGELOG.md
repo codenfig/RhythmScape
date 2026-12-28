@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.63 Commercial Beta
+
+- Exclude truncated PNG writes from progress. Show English and Swahili disk guidance after interrupted or incomplete renders.
+
 ## 1.1.62 Commercial Beta
 
 - Check free space for extracted audio before PNG preflight and assembly. Estimate remaining PNG storage from this run and explain disk or quota failures in English and Swahili.

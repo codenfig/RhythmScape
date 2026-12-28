@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.62 Commercial Beta
+# RhythmScape Studio 1.1.63 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -322,3 +322,4 @@ Render or resume frames first tests the output drive with three temporary RGB PN
 Kabla ya kuunda au kuendelea kuunda fremu, programu hujaribu kuunganisha picha tatu za PNG na sauti ya mradi kwenye diski uliyochagua. Jaribio likishindwa, fremu zilizohifadhiwa hazitabadilika. Kagua FFmpeg, sauti na ruhusa za diski kisha ujaribu tena.
 
 During resumable rendering, the PNG estimate uses the average size of frames written this run. Allow extra space for more detailed scenes, extracted audio and MP4 assembly. If space runs low, stop rendering, free space without deleting the cache and resume saved frames.
+If a render stops, check the output drive and available space. Resume to validate cached images before assembly. The progress counter checks PNG endings only.

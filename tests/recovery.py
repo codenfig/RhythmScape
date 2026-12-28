@@ -72,6 +72,22 @@ with tempfile.TemporaryDirectory() as tmp:
     d.progress.start(s,3,folder)
     for _ in range(2):d.progress.written(s)
     assert d.progress.remaining_bytes(s)==2*(folder/'f000001.png').stat().st_size
+    s.frame_set(5)
+    f.write_bytes(good[:-6])
+    d.progress.written(s)
+    assert d.progress.summary(s)[1]=='28/30 frames'
+    with patch.object(d.shutil,'disk_usage') as usage:
+        usage.return_value.free=0
+        d.progress.cancelled(s)
+        assert 'Low space' in d.progress.summary(s)[2]
+        assert 'Nafasi' in d.progress.summary(s,True)[2]
+        assert f.read_bytes()==good[:-6]
+        d.progress.start(s,1,folder)
+        usage.side_effect=OSError('offline')
+        d.progress.finished(s)
+        assert 'Check output drive' in d.progress.summary(s)[2]
+    f.write_bytes(bad)
+    s.frame_set(1)
     d.progress.reset()
     print('PASS PNG assembly probe and non-destructive setup failures')
     assert d.prepare(s,folder,True)==1 and not f.exists()

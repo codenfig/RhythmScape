@@ -1,5 +1,6 @@
 """In-memory progress for one resumable animation render."""
 from time import monotonic
+import shutil
 import bpy
 
 _state = {}
@@ -26,15 +27,18 @@ def current(scene):
 def written(scene,*args):
     if current(scene):
         frame = scene.frame_current
-        _state['written'].add(frame)
         folder = _state.get('folder')
         if folder:
             try:
-                size = (folder / f'f{frame:06d}.png').stat().st_size
-                if size:
-                    _state['sizes'][frame] = size
+                # Cheap truncation check only. Resume still checks every PNG chunk.
+                with (folder / f'f{frame:06d}.png').open('rb') as stream:
+                    stream.seek(-12, 2)
+                    if stream.read() != bytes.fromhex('0000000049454e44ae426082'):
+                        return
+                    _state['sizes'][frame] = stream.tell()
             except OSError:
-                pass
+                return
+        _state['written'].add(frame)
 
 
 def remaining_bytes(scene):
@@ -45,10 +49,20 @@ def remaining_bytes(scene):
 
 def cancelled(scene,*args):
     if current(scene):
+        estimate = remaining_bytes(scene)
         _state['status']='Stopped • resume to recheck'
+        folder = _state.get('folder')
+        if folder:
+            try:
+                if shutil.disk_usage(folder).free < max(1, estimate or 0):
+                    _state['status']='Low space • free space and resume'
+            except OSError:
+                _state['status']='Check output drive and resume'
 
 def finished(scene,*args):
     if current(scene):
+        if _state.get('folder') and len(_state['written']) < _state['pending']:
+            return cancelled(scene)
         _state['status']='Render ended • assemble to verify'
 
 def eta(seconds, sw=False):
@@ -69,6 +83,8 @@ def summary(scene, sw=False):
         status=eta((monotonic()-_state['since'])*left/n,sw)
     elif sw:
         status={'Rendering':'Inaunda fremu',
+                'Low space • free space and resume':'Nafasi haitoshi • ongeza nafasi kisha endelea',
+                'Check output drive and resume':'Kagua diski kisha endelea',
                 'Stopped • resume to recheck':'Imesimama • endelea ili kukagua tena',
                 'Render ended • assemble to verify':'Imekamilika • unganisha MP4 ili kuthibitisha'}.get(status,status)
     return (total-left)/total,title,status

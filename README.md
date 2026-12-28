@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.62 Commercial Beta
+# RhythmScape Studio 1.1.63 Commercial Beta
 
-[Download RhythmScape Full 1.1.62 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.62.zip)
+[Download RhythmScape Full 1.1.63 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.63.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -321,3 +321,4 @@ Render or resume frames first tests the output drive with three temporary RGB PN
 Kabla ya kuunda au kuendelea kuunda fremu, programu hujaribu kuunganisha picha tatu za PNG na sauti ya mradi kwenye diski uliyochagua. Jaribio likishindwa, fremu zilizohifadhiwa hazitabadilika. Kagua FFmpeg, sauti na ruhusa za diski kisha ujaribu tena.
 
 During resumable rendering, the PNG estimate uses the average size of frames written this run. Allow extra space for more detailed scenes, extracted audio and MP4 assembly. If space runs low, stop rendering, free space without deleting the cache and resume saved frames.
+If a render stops, check the output drive and available space. Resume to validate cached images before assembly. The progress counter checks PNG endings only.
