@@ -11,12 +11,15 @@ opts.size='360'
 opts.crowd=0
 opts.effects=False
 with tempfile.TemporaryDirectory() as folder:
+    base=Path(folder)/'original'
+    base.mkdir()
+    bpy.ops.wm.save_as_mainfile(filepath=str(base/'locations.blend'))
     song=Path(folder)/'tone.wav'
     subprocess.check_call(['ffmpeg','-v','error','-f','lavfi','-i','sine=duration=4',str(song)])
     scenes=[]
     for world,color in [('STAG',(1,0,0,1)),('CRATER',(0,0,1,1))]:
         opts.world=world
-        opts.output=str(Path(folder)/(world+'.mp4'))
+        opts.output='//'+world+'.mp4'
         master=rs.generate(bpy.context,opts,str(song),120,120,list(range(1,121,15)),[.8]*121,[.6]*121,[.7]*8)
         concert=locations.strips(master)['Live festival'].scene
         scenes.append((master,concert))
@@ -91,13 +94,16 @@ with tempfile.TemporaryDirectory() as folder:
     bpy.context.window.scene=bpy.data.scenes.new('Unrelated scene')
     edit_name=edit.name
     expected=(edit['rs_id'],edit['rs_output'],markers(edit))
-    project=str(Path(folder)/'locations.blend')
+    assert edit['rs_output'].startswith('//STAG-locations-')
+    project=str(base/'locations.blend')
     bpy.ops.wm.save_as_mainfile(filepath=project)
     song.unlink()
-    bpy.ops.wm.open_mainfile(filepath=project)
+    moved=base.rename(Path(folder)/'moved project')
+    bpy.ops.wm.open_mainfile(filepath=str(moved/'locations.blend'))
     for name,job,output,concert in originals:
         restored=bpy.data.scenes[name]
         assert restored.use_fake_user
+        assert output.startswith('//') and rs.delivery.output_path(restored).parent==moved
         assert (restored['rs_id'],restored['rs_output'])==(job,output)
         assert rs.delivery.original_audio(restored).packed_file.data==raw
         linked=locations.strips(restored)['Live festival'].scene
@@ -117,6 +123,7 @@ with tempfile.TemporaryDirectory() as folder:
     print('PASS reload without source WAV, packed audio and cue navigation')
     edit.frame_set(106)
     movie=rs.studio.preview(edit)
+    assert movie.parent==moved and not base.exists()
     data=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',str(movie)]))
     v,s=data['streams']
     assert (v['width'],v['height'],v['nb_frames'],s['codec_name'])==(360,640,'15','aac')

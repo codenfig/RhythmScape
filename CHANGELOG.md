@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.80 Commercial Beta
+
+- Preserve local relative destinations for numbered copies, location edits and PNG sequences. Verify relocated cache resumes and decoded location previews.
+
 ## 1.1.79 Commercial Beta
 
 - Preserve Blender-relative master outputs across direct renders. Guard unsaved relative destinations in English and Swahili. Test preview and MP4 publication after moving a project.

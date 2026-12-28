@@ -91,7 +91,12 @@ with tempfile.TemporaryDirectory() as tmp:
     assert bpy.ops.rhythmscape.delivery(fresh=True)=={'FINISHED'}
     assert s['rs_id']!=old and not progress._state
     progress.reset()
+    root=root/'original'
+    root.mkdir()
+    (root/'out-copy-001.mp4').write_bytes(b'existing')
+    s['rs_output']=str(root/'out.mp4')
     project=str(root/'copies.blend')
+    rs.strips(s.sequence_editor_create()).new_effect('color','COLOR',1,1,frame_end=3)
     s.frame_end=s['rs_end']=2
     s.render.fps=30
     s.render.resolution_x=s.render.resolution_y=64
@@ -105,6 +110,7 @@ with tempfile.TemporaryDirectory() as tmp:
     peer=s.copy()
     peer['rs_output']='//out-copy-002.mp4'
     assert rs.delivery.separate_destination(copy)==root/'out-copy-003.mp4'
+    assert copy['rs_output']=='//out-copy-003.mp4'
     bpy.data.scenes.remove(peer)
     s['rs_output']='//out.mp4'
     expected={}
@@ -113,16 +119,25 @@ with tempfile.TemporaryDirectory() as tmp:
         assert folder.parent==root
         png=folder/f'f{index:06d}.png'
         png.write_bytes(rs.delivery._probe_png())
+        assert rs.delivery.prepare(scene,folder,True)==1
+        assert scene.render.filepath.startswith('//')
         expected[scene.name]=(scene['rs_id'],out,folder,png)
     assert len({item[2] for item in expected.values()})==2
     bpy.ops.wm.save_as_mainfile(filepath=project)
-    bpy.ops.wm.open_mainfile(filepath=project)
+    moved=root.rename(root.parent/'moved')
+    bpy.ops.wm.open_mainfile(filepath=str(moved/'copies.blend'))
     for name,(uid,out,folder,png) in expected.items():
+        out,folder=moved/out.name,moved/folder.name
+        png=folder/png.name
         restored=bpy.data.scenes[name]
         assert restored['rs_id']==uid and rs.delivery.job(restored)==(out,folder)
         assert not rs.delivery.shared_destination(restored)
         assert rs.delivery.prepare(restored,folder,False)==1
         assert list(folder.iterdir())==[png] and png.read_bytes()==rs.delivery._probe_png()
+        assert rs.delivery.prepare(restored,folder,True)==1
+        bpy.ops.render.render(animation=True,scene=name)
+        assert rs.delivery.prepare(restored,folder,False)==0
+        assert png.read_bytes()==rs.delivery._probe_png() and not root.exists()
     print('PASS relative aliases, reserved names and distinct PNG caches after reload')
 rs.unregister()
 print('PASS FFmpeg progress, partial writes, scene isolation and bilingual ETA')

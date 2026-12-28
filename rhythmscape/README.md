@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.79 Commercial Beta
+# RhythmScape Studio 1.1.80 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -349,6 +349,6 @@ Resume starts progress with the validated cached frame count. Only new writes fo
 
 Progress belongs to the rendering scene. Duplicating a scene still copies its cache identifier and output path. On the duplicate, choose Separate MP4 and frame cache when the shared MP4 warning appears. Save the project before rendering. The new numbered output stays in the same folder. This does not duplicate linked concert assets. Starting a retry clears the previous status for that scene.
 
-Save the .blend before using Blender-relative // paths. Shared-output warnings normalize relative paths and parent segments and compare names without regard to case. Symlink aliases are not detected. Separate MP4 and frame cache assigns an absolute path beside the original.
+Save the .blend before using Blender-relative // paths. Shared-output warnings normalize relative paths and parent segments and compare names without regard to case. Symlink aliases are not detected. Separate MP4 and frame cache places the numbered output beside the original.
 
-For a portable master, save the Blender project first and enter //local.mp4 as the output. New masters keep that relative path when you move the project folder. Move any external footage with it. Absolute outputs stay fixed. Separately numbered copies and location edits still receive absolute destinations.
+For a portable master, save the Blender project first and enter //local.mp4 as the output. New masters keep that relative path when you move the project folder. Move any external footage with it. Absolute outputs stay fixed. New numbered copies, location edits and PNG render paths inherit the local master’s relative path setting. Move the .blend and its frame folders together, preserving their layout. Existing absolute destinations are unchanged.

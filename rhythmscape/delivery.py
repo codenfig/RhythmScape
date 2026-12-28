@@ -37,6 +37,13 @@ def output_path(scene, path=None, *, sw=None):
     return Path(os.path.abspath(bpy.path.abspath(value, library=library)))
 
 
+def stored_path(scene, destination):
+    """Keep derived paths portable when the local master uses Blender-relative paths."""
+    if scene.get('rs_output', '').startswith('//') and not scene.library and bpy.data.filepath:
+        return bpy.path.relpath(str(destination))
+    return str(destination)
+
+
 def job(scene, sw=False):
     out = validate_output(output_path(scene, sw=sw))
     r = scene.render
@@ -125,7 +132,7 @@ def prepare(scene, folder, repair, verified=None, *, gaps=None):
         r.image_settings.color_depth = '8'
         r.use_file_extension = True
         r.use_overwrite = r.use_placeholder = False
-        r.filepath = str(folder / 'f######')
+        r.filepath = stored_path(scene, folder / 'f######')
     return missing
 
 
@@ -436,12 +443,13 @@ def separate_destination(scene, sw=False):
         raise ValueError('Hifadhi tayari ipo.' if sw else 'Cache already exists.')
     render = scene.render
     destination = out if render.image_settings.file_format == 'FFMPEG' else folder / 'f######'
+    destination = stored_path(scene, destination)
     previous = (scene['rs_output'], scene['rs_id'], render.filepath)
     try:
         render.filepath = str(destination)
         if render.filepath != str(destination):
             raise ValueError('Njia ni ndefu sana.' if sw else 'Output path too long.')
-        scene['rs_output'], scene['rs_id'] = str(out), uid
+        scene['rs_output'], scene['rs_id'] = stored_path(scene, out), uid
     except Exception:
         scene['rs_output'], scene['rs_id'], render.filepath = previous
         raise

@@ -93,9 +93,9 @@ def assemble(master, themes=None, cuts=None, *, sw=False):
     try:
         edit.name = master.name + ' • Locations'
         edit['rs_id'] = str(uuid.uuid4())
-        from .delivery import output_path
+        from .delivery import output_path, stored_path
         path = output_path(master, sw=sw)
-        edit['rs_output'] = str(path.with_name(path.stem + '-locations-' + edit['rs_id'][:8] + '.mp4'))
+        edit['rs_output'] = stored_path(master, path.with_name(path.stem + '-locations-' + edit['rs_id'][:8] + '.mp4'))
         edit.render.filepath = edit["rs_output"]
         seq = strips(edit)
         seq.remove(seq[source.name])
