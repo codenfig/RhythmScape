@@ -152,4 +152,34 @@ with tempfile.TemporaryDirectory() as tmp:
     assert streams[0]['codec_name']=='h264' and streams[0]['nb_frames']=='30'
     assert streams[1]['codec_name']=='aac' and streams[1]['sample_rate']=='48000'
     print('PASS recovery, packed audio, no overwrite, H264/AAC')
+    # Render a real tail first, then resume the missing prefix via the operator.
+    s['rs_output']=str(root/'resumed.mp4')
+    s['rs_id']=str(uuid.uuid4())
+    target,cache=d.job(s)
+    intro=root/'opening.mp4'
+    subprocess.check_call([d.ffmpeg(),'-v','error','-f','lavfi','-i',
+        'color=red:s=64x64:r=30:d=1,drawbox=color=blue:t=fill:enable=gte(n\\,8)',str(intro)])
+    strips.new_movie('Opening flight',str(intro),2,1)
+    assert d.prepare(s,cache,True)==30
+    s.frame_start=9
+    bpy.ops.render.render(animation=True)
+    s.frame_start=1
+    tail={p:(p.stat().st_mtime_ns,p.read_bytes()) for p in cache.glob('*.png')}
+    assert len(tail)==22
+    with patch.object(d,'complete',wraps=d.complete) as checks:
+        assert bpy.ops.rhythmscape.delivery()=={'FINISHED'}
+        for path in tail:
+            assert sum(c.args[0]==path for c in checks.call_args_list)==1
+    assert all((p.stat().st_mtime_ns,p.read_bytes())==v for p,v in tail.items())
+    assert bpy.ops.rhythmscape.delivery(finish=True)=={'FINISHED'}
+    rgb=subprocess.check_output([d.ffmpeg(),'-v','error','-i',str(target),'-vf',
+        'scale=2:2','-pix_fmt','rgb24','-f','rawvideo','-'])
+    assert len(rgb)==360
+    assert all(rgb[i+(0 if i<96 else 2)]>150 for i in range(0,360,12)),rgb[::12]
+    memo={}
+    last=cache/'f000030.png'
+    assert d.cached_frame(last,64,64,memo)
+    last.write_bytes(last.read_bytes()[:-5])
+    assert not d.cached_frame(last,64,64,memo)
+    print('PASS resumed eight frames, retained 22, decoded 30 and invalidated changed cache')
 rhythmscape.unregister()

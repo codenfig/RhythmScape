@@ -75,14 +75,34 @@ def complete(path, width, height):
                 return pixels and not size and not f.read(1)
 
 
-def prepare(scene, folder, repair):
+def cached_frame(path, width, height, verified=None):
+    """Reuse successful CRC checks only within this resume attempt."""
+    if verified is None:
+        return complete(path, width, height)
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return False
+    if not stat.S_ISREG(info.st_mode):
+        return False
+    stamp = (width, height, info.st_dev, info.st_ino, info.st_size,
+             info.st_mtime_ns, info.st_ctime_ns)
+    if verified.get(path) == stamp:
+        return True
+    if not complete(path, width, height):
+        return False
+    verified[path] = stamp
+    return True
+
+
+def prepare(scene, folder, repair, verified=None):
     r = scene.render
     missing = 0
     for i in range(1, scene.frame_end + 1):
         path = folder / f'f{i:06d}.png'
         if path.is_symlink():
             raise ValueError('Unexpected frame link')
-        if not complete(path, r.resolution_x, r.resolution_y):
+        if not cached_frame(path, r.resolution_x, r.resolution_y, verified if verified and path in verified else None):
             missing += 1
             if repair and path.is_file():
                 path.rename(folder / (path.name + '.partial-' + uuid.uuid4().hex))
@@ -396,11 +416,13 @@ class Delivery(progress.RequiresIdle, bpy.types.Operator):
                 return {'FINISHED'}
             sound = original_audio(s, sw)
             out, folder = job(s)
+            verified = None
             if not self.finish:
                 from .studio import check_movies
-                check_movies(s, sw, start=1, cache=folder)
+                verified = {}
+                check_movies(s, sw, start=1, cache=folder, verified=verified)
                 check_assembly(sound, folder, sw)
-            missing = prepare(s,folder,not self.finish)
+            missing = prepare(s,folder,not self.finish,verified)
             if self.finish:
                 if missing:
                     raise ValueError(f'Fremu {missing} hazipo au hazijakamilika. Endelea kuziunda kwanza.' if sw else f'{missing} frames missing or incomplete. Resume first.')

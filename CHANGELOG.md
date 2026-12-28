@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.74 Commercial Beta
+
+- Reuse PNG checks within a resume attempt when file metadata matches. Test actual missing-frame rendering, retention and decoded MP4 order.
+
 ## 1.1.73 Commercial Beta
 
 - Resume checks cached endings first. Skip source decoding for complete strips and limit standard intro checks to the last uncached frame.

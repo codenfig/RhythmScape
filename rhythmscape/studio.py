@@ -221,7 +221,7 @@ def _movie_readable(source, frames=1):
     return result.returncode == 0 and len(result.stdout) == 4 * frames
 
 
-def check_movies(scene, sw=False, *, start=None, stop=None, cache=None):
+def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified=None):
     """Check unmuted movie sources needed by the requested frame range."""
     from bpy import path as paths
     if not scene.sequence_editor or not scene.render.use_sequencer:
@@ -233,12 +233,12 @@ def check_movies(scene, sw=False, *, start=None, stop=None, cache=None):
         if strip.type != 'MOVIE':
             continue
         if cache is not None:
-            from .delivery import complete
+            from .delivery import cached_frame
             render = scene.render
             # Only decode through the last frame Blender still needs to render.
             while limit > begin:
                 path = cache / f'f{limit-1:06d}.png'
-                if path.is_symlink() or not complete(path, render.resolution_x, render.resolution_y):
+                if path.is_symlink() or not cached_frame(path, render.resolution_x, render.resolution_y, verified):
                     break
                 limit -= 1
             if limit == begin:
