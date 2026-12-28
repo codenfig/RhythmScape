@@ -32,6 +32,15 @@ def _check_retained(item, scene, sw):
         raise ValueError('Video imebadilika.' if sw else 'Retained render changed.')
 
 
+def _numbered_outputs(original):
+    used = delivery.reserved_outputs()
+    used.update(str(record['out']).casefold() for record in _retained.values())
+    for index in range(1, 1001):
+        candidate = original.with_name(f'{original.stem}-recovered-{index:03}.mp4')
+        if str(candidate).casefold() not in used and not os.path.lexists(candidate):
+            yield candidate
+
+
 def retry(scene, opts, *, numbered=False):
     sw = opts.ui_language == 'SW'
     message = progress.wait_message(sw)
@@ -43,21 +52,15 @@ def retry(scene, opts, *, numbered=False):
     _check_retained(item, scene, sw)
     out = item['out']
     if numbered:
-        used = delivery.reserved_outputs()
-        used.update(str(record['out']).casefold() for record in _retained.values())
-        for index in range(1, 1001):
-            candidate = out.with_name(f'{out.stem}-recovered-{index:03}.mp4')
-            if str(candidate).casefold() not in used and not os.path.lexists(candidate):
-                out = candidate
-                break
-        else:
+        out = next(_numbered_outputs(out), None)
+        if out is None:
             raise ValueError('Hakuna jina la bure.' if sw else 'No free recovery filename.')
     if os.path.lexists(out):
         raise ValueError('Faili tayari ipo. Chagua kuhifadhi nakala yenye nambari.' if sw else
                          'Output already exists. Choose Recheck and save numbered copy.')
     delivery.validate_output(out)
     scratch = Path(tempfile.mkdtemp(prefix='RhythmScape-check-', dir=item['out'].parent))
-    _job.update(item, out=out, master=scene, opts=opts, sw=sw, status='done', scratch=scratch)
+    _job.update(item, out=out, numbered_base=item['out'] if numbered else None, master=scene, opts=opts, sw=sw, status='done', scratch=scratch)
     try:
         opts.result = _message('Rechecking MP4…', 'Inakagua MP4 tena…')
         bpy.app.timers.register(poll, first_interval=.1)
@@ -209,7 +212,22 @@ def _publish():
     movie = _job['movie']
     out = _job['out']
     try:
-        delivery.publish_movie(movie, out, _job['stamp'])
+        base = _job.get('numbered_base')
+        if base is None:
+            delivery.publish_movie(movie, out, _job['stamp'])
+        else:
+            # Recheck scene reservations after decoding. The atomic link is
+            # authoritative if another writer wins between lookup and publish.
+            for candidate in _numbered_outputs(base):
+                try:
+                    delivery.publish_movie(movie, candidate, _job['stamp'])
+                except FileExistsError:
+                    continue
+                out = _job['out'] = candidate
+                break
+            else:
+                raise ValueError(_message('No free recovery filename. Render retained at ',
+                                          'Hakuna jina la bure. Video ipo ') + str(movie))
     except OSError as exc:
         if not delivery.matches_movie(movie, _job['stamp']):
             raise ValueError(_message('Render changed or disappeared. Check the output folder.',

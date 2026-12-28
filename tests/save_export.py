@@ -134,13 +134,40 @@ with tempfile.TemporaryDirectory() as folder:
         except ValueError as exc:assert word in str(exc),exc
         else:raise AssertionError('Existing destination accepted')
         assert direct.retained(scene) and not direct.busy()
+    second=bpy.data.scenes.new('Other recovery')
+    second['rs_id']='other-job'
+    second_movie=root/'other-pending.mp4'
+    second_movie.write_bytes(payload)
+    second_out=root/'relative-recovered-003.mp4'
+    direct._retained[second.session_uid]=dict(id=second['rs_id'],frames=30,out=second_out,
+                                              movie=second_movie,stamp=second_movie.stat())
     with patch.object(direct,'bpy',stub):
         direct.retry(scene,opts,numbered=True)
+    assert direct._job['out']==root/'relative-recovered-004.mp4'
+    late=bpy.data.scenes.new('Late reservation')
+    late['rs_output']=str(direct._job['out'])
+    race=root/'relative-recovered-005.mp4'
+    real_link=rs.delivery.os.link
+    def competing_link(src,dst):
+        if dst==race:
+            dst.write_bytes(b'late writer')
+        real_link(src,dst)
     deadline=time.monotonic()+15
+    with patch.object(rs.delivery.os,'link',side_effect=competing_link):
+        while direct.poll():
+            assert time.monotonic()<deadline
+            time.sleep(.02)
+    recovered=root/'relative-recovered-006.mp4'
+    assert recovered.read_bytes()==payload and str(recovered) in opts.result
+    assert race.read_bytes()==b'late writer' and not Path(late['rs_output']).exists()
+    assert direct.retained(second) and second_movie.read_bytes()==payload and not second_out.exists()
+    with patch.object(direct,'bpy',stub):
+        direct.retry(second,opts)
     while direct.poll():
         assert time.monotonic()<deadline
         time.sleep(.02)
-    assert (root/'relative-recovered-003.mp4').read_bytes()==payload
+    assert second_out.read_bytes()==payload and not direct.retained(second)
+    print('PASS concurrent reservations and atomic numbered retry collision')
     assert not (root/'relative-recovered-002.mp4').exists()
     assert occupied.read_bytes()==b'occupied' and out.read_bytes()==payload
     assert peer.read_bytes()==b'keep' and not direct.retained(scene)

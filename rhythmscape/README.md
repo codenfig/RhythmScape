@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.83 Commercial Beta
+# RhythmScape Studio 1.1.84 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -358,3 +358,5 @@ Save As in another folder can change where // paths point. RhythmScape hides sta
 If an MP4 is awaiting recovery, recheck it or dismiss recovery before changing the cache or separating a copy. Dismissal removes the retry option and leaves the retained file on disk. After Save As, check the original destination shown before retrying.
 
 When the original MP4 already exists, use Recheck and save numbered copy. Recovery stays in the original folder after Save As and skips existing files, project scene output names and pending recovery destinations. Dismiss recovery leaves the files on disk.
+
+Numbered recovery checks scene and recovery reservations again after verification. If another writer takes the filename during publication, RhythmScape tries the next free number through 1000 without repeating verification. Check the saved path in the result. Ordinary exports still stop on collisions.

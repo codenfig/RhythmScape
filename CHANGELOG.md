@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.84 Commercial Beta
+
+- Recheck numbered recovery reservations after verification. Retry late file collisions without overwriting competing files or repeating verification.
+
 ## 1.1.83 Commercial Beta
 
 - Offer numbered recovery when the original MP4 exists. Skip scene and retained output reservations. Test cross-folder recovery and dismissal.
