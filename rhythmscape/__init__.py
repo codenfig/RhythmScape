@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,68), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,69), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery, studio, progress, direct
@@ -233,6 +233,7 @@ def generate(ctx, opts, path, end, bpm, grid,energy,bass,accents):
         r.filepath = output
         ctx.window.scene = master
         master.frame_set(1)
+        master.use_fake_user = True
         return master
     except Exception:
         ctx.window.scene = original_scene
@@ -491,6 +492,8 @@ class Panel(bpy.types.Panel):
         if 'rs_id' in ctx.scene:
             s=ctx.scene
             box=ui.box()
+            if not s.library:
+                box.prop(s, "use_fake_user", text="Hifadhi hata lisipotumika" if sw else "Keep scene when unused", toggle=True)
             if s.sequence_editor and sum(x.type == 'SCENE' for x in strips(s.sequence_editor)) == 1:
                 loc = ui.box()
                 loc.label(text="Badili mandhari" if sw else "Change location")

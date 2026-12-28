@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.68 Commercial Beta
+# RhythmScape Studio 1.1.69 Commercial Beta
 
-[Download RhythmScape Full 1.1.68 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.68.zip)
+[Download RhythmScape Full 1.1.69 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.69.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -333,3 +333,5 @@ New location edits use the visible concert’s action markers from the cut throu
 
 When creating a location edit from a master with synchronization metadata, keep the original packed audio, start frame and beat map. Rebuild concerts for a replacement recording. Save the edited project as a .blend to preserve packed audio and cues. External video files still need to remain accessible.
 New location edits use Blender’s Fake User setting so an inactive edit survives saving. Keep this setting enabled for edits you want to retain.
+
+Keep scene when unused enables Blender’s Fake User flag for the selected local RhythmScape scene. New masters and location edits enable it by default. For an older project, enable it on each master you want to retain and save the .blend. This does not save the file automatically or embed external videos.

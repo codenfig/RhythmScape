@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.69 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Baseline retained both previously active masters. Verified explicit fake users after reload and rebuilt a fresh edit from packed audio. Next test missing external intro footage after reload and add bilingual preflight guidance before export. Live UI, physical drive interruption, native Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.68 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback after fixing inactive location scene loss. Reopened without WAV, checked packed bytes and cue navigation, decoded portrait Cycles diagnostic preview. Next check inactive original masters and alternate concert retention after save and reopen. Physical drive interruption, native Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.67 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Alternate action markers follow visible strips in newly assembled edits. Next test save and reopen of location edits and cue navigation with packed audio after original media removal. Physical drive interruption, native Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

@@ -87,13 +87,27 @@ with tempfile.TemporaryDirectory() as folder:
     bpy.data.scenes.remove(shifted)
     print('PASS location-specific action cues, return, annotations and intro offset')
     assert edit['rs_id']!=master['rs_id']
+    originals=[(m.name,m['rs_id'],m['rs_output'],c.name) for m,c in scenes]
+    bpy.context.window.scene=bpy.data.scenes.new('Unrelated scene')
     edit_name=edit.name
     expected=(edit['rs_id'],edit['rs_output'],markers(edit))
     project=str(Path(folder)/'locations.blend')
     bpy.ops.wm.save_as_mainfile(filepath=project)
     song.unlink()
     bpy.ops.wm.open_mainfile(filepath=project)
+    for name,job,output,concert in originals:
+        restored=bpy.data.scenes[name]
+        assert restored.use_fake_user
+        assert (restored['rs_id'],restored['rs_output'])==(job,output)
+        assert rs.delivery.original_audio(restored).packed_file.data==raw
+        linked=locations.strips(restored)['Live festival'].scene
+        assert linked.name==concert and linked['rs_sync']==key and linked.camera
+    rebuilt=locations.assemble(bpy.data.scenes[originals[0][0]],cuts=cuts)
+    assert rebuilt['rs_id']!=expected[0] and markers(rebuilt)==expected[2]
+    bpy.data.scenes.remove(rebuilt)
+    print('PASS inactive masters, linked concerts and fresh edit after reload')
     edit=bpy.data.scenes[edit_name]
+    assert edit.use_fake_user
     assert expected==(edit['rs_id'],edit['rs_output'],markers(edit))
     assert rs.delivery.original_audio(edit).packed_file.data==raw
     edit.frame_set(111)
