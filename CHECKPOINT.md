@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.73 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Test covered a complete cache, frames 9–30 cached and damaged frame 29. Standalone FFmpeg probe on Linux synthetic testsrc2 1280×720 H.264 ultrafast 30 fps 60 s took 1.896, 2.383 and 2.158 seconds. Next verify actual resumed render and assembly across a partial intro cache and check for duplicate PNG validation overhead. Live UI, physical drive interruption, Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.72 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Verified a real truncated fast-start MP4, short range, complete PNG cache and simulated missing CLI and timeout. Next review partial cache reuse when only the damaged tail has cached frames and test performance on long intros. Live UI, physical drive interruption, Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.71 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Tested 30 FFmpeg PNGs, missing frame, truncation, bad CRC and a 32-byte MP4. Next verify probe fallback on timeout and absent CLI, and test intro media with decodable opening but truncated tail. Live UI, physical drive interruption, Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

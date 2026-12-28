@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.73 Commercial Beta
+
+- Resume checks cached endings first. Skip source decoding for complete strips and limit standard intro checks to the last uncached frame.
+
 ## 1.1.72 Commercial Beta
 
 - Count decoded frames for standard 30 fps Opening flight intros through the requested range. Test a playable beginning with a truncated ending, cache recovery and FFmpeg fallback.

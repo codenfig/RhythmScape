@@ -232,6 +232,17 @@ def check_movies(scene, sw=False, *, start=None, stop=None, cache=None):
     for strip, begin, limit in _active_strips(scene.sequence_editor, first, end, bounds=True):
         if strip.type != 'MOVIE':
             continue
+        if cache is not None:
+            from .delivery import complete
+            render = scene.render
+            # Only decode through the last frame Blender still needs to render.
+            while limit > begin:
+                path = cache / f'f{limit-1:06d}.png'
+                if path.is_symlink() or not complete(path, render.resolution_x, render.resolution_y):
+                    break
+                limit -= 1
+            if limit == begin:
+                continue
         source = Path(paths.abspath(strip.filepath, library=scene.library))
         # Generated 30 fps intros play one source frame per timeline frame.
         # Leave arbitrary user strips (including retimed footage) on the quick probe.
@@ -244,12 +255,6 @@ def check_movies(scene, sw=False, *, start=None, stop=None, cache=None):
             checked[key] = _movie_readable(source, frames)
         if checked[key]:
             continue
-        if cache is not None:
-            from .delivery import complete
-            render = scene.render
-            if all(complete(cache / f'f{i:06d}.png', render.resolution_x, render.resolution_y)
-                   for i in range(begin, limit)):
-                continue
         message = ('Video haipatikani au haisomeki. Rejesha faili au uunganishe tena kwenye Sequencer' if sw else
                    'Video unavailable or unreadable. Restore the file or relink it in the Sequencer')
         raise ValueError(f'{message} — {source}')

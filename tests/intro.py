@@ -307,6 +307,19 @@ with tempfile.TemporaryDirectory() as tmp:
     except ValueError as exc:assert 'unreadable' in str(exc)
     else:raise AssertionError('Damaged tail accepted')
     rs.studio.check_movies(master,start=1,cache=folder)
+    with patch.object(rs.studio,'_movie_readable',side_effect=AssertionError('Unneeded probe')):
+        rs.studio.check_movies(master,start=1,cache=folder)
+    for i in range(1,9):
+        (folder/f'f{i:06d}.png').unlink()
+    with patch.object(rs.studio,'_movie_readable',wraps=rs.studio._movie_readable) as probe:
+        rs.studio.check_movies(master,start=1,cache=folder)
+        probe.assert_called_once_with(source,8)
+    gap=folder/'f000029.png'
+    gap.write_bytes(good[:-8])
+    try:rs.studio.check_movies(master,start=1,cache=folder)
+    except ValueError as exc:assert 'Restore' in str(exc)
+    else:raise AssertionError('Damaged frame in cached ending accepted')
+    gap.write_bytes(good)
     source.write_bytes(encoded)
     rs.studio.check_movies(master,start=1)
     with patch.object(rs.studio,'ffmpeg',side_effect=ValueError('missing')):
