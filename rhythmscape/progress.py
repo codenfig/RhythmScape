@@ -7,7 +7,7 @@ _state = {}
 
 def start(scene, missing, folder=None, *, gaps=None):
     _state.clear()
-    _state.update(job=scene['rs_id'], total=scene.frame_end, pending=missing, gaps=gaps,
+    _state.update(owner=scene.session_uid, output=scene.get('rs_output'), job=scene['rs_id'], total=scene.frame_end, pending=missing, gaps=gaps,
                   folder=folder, sizes={}, written=set(), since=monotonic(), status='Rendering')
     if not bpy.app.background and not bpy.app.timers.is_registered(refresh):
         bpy.app.timers.register(refresh, first_interval=.5)
@@ -21,8 +21,20 @@ def refresh():
                 area.tag_redraw()
     return .5 if _state.get('status')=='Rendering' else None
 
+def matches(scene):
+    # Scene copies inherit custom properties, including the cache UUID.
+    return bool(_state and scene.session_uid == _state['owner']
+                and scene.get('rs_id') == _state['job']
+                and scene.get('rs_output') == _state['output'])
+
+
+def clear_scene(scene):
+    if _state and scene.session_uid == _state['owner']:
+        reset()
+
+
 def current(scene):
-    return _state.get('status')=='Rendering' and scene.get('rs_id')==_state['job']
+    return _state.get('status')=='Rendering' and matches(scene)
 
 def written(scene,*args):
     if current(scene):
@@ -78,7 +90,7 @@ def eta(seconds, sw=False):
 
 
 def summary(scene, sw=False):
-    if not _state or scene.get('rs_id')!=_state['job']:
+    if not matches(scene):
         return None
     n=len(_state['written'])
     left=max(0,_state['pending']-n)

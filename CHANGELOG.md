@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.76 Commercial Beta
+
+- Bind resume progress and direct export callbacks to the rendering scene. Clear stale status on a fresh cache or retry. Test scene copies, switches and failed retries.
+
 ## 1.1.75 Commercial Beta
 
 - Count only identified missing frames during resume. Test scattered gaps, cached and duplicate callbacks, simulated cancellation, retained PNGs and decoded MP4 order.

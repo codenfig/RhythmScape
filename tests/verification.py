@@ -45,11 +45,30 @@ with tempfile.TemporaryDirectory() as tmp:
             rs.Panel.draw(SimpleNamespace(layout=Layout()),bpy.context)
             assert (.25,'Fremu 25/100' if lang=='SW' else '25/100 frames') in seen,seen
             assert ('Muda uliobaki 0:00:15' if lang=='SW' else 'ETA 0:00:15') in seen
+    other=s.copy()
+    direct._job.update(master=s,status='')
+    assert direct.summary(other) is None
+    direct.cancel(other)
+    assert direct._job['status']==''
+    direct.complete(s)
+    assert direct._job['status']=='done'
     direct._job.clear()
     progress.start(s,10)
     assert progress.summary(s,True)[2]=='Inaunda fremu'
+    assert progress.summary(other) is None
+    progress.written(other)
+    progress.finished(other)
+    assert progress.current(s) and not progress._state['written']
+    bpy.context.window.scene=other
+    assert bpy.ops.rhythmscape.delivery(fresh=True)=={'FINISHED'}
+    bpy.context.window.scene=s
+    assert progress.current(s)
+    bpy.data.scenes.remove(other)
     progress.cancelled(s)
     assert progress.summary(s,True)[2].startswith('Imesimama')
+    old=s['rs_id']
+    assert bpy.ops.rhythmscape.delivery(fresh=True)=={'FINISHED'}
+    assert s['rs_id']!=old and not progress._state
     progress.reset()
 rs.unregister()
 print('PASS FFmpeg progress, partial writes, scene isolation and bilingual ETA')

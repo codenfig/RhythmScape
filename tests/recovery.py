@@ -45,6 +45,9 @@ with tempfile.TemporaryDirectory() as tmp:
                               (subprocess.TimeoutExpired('ffmpeg',15),'Muda','SW'),
                               (PermissionError('link'),'hard link','EN')]:
         bpy.context.window_manager.rhythmscape.ui_language = lang
+        d.progress.start(s,1)
+        d.progress.cancelled(s)
+        assert d.progress.summary(s)
         module, name = (d.os,'link') if isinstance(failure,PermissionError) else (d.subprocess,'run')
         with patch.object(module,name,side_effect=failure), patch.object(d,'prepare') as prepare:
             try:
@@ -54,6 +57,7 @@ with tempfile.TemporaryDirectory() as tmp:
             else:
                 raise AssertionError('Preflight error ignored')
             prepare.assert_not_called()
+            assert d.progress.summary(s) is None
         assert snapshot == {p:p.read_bytes() for p in folder.iterdir()}
         assert settings == (r.filepath, r.image_settings.file_format, r.use_overwrite)
         assert not out.exists()

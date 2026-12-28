@@ -121,8 +121,13 @@ def busy():
     return bool(_job)
 
 
+def _matches_scene(scene):
+    return bool(_job and scene.get('rs_id') == _job['id']
+                and ('master' not in _job or scene == _job['master']))
+
+
 def _signal(scene, status):
-    if _job and scene.get('rs_id') == _job['id'] and not _job['status']:
+    if _matches_scene(scene) and not _job['status']:
         _job['status'] = status
 
 
@@ -249,7 +254,7 @@ def decoded_frames(log):
 
 
 def summary(scene, sw=False):
-    if 'proc' not in _job or scene.get('rs_id') != _job['id']:
+    if 'proc' not in _job or not _matches_scene(scene):
         return None
     total = _job['frames']
     n = min(total, _job.get('decoded', 0))

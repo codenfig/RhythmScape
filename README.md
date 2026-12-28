@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.75 Commercial Beta
+# RhythmScape Studio 1.1.76 Commercial Beta
 
-[Download RhythmScape Full 1.1.75 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.75.zip)
+[Download RhythmScape Full 1.1.76 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.76.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -345,3 +345,5 @@ Resume checks the cached ending of each active movie strip. A fully cached strip
 Resume reuses successful PNG integrity checks within a single attempt while file metadata remains unchanged. Assemble MP4 independently validates the frame sequence again.
 
 Resume starts progress with the validated cached frame count. Only new writes for identified gaps contribute to progress, ETA and storage estimates. After stopping, resume again to rescan the cache.
+
+Progress belongs to the rendering scene. Duplicating a scene still copies its cache identifier and output path. Select a new cache and distinct output before rendering an edited copy. Starting a retry clears the previous status for that scene.

@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.76 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Verified scene-specific progress and callbacks, cache changes and failed retries. Next address duplicated masters sharing cache and output paths with a bilingual way to assign independent destinations without changing originals. Live UI, physical drive interruption, Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.75 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Simulated cancellation at 25/30, rendered five missing frames across three ranges and preserved 25 PNGs. Next check progress after switching scene or choosing a fresh cache and stale status after a failed retry. Live UI, physical drive interruption, Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.74 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Real sequencer resume rendered 8 missing frames, retained 22 cached PNGs with one CRC scan each and decoded the 30-frame MP4 in order. Next test gaps across multiple noncontiguous ranges and interrupted resume progress accuracy. Live UI, physical drive interruption, Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

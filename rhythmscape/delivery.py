@@ -411,6 +411,7 @@ class Delivery(progress.RequiresIdle, bpy.types.Operator):
         if message:
             self.report({'WARNING'}, message)
             return {'CANCELLED'}
+        progress.clear_scene(s)
         try:
             if self.fresh:
                 s['rs_id'] = str(uuid.uuid4())
@@ -430,7 +431,6 @@ class Delivery(progress.RequiresIdle, bpy.types.Operator):
                 if missing:
                     raise ValueError(f'Fremu {missing} hazipo au hazijakamilika. Endelea kuziunda kwanza.' if sw else f'{missing} frames missing or incomplete. Resume first.')
                 encode(s,folder,out,sw)
-                progress.reset()
                 self.report({'INFO'}, ('Imehifadhiwa ' if sw else 'Saved ')+str(out))
             elif missing:
                 self.report({'INFO'},f'Zimebaki fremu {missing}' if sw else f'{missing} frames remaining')
