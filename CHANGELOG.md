@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.65 Commercial Beta
+
+- Preview up to 30 frames before the playhead and compare decoded scene transition timing with the master in regression tests.
+
 ## 1.1.64 Commercial Beta
 
 - Jump to the next master action marker or active scene start before previewing. Skip muted scenes and camera markers.

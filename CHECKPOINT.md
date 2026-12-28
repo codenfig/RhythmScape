@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.65 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Compared 34 preview frames with master frames 3–36 across two solid-color scene strips cutting at 33. Next test synchronized audio onset across the cut and return. Physical drive interruption, native Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.64 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Tested action jump to frame 32 before preview and active versus muted location at 56. Next compare decoded preview frames against master across an actual location cut. Physical drive interruption, native Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.63 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Tested truncated PNG with simulated full and unavailable drives via callbacks. Next verify preview and master consistency across location changes and lyric cues. Physical drive interruption, native Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

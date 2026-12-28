@@ -311,7 +311,7 @@ def _render_preview(draft, sw):
             handlers.remove(report)
 
 
-def preview(source, sw=False, *, notices=None):
+def preview(source, sw=False, *, notices=None, around=False):
     message = progress.wait_message(sw)
     if message:
         raise ValueError(message)
@@ -329,6 +329,8 @@ def preview(source, sw=False, *, notices=None):
             del draft['rs_id']
         editor=draft.sequence_editor
         start=max(source.frame_start,min(source.frame_current,source.frame_end))
+        if around:
+            start=max(source.frame_start,start-30)
         draft.use_preview_range=False
         draft.frame_start=start
         draft.frame_end=min(source.frame_end,start+59)
@@ -477,15 +479,16 @@ class NextCue(progress.RequiresIdle, bpy.types.Operator):
 
 class Preview(progress.RequiresIdle, bpy.types.Operator):
     bl_idname='rhythmscape.preview'
+    around: bpy.props.BoolProperty(default=False, options={'SKIP_SAVE','HIDDEN'})
     bl_label='Preview up to 2 seconds'
-    bl_description='Render from the master playhead at up to 640 pixels. Blender waits for completion'
+    bl_description='Render a master timeline preview at up to 640 pixels. Blender waits for completion'
 
     def execute(self,ctx):
         try:
             opts=ctx.window_manager.rhythmscape
             sw=opts.ui_language=='SW'
             notices=[]
-            target=preview(ctx.scene,sw,notices=notices)
+            target=preview(ctx.scene,sw,notices=notices,around=self.around)
         except Exception as exc:
             opts.result=str(exc)
             self.report({'ERROR'},str(exc))

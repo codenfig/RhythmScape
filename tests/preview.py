@@ -224,6 +224,47 @@ with tempfile.TemporaryDirectory() as folder:
 with patch.object(rs.studio,'ffmpeg',side_effect=ValueError('missing')):
     assert 'FFmpeg unavailable' in rs.studio.checks()
 print('PASS nested scene isolation, cancellation and missing dependency')
+# Compare a full-size master and reduced preview across two scene strips.
+with tempfile.TemporaryDirectory() as folder:
+    master=bpy.data.scenes.new('Cut test')
+    master.frame_end=36
+    master['rs_output']=str(Path(folder)/'master.mp4')
+    editor=master.sequence_editor_create()
+    tracks=editor.strips if hasattr(editor,'strips') else editor.sequences
+    children=[]
+    for name,start,colour in [('Valley',1,(1,0,0)),('Lake',33,(0,0,1))]:
+        child=bpy.data.scenes.new(name)
+        children.append(child)
+        child.frame_end=32 if start==1 else 4
+        child.render.resolution_x=800
+        child.render.resolution_y=450
+        child.render.resolution_percentage=100
+        ed=child.sequence_editor_create()
+        strips=ed.strips if hasattr(ed,'strips') else ed.sequences
+        strips.new_effect(name,'COLOR',1,1,frame_end=child.frame_end+1).color=colour
+        track=tracks.new_scene(name,child,1,start)
+        track.scene_input='SEQUENCER'
+    r=master.render
+    r.resolution_x,r.resolution_y,r.resolution_percentage=800,450,100
+    r.fps=30
+    r.image_settings.file_format='FFMPEG'
+    r.ffmpeg.format='MPEG4'
+    r.ffmpeg.codec='H264'
+    r.filepath=master['rs_output']
+    bpy.ops.render.render(animation=True,scene=master.name)
+    master.frame_set(33)
+    clip=rs.studio.preview(master,around=True)
+    assert master.frame_current==33 and r.resolution_x==800
+    def frames(path):
+        raw=subprocess.check_output(['ffmpeg','-v','error','-i',str(path),'-vf','scale=2:2','-pix_fmt','rgb24','-f','rawvideo','-'])
+        return [raw[i:i+3] for i in range(0,len(raw),12)]
+    reference=frames(next(p for p in Path(folder).glob('master*.mp4') if p != clip))
+    reduced=frames(clip)
+    assert len(reference)==36 and len(reduced)==34,(len(reference),len(reduced))
+    assert all(rgb[0]>rgb[2]+80 if i<32 else rgb[2]>rgb[0]+80 for i,rgb in enumerate(reference)),reference
+    assert max(abs(a-b) for x,y in zip(reference[2:],reduced) for a,b in zip(x,y))<10
+    for item in [master]+children:bpy.data.scenes.remove(item)
+    print('PASS decoded scene cut and preview pre-roll')
 rs.unregister()
 
 opts=SimpleNamespace(budget='AUTO',samples='16',crowd=13)

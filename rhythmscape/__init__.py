@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,64), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,65), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery, studio, progress, direct
@@ -500,6 +500,7 @@ class Panel(bpy.types.Panel):
                 loc.operator(ChangeLocation.bl_idname, text="Unda toleo jipya" if sw else "Create location edit")
             box.operator(studio.NextCue.bl_idname,text="Kitendo au mandhari inayofuata" if sw else "Next action or location",icon="NEXT_KEYFRAME")
             box.operator(studio.Preview.bl_idname,text=tr(studio.Preview.bl_label),icon="RENDER_ANIMATION")
+            box.operator(studio.Preview.bl_idname,text="Onyesha kabla na baada" if sw else "Preview before and after",icon="PREVIEW_RANGE").around=True
             box.label(text=tr('Resume saved frames'),icon='FILE_MOVIE')
             box.label(text=os.path.basename(s['rs_output']))
             box.label(text=f"{s.render.resolution_x} × {s.render.resolution_y} • {s.frame_end} frames")

@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.64 Commercial Beta
+# RhythmScape Studio 1.1.65 Commercial Beta
 
-[Download RhythmScape Full 1.1.64 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.64.zip)
+[Download RhythmScape Full 1.1.65 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.65.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -324,3 +324,5 @@ During resumable rendering, the PNG estimate uses the average size of frames wri
 If a render stops, check the output drive and available space. Resume to validate cached images before assembly. The progress counter checks PNG endings only.
 
 Use Next action or location to move the master playhead to the next generated action marker or active scene start. Choose Preview to inspect up to two seconds there. Camera markers are skipped.
+
+After jumping to a cue, choose Preview before and after to include up to 30 preceding frames in the 60-frame preview without moving the playhead.
