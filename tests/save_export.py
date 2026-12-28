@@ -116,6 +116,40 @@ with tempfile.TemporaryDirectory() as folder:
         time.sleep(.02)
     assert out.read_bytes()==payload and peer.read_bytes()==b'keep'
     assert not direct.retained(scene) and not pending.exists()
+    def retain_again():
+        pending.parent.mkdir(exist_ok=True)
+        pending.write_bytes(payload)
+        direct._retained[scene.session_uid]=dict(id=uid,frames=30,out=out,movie=pending,stamp=pending.stat())
+    retain_again()
+    occupied=root/'relative-recovered-001.mp4'
+    occupied.write_bytes(b'occupied')
+    reserved=bpy.data.scenes.new('Reserved')
+    reserved['rs_output']='//../relative-recovered-002.mp4'
+    for lang,word in [('EN','numbered'),('SW','nambari')]:
+        opts.ui_language=lang
+        labels=[]
+        rs.Panel.draw(SimpleNamespace(layout=Layout()),ctx)
+        assert any(word in (label or '') for label in labels)
+        try:direct.retry(scene,opts)
+        except ValueError as exc:assert word in str(exc),exc
+        else:raise AssertionError('Existing destination accepted')
+        assert direct.retained(scene) and not direct.busy()
+    with patch.object(direct,'bpy',stub):
+        direct.retry(scene,opts,numbered=True)
+    deadline=time.monotonic()+15
+    while direct.poll():
+        assert time.monotonic()<deadline
+        time.sleep(.02)
+    assert (root/'relative-recovered-003.mp4').read_bytes()==payload
+    assert not (root/'relative-recovered-002.mp4').exists()
+    assert occupied.read_bytes()==b'occupied' and out.read_bytes()==payload
+    assert peer.read_bytes()==b'keep' and not direct.retained(scene)
+    retain_again()
+    snapshot={p:p.read_bytes() for p in root.rglob('*.mp4')}
+    assert bpy.ops.rhythmscape.forget_recovery()=={'FINISHED'}
+    assert not direct.retained(scene) and str(pending) in opts.result
+    assert snapshot=={p:p.read_bytes() for p in root.rglob('*.mp4')}
+    print('PASS occupied Save As numbered retry, relative scene reservation and dismissal')
     peer.unlink()
     print('PASS bilingual warnings and original-folder MP4 recovery after Save As')
     bpy.ops.wm.open_mainfile(filepath=str(other))

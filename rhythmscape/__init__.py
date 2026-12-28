@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,82), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,83), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -448,9 +448,12 @@ class Panel(bpy.types.Panel):
                 box.label(text='Jaribio litatumia folda ya awali' if sw else 'Retry uses the original folder',icon='ERROR')
                 for line in textwrap.wrap(str(recovery['out'].parent),width=max(18,int(ctx.region.width/8))):
                     box.label(text=line)
-            box.operator(direct.Retry.bl_idname, text='Kagua MP4 tena bila kuunda upya' if sw
-                         else direct.Retry.bl_label, icon='FILE_REFRESH').numbered = False
-            box.operator(direct.Retry.bl_idname, text='Kagua na uhifadhi kwa jina jipya' if sw
+            if os.path.lexists(recovery['out']):
+                box.label(text='Faili ipo. Hifadhi nakala yenye nambari.' if sw else 'File exists. Save a numbered copy.',icon='INFO')
+            else:
+                box.operator(direct.Retry.bl_idname, text='Kagua MP4 tena bila kuunda upya' if sw
+                             else direct.Retry.bl_label, icon='FILE_REFRESH').numbered = False
+            box.operator(direct.Retry.bl_idname, text='Kagua na uhifadhi nakala yenye nambari' if sw
                          else 'Recheck and save numbered copy', icon='DUPLICATE').numbered = True
             box.operator(direct.ForgetRecovery.bl_idname, icon='X',
                          text='Ondoa chaguo la kujaribu tena' if sw else direct.ForgetRecovery.bl_label)

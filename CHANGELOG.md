@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.83 Commercial Beta
+
+- Offer numbered recovery when the original MP4 exists. Skip scene and retained output reservations. Test cross-folder recovery and dismissal.
+
 ## 1.1.82 Commercial Beta
 
 - Protect pending MP4 retries when changing cache identity. Test bilingual folder warnings and original-folder recovery after Save As with a competing destination.

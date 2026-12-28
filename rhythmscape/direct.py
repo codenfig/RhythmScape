@@ -43,16 +43,18 @@ def retry(scene, opts, *, numbered=False):
     _check_retained(item, scene, sw)
     out = item['out']
     if numbered:
+        used = delivery.reserved_outputs()
+        used.update(str(record['out']).casefold() for record in _retained.values())
         for index in range(1, 1001):
             candidate = out.with_name(f'{out.stem}-recovered-{index:03}.mp4')
-            if not os.path.lexists(candidate):
+            if str(candidate).casefold() not in used and not os.path.lexists(candidate):
                 out = candidate
                 break
         else:
             raise ValueError('Hakuna jina la bure.' if sw else 'No free recovery filename.')
     if os.path.lexists(out):
-        raise ValueError('Faili tayari ipo. Hamisha faili hiyo kabla ya kujaribu tena.' if sw else
-                         'Output already exists. Move it before retrying.')
+        raise ValueError('Faili tayari ipo. Chagua kuhifadhi nakala yenye nambari.' if sw else
+                         'Output already exists. Choose Recheck and save numbered copy.')
     delivery.validate_output(out)
     scratch = Path(tempfile.mkdtemp(prefix='RhythmScape-check-', dir=item['out'].parent))
     _job.update(item, out=out, master=scene, opts=opts, sw=sw, status='done', scratch=scratch)

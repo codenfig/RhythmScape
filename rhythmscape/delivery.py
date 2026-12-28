@@ -422,14 +422,18 @@ def shared_destination(scene):
                and str(output_path(other)).casefold() == key for other in bpy.data.scenes)
 
 
+def reserved_outputs():
+    return {str(output_path(other)).casefold() for other in bpy.data.scenes
+            if isinstance(other.get('rs_output'), str)}
+
+
 def separate_destination(scene, sw=False):
     """Reserve a distinct name within this project without touching existing files."""
     from . import direct
     if direct.retained(scene):
         raise ValueError('Rejesha MP4 kwanza.' if sw else 'Recover the retained MP4 first.')
     old = output_path(scene, sw=sw)
-    used = {str(output_path(other)).casefold() for other in bpy.data.scenes
-            if isinstance(other.get('rs_output'), str)}
+    used = reserved_outputs()
     for number in range(1, 10000):
         out = old.with_name(f'{old.stem}-copy-{number:03}.mp4')
         if str(out).casefold() not in used and not os.path.lexists(out):

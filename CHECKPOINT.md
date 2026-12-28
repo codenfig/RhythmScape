@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.83 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Simulated pending record and panel, real Save As and FFmpeg verification. Skipped existing 001 and scene-reserved 002, published 003 and verified dismissal preserved files. Next test competing retained destinations across two scenes and late numbered publication collisions. Symlink aliases, live UI, physical drive interruption, Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.82 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Simulated layout and pending record, real Save As and FFmpeg verification. Recovered original MP4 byte-for-byte with new-folder peer untouched. Next test recovery when original destination is occupied and Save As changes base, including numbered retry and dismissal. Symlink aliases, live UI, physical drive interruption, Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.81 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Save Copy preserved status. Cross-folder Save As retained // text and changed resolved cache while leaving original PNG intact. Next verify bilingual folder warnings through panel tests and test pending direct MP4 recovery after cross-folder Save As. Symlink aliases, live UI, physical drive interruption, Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

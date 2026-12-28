@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.82 Commercial Beta
+# RhythmScape Studio 1.1.83 Commercial Beta
 
-[Download RhythmScape Full 1.1.82 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.82.zip)
+[Download RhythmScape Full 1.1.83 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.83.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -355,3 +355,5 @@ For a portable master, save the Blender project first and enter //local.mp4 as t
 Save As in another folder can change where // paths point. RhythmScape hides stale progress and shows the previous frame folder during the current session. Save Copy leaves the active project unchanged. A pending MP4 recovery still uses its original destination. Save As does not move caches.
 
 If an MP4 is awaiting recovery, recheck it or dismiss recovery before changing the cache or separating a copy. Dismissal removes the retry option and leaves the retained file on disk. After Save As, check the original destination shown before retrying.
+
+When the original MP4 already exists, use Recheck and save numbered copy. Recovery stays in the original folder after Save As and skips existing files, project scene output names and pending recovery destinations. Dismiss recovery leaves the files on disk.
