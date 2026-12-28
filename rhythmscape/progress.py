@@ -5,9 +5,9 @@ import bpy
 
 _state = {}
 
-def start(scene, missing, folder=None):
+def start(scene, missing, folder=None, *, gaps=None):
     _state.clear()
-    _state.update(job=scene['rs_id'], total=scene.frame_end, pending=missing,
+    _state.update(job=scene['rs_id'], total=scene.frame_end, pending=missing, gaps=gaps,
                   folder=folder, sizes={}, written=set(), since=monotonic(), status='Rendering')
     if not bpy.app.background and not bpy.app.timers.is_registered(refresh):
         bpy.app.timers.register(refresh, first_interval=.5)
@@ -27,6 +27,10 @@ def current(scene):
 def written(scene,*args):
     if current(scene):
         frame = scene.frame_current
+        # Existing PNGs are already included in the initial progress count.
+        gaps = _state['gaps']
+        if frame in _state['written'] or (gaps is not None and frame not in gaps):
+            return
         folder = _state.get('folder')
         if folder:
             try:
@@ -38,6 +42,8 @@ def written(scene,*args):
                     _state['sizes'][frame] = stream.tell()
             except OSError:
                 return
+        if gaps is not None:
+            gaps.discard(frame)
         _state['written'].add(frame)
 
 

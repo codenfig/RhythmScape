@@ -95,7 +95,7 @@ def cached_frame(path, width, height, verified=None):
     return True
 
 
-def prepare(scene, folder, repair, verified=None):
+def prepare(scene, folder, repair, verified=None, *, gaps=None):
     r = scene.render
     missing = 0
     for i in range(1, scene.frame_end + 1):
@@ -104,6 +104,8 @@ def prepare(scene, folder, repair, verified=None):
             raise ValueError('Unexpected frame link')
         if not cached_frame(path, r.resolution_x, r.resolution_y, verified if verified and path in verified else None):
             missing += 1
+            if gaps is not None:
+                gaps.add(i)
             if repair and path.is_file():
                 path.rename(folder / (path.name + '.partial-' + uuid.uuid4().hex))
     if repair:
@@ -422,7 +424,8 @@ class Delivery(progress.RequiresIdle, bpy.types.Operator):
                 verified = {}
                 check_movies(s, sw, start=1, cache=folder, verified=verified)
                 check_assembly(sound, folder, sw)
-            missing = prepare(s,folder,not self.finish,verified)
+            gaps = None if self.finish else set()
+            missing = prepare(s,folder,not self.finish,verified,gaps=gaps)
             if self.finish:
                 if missing:
                     raise ValueError(f'Fremu {missing} hazipo au hazijakamilika. Endelea kuziunda kwanza.' if sw else f'{missing} frames missing or incomplete. Resume first.')
@@ -431,7 +434,7 @@ class Delivery(progress.RequiresIdle, bpy.types.Operator):
                 self.report({'INFO'}, ('Imehifadhiwa ' if sw else 'Saved ')+str(out))
             elif missing:
                 self.report({'INFO'},f'Zimebaki fremu {missing}' if sw else f'{missing} frames remaining')
-                progress.start(s,missing,folder)
+                progress.start(s,missing,folder,gaps=gaps)
                 result = bpy.ops.render.render('INVOKE_DEFAULT', animation=True)
                 if 'CANCELLED' in result:
                     raise ValueError('Blender imeshindwa kuanza kuunda fremu' if sw else 'Blender could not start the render')

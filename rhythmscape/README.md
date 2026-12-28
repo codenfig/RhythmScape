@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.74 Commercial Beta
+# RhythmScape Studio 1.1.75 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -344,3 +344,5 @@ With FFmpeg available, standard Opening flight intros are checked for enough dec
 Resume checks the cached ending of each active movie strip. A fully cached strip skips the video probe. If the end of a standard intro is cached, the source only needs to decode through the last uncached frame. Always use a new cache after changing the edit or replacing footage.
 
 Resume reuses successful PNG integrity checks within a single attempt while file metadata remains unchanged. Assemble MP4 independently validates the frame sequence again.
+
+Resume starts progress with the validated cached frame count. Only new writes for identified gaps contribute to progress, ETA and storage estimates. After stopping, resume again to rescan the cache.

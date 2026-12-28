@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.74 Commercial Beta
+# RhythmScape Studio 1.1.75 Commercial Beta
 
-[Download RhythmScape Full 1.1.74 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.74.zip)
+[Download RhythmScape Full 1.1.75 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.75.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -343,3 +343,5 @@ With FFmpeg available, standard Opening flight intros are checked for enough dec
 Resume checks the cached ending of each active movie strip. A fully cached strip skips the video probe. If the end of a standard intro is cached, the source only needs to decode through the last uncached frame. Always use a new cache after changing the edit or replacing footage.
 
 Resume reuses successful PNG integrity checks within a single attempt while file metadata remains unchanged. Assemble MP4 independently validates the frame sequence again.
+
+Resume starts progress with the validated cached frame count. Only new writes for identified gaps contribute to progress, ETA and storage estimates. After stopping, resume again to rescan the cache.

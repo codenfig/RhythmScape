@@ -171,6 +171,32 @@ with tempfile.TemporaryDirectory() as tmp:
         for path in tail:
             assert sum(c.args[0]==path for c in checks.call_args_list)==1
     assert all((p.stat().st_mtime_ns,p.read_bytes())==v for p,v in tail.items())
+    # Simulate cancellation after one write, then actually render the other gaps.
+    paths={i:cache/f'f{i:06d}.png' for i in range(1,31)}
+    saved={i:path.read_bytes() for i,path in paths.items()}
+    holes={1,2,12,13,29,30}
+    for i in holes:paths[i].unlink()
+    gaps=set()
+    assert d.prepare(s,cache,True,gaps=gaps)==6 and gaps==holes
+    d.progress.start(s,6,cache,gaps=gaps)
+    s.frame_set(8)
+    d.progress.written(s)
+    assert d.progress.summary(s)[1]=='24/30 frames'
+    assert d.progress.remaining_bytes(s) is None
+    paths[12].write_bytes(saved[12])
+    s.frame_set(12)
+    for _ in range(2):d.progress.written(s)
+    assert d.progress.summary(s)[1]=='25/30 frames'
+    assert d.progress.summary(s)[2].startswith('ETA')
+    d.progress.cancelled(s)
+    assert d.progress.summary(s,True)[1]=='Fremu 25/30'
+    assert d.progress.summary(s,True)[2].startswith('Imesimama')
+    retained={i:p.stat().st_mtime_ns for i,p in paths.items() if p.exists()}
+    assert bpy.ops.rhythmscape.delivery()=={'FINISHED'}
+    assert d.progress.summary(s)[1]=='30/30 frames',d.progress.summary(s)
+    assert all(paths[i].stat().st_mtime_ns==stamp for i,stamp in retained.items())
+    assert all(paths[i].read_bytes()==saved[i] for i in retained)
+    print('PASS scattered gaps, cached callback, duplicate write and cancellation')
     assert bpy.ops.rhythmscape.delivery(finish=True)=={'FINISHED'}
     rgb=subprocess.check_output([d.ffmpeg(),'-v','error','-i',str(target),'-vf',
         'scale=2:2','-pix_fmt','rgb24','-f','rawvideo','-'])

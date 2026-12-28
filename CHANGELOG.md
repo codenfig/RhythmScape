@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.75 Commercial Beta
+
+- Count only identified missing frames during resume. Test scattered gaps, cached and duplicate callbacks, simulated cancellation, retained PNGs and decoded MP4 order.
+
 ## 1.1.74 Commercial Beta
 
 - Reuse PNG checks within a resume attempt when file metadata matches. Test actual missing-frame rendering, retention and decoded MP4 order.
