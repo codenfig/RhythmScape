@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.77 Commercial Beta
+# RhythmScape Studio 1.1.78 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -348,3 +348,5 @@ Resume reuses successful PNG integrity checks within a single attempt while file
 Resume starts progress with the validated cached frame count. Only new writes for identified gaps contribute to progress, ETA and storage estimates. After stopping, resume again to rescan the cache.
 
 Progress belongs to the rendering scene. Duplicating a scene still copies its cache identifier and output path. On the duplicate, choose Separate MP4 and frame cache when the shared MP4 warning appears. Save the project before rendering. The new numbered output stays in the same folder. This does not duplicate linked concert assets. Starting a retry clears the previous status for that scene.
+
+Save the .blend before using Blender-relative // paths. Shared-output warnings normalize relative paths and parent segments and compare names without regard to case. Symlink aliases are not detected. Separate MP4 and frame cache assigns an absolute path beside the original.

@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,77), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,78), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery, studio, progress, direct
@@ -512,7 +512,7 @@ class Panel(bpy.types.Panel):
                 box.operator(delivery.Delivery.bl_idname,text="Tenga MP4 na hifadhi ya fremu" if sw else "Separate MP4 and frame cache",icon='DUPLICATE').separate=True
             box.label(text=f"{s.render.resolution_x} × {s.render.resolution_y} • {s.frame_end} frames")
             try:
-                free=shutil.disk_usage(os.path.dirname(s['rs_output'])).free/2**30
+                free=shutil.disk_usage(delivery.output_path(s).parent).free/2**30
                 raw=s.render.resolution_x*s.render.resolution_y*3*s.frame_end/2**30
                 estimate=progress.remaining_bytes(s)
                 available=f"{free:.2f} GiB " + ("wazi" if sw else "free")

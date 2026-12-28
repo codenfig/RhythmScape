@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.78 Commercial Beta
+
+- Resolve Blender-relative destinations for previews, exports, location edits and duplicate checks. Verify independent PNG caches after reopening.
+
 ## 1.1.77 Commercial Beta
 
 - Warn about shared scene outputs and offer a separate numbered MP4 and frame cache. Skip occupied filenames and preserve original settings.

@@ -380,7 +380,8 @@ def preview(source, sw=False, *, notices=None, around=False):
     message = progress.wait_message(sw)
     if message:
         raise ValueError(message)
-    output = Path(source['rs_output'])
+    from .delivery import output_path
+    output = output_path(source)
     if not output.parent.is_dir():
         raise ValueError('Reconnect the output drive first')
     copies=[]

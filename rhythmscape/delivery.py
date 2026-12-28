@@ -26,8 +26,14 @@ def validate_output(path):
     return out
 
 
+def output_path(scene, path=None):
+    # Resolve Blender's // prefix against the owning project before comparing paths.
+    value = scene['rs_output'] if path is None else path
+    return Path(os.path.abspath(bpy.path.abspath(value, library=getattr(scene, 'library', None))))
+
+
 def job(scene):
-    out = validate_output(scene['rs_output'])
+    out = validate_output(output_path(scene))
     r = scene.render
     if (scene.frame_start, scene.frame_end, scene.frame_step, r.fps, r.fps_base,
         r.resolution_percentage, scene.use_preview_range) != (1, scene['rs_end'], 1, 30, 1, 100, False):
@@ -399,8 +405,9 @@ def encode(scene, folder, out, sw=False):
 
 
 def shared_destination(scene):
-    return any(other != scene and other.get('rs_output') == scene['rs_output']
-               for other in bpy.data.scenes)
+    key = str(output_path(scene)).casefold()
+    return any(other != scene and isinstance(other.get('rs_output'), str)
+               and str(output_path(other)).casefold() == key for other in bpy.data.scenes)
 
 
 def separate_destination(scene, sw=False):
@@ -408,8 +415,9 @@ def separate_destination(scene, sw=False):
     from . import direct
     if direct.retained(scene):
         raise ValueError('Rejesha MP4 kwanza.' if sw else 'Recover the retained MP4 first.')
-    old = Path(scene['rs_output'])
-    used = {str(other.get('rs_output', '')).casefold() for other in bpy.data.scenes}
+    old = output_path(scene)
+    used = {str(output_path(other)).casefold() for other in bpy.data.scenes
+            if isinstance(other.get('rs_output'), str)}
     for number in range(1, 10000):
         out = old.with_name(f'{old.stem}-copy-{number:03}.mp4')
         if str(out).casefold() not in used and not os.path.lexists(out):

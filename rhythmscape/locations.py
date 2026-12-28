@@ -2,7 +2,6 @@
 import hashlib
 import json
 import uuid
-from pathlib import Path
 
 import bpy
 
@@ -94,7 +93,8 @@ def assemble(master, themes=None, cuts=None, *, sw=False):
     try:
         edit.name = master.name + ' • Locations'
         edit['rs_id'] = str(uuid.uuid4())
-        path = Path(master['rs_output'])
+        from .delivery import output_path
+        path = output_path(master)
         edit['rs_output'] = str(path.with_name(path.stem + '-locations-' + edit['rs_id'][:8] + '.mp4'))
         edit.render.filepath = edit["rs_output"]
         seq = strips(edit)

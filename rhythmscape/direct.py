@@ -348,7 +348,7 @@ def start(master, opts):
         raise ValueError('Wait for the current MP4 export')
     from .studio import check_movies
     check_movies(master, opts.ui_language=='SW')
-    out = delivery.validate_output(master.render.filepath)
+    out = delivery.validate_output(delivery.output_path(master, master.render.filepath))
     movie = Path(tempfile.mkdtemp(prefix='RhythmScape-', dir=out.parent))/'render.mp4'
     _job.update(master=master, id=master['rs_id'], frames=master.frame_end, opts=opts,
                 out=out, movie=movie, status='', sw=opts.ui_language=='SW',
