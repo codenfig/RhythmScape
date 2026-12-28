@@ -5,9 +5,14 @@ import bpy
 
 _state = {}
 
+def _destination(scene):
+    from .delivery import output_path
+    return output_path(scene) if scene.get('rs_output') else None
+
+
 def start(scene, missing, folder=None, *, gaps=None):
     _state.clear()
-    _state.update(owner=scene.session_uid, output=scene.get('rs_output'), job=scene['rs_id'], total=scene.frame_end, pending=missing, gaps=gaps,
+    _state.update(owner=scene.session_uid, output=_destination(scene), job=scene['rs_id'], total=scene.frame_end, pending=missing, gaps=gaps,
                   folder=folder, sizes={}, written=set(), since=monotonic(), status='Rendering')
     if not bpy.app.background and not bpy.app.timers.is_registered(refresh):
         bpy.app.timers.register(refresh, first_interval=.5)
@@ -25,7 +30,15 @@ def matches(scene):
     # Scene copies inherit custom properties, including the cache UUID.
     return bool(_state and scene.session_uid == _state['owner']
                 and scene.get('rs_id') == _state['job']
-                and scene.get('rs_output') == _state['output'])
+                and _destination(scene) == _state['output'])
+
+
+def previous_folder(scene):
+    """Save As can change the resolved cache even when // text stays identical."""
+    if (_state and _state['owner'] == scene.session_uid and
+            _state['job'] == scene.get('rs_id') and not matches(scene)):
+        return _state['folder']
+    return None
 
 
 def clear_scene(scene):
@@ -66,7 +79,9 @@ def remaining_bytes(scene):
     return round(remaining * sum(_state['sizes'].values()) / len(_state['sizes']))
 
 def cancelled(scene,*args):
-    if current(scene):
+    if previous_folder(scene):
+        _state['status']='Stopped • resume to recheck'
+    elif current(scene):
         estimate = remaining_bytes(scene)
         _state['status']='Stopped • resume to recheck'
         folder = _state.get('folder')
@@ -78,6 +93,8 @@ def cancelled(scene,*args):
                 _state['status']='Check output drive and resume'
 
 def finished(scene,*args):
+    if previous_folder(scene):
+        return cancelled(scene)
     if current(scene):
         if _state.get('folder') and len(_state['written']) < _state['pending']:
             return cancelled(scene)

@@ -1,7 +1,8 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,80), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,81), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
+import textwrap
 from . import delivery, studio, progress, direct
 from bpy.props import FloatVectorProperty, StringProperty, IntProperty, BoolProperty, EnumProperty
 from . import stage, worlds
@@ -434,17 +435,19 @@ class Panel(bpy.types.Panel):
             ui.progress(factor=verification[0],text=verification[1])
             ui.label(text=verification[2])
         elif direct.busy():
-            import textwrap
             for line in textwrap.wrap(progress.wait_message(sw),width=max(18,int(ctx.region.width/8))):
                 ui.label(text=line)
         elif o.result:
-            import textwrap
             for line in textwrap.wrap(o.result,width=max(18,int(ctx.region.width/8))):
                 ui.label(text=line)
         recovery = direct.retained(ctx.scene)
         if recovery and not direct.busy():
             box = ui.box()
             box.label(text=recovery['out'].name, icon='FILE_MOVIE')
+            if ctx.scene.get('rs_output') and delivery.output_path(ctx.scene) != recovery['out']:
+                box.label(text='Jaribio litatumia folda ya awali' if sw else 'Retry uses the original folder',icon='ERROR')
+                for line in textwrap.wrap(str(recovery['out'].parent),width=max(18,int(ctx.region.width/8))):
+                    box.label(text=line)
             box.operator(direct.Retry.bl_idname, text='Kagua MP4 tena bila kuunda upya' if sw
                          else direct.Retry.bl_label, icon='FILE_REFRESH').numbered = False
             box.operator(direct.Retry.bl_idname, text='Kagua na uhifadhi kwa jina jipya' if sw
@@ -527,6 +530,12 @@ class Panel(bpy.types.Panel):
             except OSError:
                 box.label(text=tr('Check output drive'),icon='ERROR')
             box.label(text=tr('Save .blend before rendering'))
+            previous=progress.previous_folder(s)
+            if previous:
+                box.label(text='Folda ya fremu imebadilika' if sw else 'Frame folder changed',icon='ERROR')
+                box.label(text='Fremu za awali' if sw else 'Previous frames')
+                for line in textwrap.wrap(str(previous),width=max(18,int(ctx.region.width/8))):
+                    box.label(text=line)
             info=progress.summary(s,sw)
             if info:
                 box.progress(factor=info[0],text=info[1])

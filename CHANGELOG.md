@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.81 Commercial Beta
+
+- Track resolved destinations across Save As, hide stale progress and show previous frame or recovery folders. Test Save Copy and reopened cache isolation.
+
 ## 1.1.80 Commercial Beta
 
 - Preserve local relative destinations for numbered copies, location edits and PNG sequences. Verify relocated cache resumes and decoded location previews.

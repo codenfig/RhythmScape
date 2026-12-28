@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.81 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Save Copy preserved status. Cross-folder Save As retained // text and changed resolved cache while leaving original PNG intact. Next verify bilingual folder warnings through panel tests and test pending direct MP4 recovery after cross-folder Save As. Symlink aliases, live UI, physical drive interruption, Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.80 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Moved two independent partial caches and rendered missing frames without altering retained PNGs. Reopened generated masters and a relative location edit and decoded the moved preview with packed tone. Next test Save As remapping of relative master paths versus custom rs_output and protect cache identity when project base changes. Symlink aliases, live UI, physical drive interruption, Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.79 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Moved a saved project between folders, reopened and wrote preview and direct MP4 under the new base. Tested unsaved relative direct errors in both languages. Next verify relative destinations on generated masters, numbered copies and location edits after relocation, including cache resume. Symlink aliases, live UI, physical drive interruption, Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

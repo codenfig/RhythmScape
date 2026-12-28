@@ -57,6 +57,37 @@ with tempfile.TemporaryDirectory() as folder:
     assert bpy.context.scene.render.filepath == changed
     assert not Path(private).parent.exists()
     print('PASS reopened active export, no stale job')
+    import uuid
+    scene=bpy.context.scene
+    scene['rs_id']=str(uuid.uuid4())
+    scene['rs_end']=scene.frame_end=2
+    scene.render.fps=30
+    scene.render.resolution_percentage=100
+    scene.render.resolution_x=scene.render.resolution_y=64
+    scene.render.filepath=scene['rs_output']='//relative.mp4'
+    out,cache=rs.delivery.job(scene)
+    png=cache/'f000001.png'
+    png.write_bytes(rs.delivery._probe_png())
+    assert rs.delivery.prepare(scene,cache,True)==1
+    rs.progress.start(scene,1,cache)
+    rs.progress.cancelled(scene)
+    relocated=root/'new base'
+    relocated.mkdir()
+    other=relocated/'other.blend'
+    bpy.ops.wm.save_as_mainfile(filepath=str(other),copy=True)
+    assert rs.progress.summary(scene)[1]=='1/2 frames'
+    bpy.ops.wm.save_as_mainfile(filepath=str(other),relative_remap=True)
+    assert rs.progress.summary(scene) is None
+    assert rs.progress.previous_folder(scene)==cache
+    assert rs.delivery.output_path(scene)==relocated/'relative.mp4'
+    assert Path(bpy.path.abspath(scene.render.filepath)).parent==relocated/cache.name
+    bpy.ops.wm.open_mainfile(filepath=str(other))
+    scene=bpy.context.scene
+    new_out,new_cache=rs.delivery.job(scene)
+    assert new_out==relocated/'relative.mp4' and new_cache==relocated/cache.name
+    assert rs.delivery.prepare(scene,new_cache,False)==2
+    assert png.read_bytes()==rs.delivery._probe_png()
+    print('PASS Save As cache isolation and Save Copy status retention')
 rs.unregister()
 assert direct.before_save not in bpy.app.handlers.save_pre
 assert direct.after_save not in bpy.app.handlers.save_post
