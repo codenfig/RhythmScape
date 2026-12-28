@@ -305,3 +305,14 @@ with patch.object(rs.studio.platform,'system',return_value='Darwin'), patch.obje
             assert rs.studio.budget(opts)==((16,13) if model=='arm64' else (4,4))
 assert opts.samples=='16' and opts.crowd==13
 print('PASS simulated Mac profile and Swahili diagnostics')
+
+with patch.object(rs.studio.platform,'system',return_value='Darwin'), patch.object(
+        rs.studio.platform,'machine',return_value='x86_64'), patch.object(
+        rs.studio,'ffmpeg',return_value='/usr/local/bin/ffmpeg'):
+    for error,en,sw in [(PermissionError(),'Permission denied','Ruhusa'),
+                        (OSError(86,'bad CPU'),'supports Intel Mac','inaoana'),
+                        (subprocess.TimeoutExpired('ffmpeg',10),'10 seconds','sekunde 10'),
+                        (subprocess.CalledProcessError(1,'ffmpeg'),'list encoders','visimbaji')]:
+        with patch.object(subprocess,'run',side_effect=error):
+            assert en in rs.studio.checks() and sw in rs.studio.checks(True)
+print('PASS bilingual Intel Mac setup failure diagnostics')

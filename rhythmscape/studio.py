@@ -89,7 +89,23 @@ def checks(sw=False):
         else:
             lines.append('ffprobe haipatikani (si lazima)' if sw else 'Optional ffprobe unavailable')
     except (ValueError, OSError, subprocess.SubprocessError) as exc:
-        lines.append('FFmpeg haipatikani. Angalia usakinishaji.' if sw else 'FFmpeg unavailable. '+str(exc))
+        if isinstance(exc, subprocess.TimeoutExpired):
+            lines.append('FFmpeg haikujibu ndani ya sekunde 10. Jaribu tena.' if sw else
+                         'FFmpeg did not respond within 10 seconds. Retry setup.')
+        elif isinstance(exc, PermissionError):
+            lines.append('Ruhusa ya kuendesha FFmpeg imekataliwa. Kagua ruhusa za faili.' if sw else
+                         'Permission denied launching FFmpeg. Check executable permissions.')
+        elif isinstance(exc, OSError) and intel_mode() and exc.errno in (8, 86):
+            lines.append('Kagua kama FFmpeg inaoana na Intel Mac (x86_64).' if sw else
+                         'Check that this FFmpeg build supports Intel Mac (x86_64).')
+        elif isinstance(exc, subprocess.CalledProcessError):
+            lines.append('FFmpeg imeshindwa kuorodhesha visimbaji.' if sw else
+                         'FFmpeg failed to list encoders. Check the installation.')
+        else:
+            lines.append('FFmpeg haipatikani. Angalia usakinishaji.' if sw else 'FFmpeg unavailable. '+str(exc))
+            if intel_mode():
+                lines.append('Kagua /usr/local/bin/ffmpeg au PATH ya Blender. Anzisha Blender tena.' if sw else
+                             'Check /usr/local/bin/ffmpeg or Blender’s PATH. Restart Blender.')
     if whisper_path():
         lines.append('Whisper CLI imepatikana' if sw else 'Whisper CLI found')
     else:

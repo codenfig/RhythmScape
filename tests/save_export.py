@@ -172,6 +172,32 @@ with tempfile.TemporaryDirectory() as folder:
     assert occupied.read_bytes()==b'occupied' and out.read_bytes()==payload
     assert peer.read_bytes()==b'keep' and not direct.retained(scene)
     retain_again()
+    for language,word in [('EN','permissions'),('SW','ruhusa')]:
+        opts.ui_language=language
+        with patch.object(direct,'bpy',stub):
+            direct.retry(scene,opts,numbered=True)
+        with patch.object(rs.delivery.os,'link',side_effect=PermissionError('denied')):
+            deadline=time.monotonic()+15
+            while direct.poll():
+                assert time.monotonic()<deadline
+                time.sleep(.02)
+        assert word in opts.result and str(pending) in opts.result,opts.result
+        assert direct.retained(scene) and pending.read_bytes()==payload
+    used={str(root/f'relative-recovered-{i:03}.mp4').casefold() for i in range(1,1001)}
+    with patch.object(rs.delivery,'reserved_outputs',return_value=used):
+        try:direct.retry(scene,opts,numbered=True)
+        except ValueError as exc:assert 'Hakuna jina' in str(exc)
+        else:raise AssertionError('Exhausted names accepted')
+    with patch.object(direct,'bpy',stub):
+        direct.retry(scene,opts,numbered=True)
+    with patch.object(rs.delivery,'reserved_outputs',return_value=used):
+        deadline=time.monotonic()+15
+        while direct.poll():
+            assert time.monotonic()<deadline
+            time.sleep(.02)
+    assert 'Hakuna jina' in opts.result and direct.retained(scene)
+    assert pending.read_bytes()==payload and not direct.busy()
+    print('PASS exhausted numbering and denied publication preserve recovery')
     snapshot={p:p.read_bytes() for p in root.rglob('*.mp4')}
     assert bpy.ops.rhythmscape.forget_recovery()=={'FINISHED'}
     assert not direct.retained(scene) and str(pending) in opts.result

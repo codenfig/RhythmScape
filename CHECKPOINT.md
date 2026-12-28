@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.85 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Tested simulated Intel Mac launch errors, publication denial and 1000 reserved names before and during retry with real FFmpeg verification. Next review FFmpeg discovery when PATH and Mac installation candidates conflict, test non-executable files and directories. Symlink aliases, live UI, physical drive interruption, Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.84 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Simulated two pending records, late scene reservation and competing file creation with real FFmpeg verification and hard links. Published 006 and independently recovered 003. Next verify exhausted numbering and permission errors preserve retries, then review dependency diagnostics for Intel Macs. Symlink aliases, live UI, physical drive interruption, Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.83 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Simulated pending record and panel, real Save As and FFmpeg verification. Skipped existing 001 and scene-reserved 002, published 003 and verified dismissal preserved files. Next test competing retained destinations across two scenes and late numbered publication collisions. Symlink aliases, live UI, physical drive interruption, Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

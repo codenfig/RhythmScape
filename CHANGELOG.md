@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.85 Commercial Beta
+
+- Distinguish FFmpeg setup failures in English and Swahili. Explain publication permission errors and test retry retention after permission denial and numbering exhaustion.
+
 ## 1.1.84 Commercial Beta
 
 - Recheck numbered recovery reservations after verification. Retry late file collisions without overwriting competing files or repeating verification.

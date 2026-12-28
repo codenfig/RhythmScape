@@ -232,6 +232,9 @@ def _publish():
         if not delivery.matches_movie(movie, _job['stamp']):
             raise ValueError(_message('Render changed or disappeared. Check the output folder.',
                                       'Video imebadilika au haipo. Angalia folda ya video.')) from exc
+        if isinstance(exc, PermissionError):
+            raise ValueError(_message('Check output folder write permissions and retry. MP4 retained at ',
+                                      'Kagua ruhusa za kuandika kwenye folda kisha jaribu tena. MP4 ipo ') + str(movie)) from exc
         raise ValueError(_message('Cannot publish. Verified MP4 retained at ',
                                   'Imeshindikana kuhifadhi. MP4 iliyothibitishwa ipo ') + str(movie)) from exc
     movie.unlink()
