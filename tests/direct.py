@@ -28,12 +28,40 @@ with tempfile.TemporaryDirectory() as folder:
     wav=root/'sample.wav'
     subprocess.check_call(['ffmpeg','-v','error','-f','lavfi','-i','sine=duration=1',str(wav)])
     seq.new_sound('audio',str(wav),2,1).sound.pack()
+    for lang,word in [('SW','Hifadhi'),('EN','Save')]:
+        opts.ui_language=lang
+        r.filepath='//unsaved.mp4'
+        try:direct.start(s,opts)
+        except ValueError as exc:assert word in str(exc),exc
+        else:raise AssertionError('Unsaved relative export accepted')
+        assert not direct.busy()
     out=root/'first.mp4'
     r.filepath=str(out)
     direct.start(s,opts)
     assert out.stat().st_size and not direct.busy() and r.filepath==str(out)
     assert opts.result.startswith('Saved ')
     print('PASS direct Blender video and audio')
+    # Reopen a moved project and render from its packed sound.
+    original_folder=root/'original project'
+    original_folder.mkdir()
+    moved=root/'moved project'
+    r.filepath=s['rs_output']='//local.mp4'
+    bpy.ops.wm.save_as_mainfile(filepath=str(original_folder/'demo.blend'),relative_remap=False)
+    original_folder.rename(moved)
+    bpy.ops.wm.open_mainfile(filepath=str(moved/'demo.blend'))
+    s=bpy.context.scene
+    r=s.render
+    seq=rs.strips(s.sequence_editor)
+    opts=bpy.context.window_manager.rhythmscape
+    s.frame_set(1)
+    preview=rs.studio.preview(s)
+    assert preview.parent==moved and preview.stat().st_size
+    direct.start(s,opts)
+    assert (moved/'local.mp4').stat().st_size and not original_folder.exists()
+    assert r.filepath==s['rs_output']=='//local.mp4'
+    r.filepath=s['rs_output']=str(out)
+    print('PASS moved relative preview and direct MP4')
+
     from array import array
     from rhythmscape import delivery
     track = seq['audio']

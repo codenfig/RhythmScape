@@ -26,14 +26,19 @@ def validate_output(path):
     return out
 
 
-def output_path(scene, path=None):
+def output_path(scene, path=None, *, sw=None):
     # Resolve Blender's // prefix against the owning project before comparing paths.
     value = scene['rs_output'] if path is None else path
-    return Path(os.path.abspath(bpy.path.abspath(value, library=getattr(scene, 'library', None))))
+    library = getattr(scene, 'library', None)
+    # UI comparisons can run before the first save. Writes need a real base.
+    if sw is not None and value.startswith('//') and not library and not bpy.data.filepath:
+        raise ValueError('Hifadhi mradi wa Blender kwanza au tumia njia kamili ya MP4.' if sw else
+                         'Save the Blender project first or choose an absolute MP4 path.')
+    return Path(os.path.abspath(bpy.path.abspath(value, library=library)))
 
 
-def job(scene):
-    out = validate_output(output_path(scene))
+def job(scene, sw=False):
+    out = validate_output(output_path(scene, sw=sw))
     r = scene.render
     if (scene.frame_start, scene.frame_end, scene.frame_step, r.fps, r.fps_base,
         r.resolution_percentage, scene.use_preview_range) != (1, scene['rs_end'], 1, 30, 1, 100, False):
@@ -415,7 +420,7 @@ def separate_destination(scene, sw=False):
     from . import direct
     if direct.retained(scene):
         raise ValueError('Rejesha MP4 kwanza.' if sw else 'Recover the retained MP4 first.')
-    old = output_path(scene)
+    old = output_path(scene, sw=sw)
     used = {str(output_path(other)).casefold() for other in bpy.data.scenes
             if isinstance(other.get('rs_output'), str)}
     for number in range(1, 10000):
@@ -468,7 +473,7 @@ class Delivery(progress.RequiresIdle, bpy.types.Operator):
                 self.report({'INFO'}, 'Hifadhi mpya ya fremu imechaguliwa. Hifadhi mradi kabla ya kuanza.' if sw else 'New cache selected. Save the project before rendering.')
                 return {'FINISHED'}
             sound = original_audio(s, sw)
-            out, folder = job(s)
+            out, folder = job(s, sw)
             verified = None
             if not self.finish:
                 from .studio import check_movies

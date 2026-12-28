@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,78), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,79), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery, studio, progress, direct
@@ -149,7 +149,7 @@ def generate(ctx, opts, path, end, bpm, grid,energy,bass,accents):
     if opts.rigify and not hasattr(bpy.types.PoseBone, "rigify_type"):
         raise ValueError("Enable Rigify in Blender Preferences or turn off Rigify controls.")
     intro = intro_path(opts)
-    output = os.path.abspath(bpy.path.abspath(opts.output))
+    output = str(delivery.output_path(None, opts.output, sw=opts.ui_language=='SW'))
     if os.path.exists(output):
         raise ValueError("Choose a new output filename to preserve the previous render")
     if not output.lower().endswith('.mp4') or os.path.realpath(output) in [
@@ -206,7 +206,7 @@ def generate(ctx, opts, path, end, bpm, grid,energy,bass,accents):
             r.resolution_percentage = 100
             scene.eevee.taa_render_samples = samples
         master["rs_id"] = str(uuid.uuid4())
-        master["rs_output"] = output
+        master["rs_output"] = opts.output if opts.output.startswith("//") else output
         master["rs_end"] = end
         if opts.aspect!='WIDE':
             concert.camera.data.sensor_fit='VERTICAL'
@@ -230,7 +230,7 @@ def generate(ctx, opts, path, end, bpm, grid,energy,bass,accents):
         r.ffmpeg.audio_mixrate = 48000
         r.ffmpeg.audio_bitrate = 320
         r.ffmpeg.constant_rate_factor = 'HIGH'
-        r.filepath = output
+        r.filepath = master["rs_output"]
         ctx.window.scene = master
         master.frame_set(1)
         master.use_fake_user = True
@@ -259,7 +259,7 @@ def run_build(operator,ctx,action):
         if not os.path.isfile(path):
             raise ValueError("Select an audio file first")
         if action!='ANALYZE':
-            delivery.validate_output(os.path.abspath(bpy.path.abspath(opts.output)))
+            delivery.validate_output(str(delivery.output_path(None, opts.output, sw=opts.ui_language=='SW')))
         data=analyse(path,0 if opts.automatic else opts.bpm)
         end,bpm,grid=data[:3]
         stats=f"{bpm:.1f} BPM • {end} frames • {len(grid)} beats"

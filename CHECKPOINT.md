@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.79 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Moved a saved project between folders, reopened and wrote preview and direct MP4 under the new base. Tested unsaved relative direct errors in both languages. Next verify relative destinations on generated masters, numbered copies and location edits after relocation, including cache resume. Symlink aliases, live UI, physical drive interruption, Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.78 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Saved and reopened separate PNG caches and tested relative aliases and reserved names. Next test actual relative MP4 publication and preview after moving a project, including unsaved project handling. Symlink aliases, live UI, physical drive interruption, Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.77 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Verified numbered destinations, occupied disk and scene names, PNG and FFmpeg paths and simulated offline validation. Next test separated copies after save and reload with actual parallel cache contents and review relative path alias detection. Live UI, physical drive interruption, Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

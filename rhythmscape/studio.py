@@ -381,7 +381,7 @@ def preview(source, sw=False, *, notices=None, around=False):
     if message:
         raise ValueError(message)
     from .delivery import output_path
-    output = output_path(source)
+    output = output_path(source, sw=sw)
     if not output.parent.is_dir():
         raise ValueError('Reconnect the output drive first')
     copies=[]
