@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 
 import bpy
-from .pulse import ffmpeg
+from .pulse import ffmpeg, FFmpegPermissionError
 from . import progress
 from .director import whisper_path
 
@@ -92,7 +92,7 @@ def checks(sw=False):
         if isinstance(exc, subprocess.TimeoutExpired):
             lines.append('FFmpeg haikujibu ndani ya sekunde 10. Jaribu tena.' if sw else
                          'FFmpeg did not respond within 10 seconds. Retry setup.')
-        elif isinstance(exc, PermissionError):
+        elif isinstance(exc, (PermissionError, FFmpegPermissionError)):
             lines.append('Ruhusa ya kuendesha FFmpeg imekataliwa. Kagua ruhusa za faili.' if sw else
                          'Permission denied launching FFmpeg. Check executable permissions.')
         elif isinstance(exc, OSError) and intel_mode() and exc.errno in (8, 86):

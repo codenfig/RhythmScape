@@ -96,6 +96,8 @@ with tempfile.TemporaryDirectory() as temp:
 
     with patch.object(rs.studio,'ffmpeg',side_effect=ValueError('missing')):
         rs.studio.validate_preview(draft,60,True)
+    with patch.object(rs.studio,"ffmpeg",side_effect=rs.studio.FFmpegPermissionError("blocked")):
+        rs.studio.validate_preview(draft,60,True)
     s.frame_set(100)
     short=rs.studio.preview(s)
     rs.studio.validate_preview(short,1,True)
@@ -316,3 +318,28 @@ with patch.object(rs.studio.platform,'system',return_value='Darwin'), patch.obje
         with patch.object(subprocess,'run',side_effect=error):
             assert en in rs.studio.checks() and sw in rs.studio.checks(True)
 print('PASS bilingual Intel Mac setup failure diagnostics')
+
+from rhythmscape import pulse
+import os
+with tempfile.TemporaryDirectory() as tmp:
+    folder = Path(tmp)
+    blocked, good, alias = [folder/name for name in ('blocked','good','ffmpeg')]
+    blocked.touch(mode=0o600)
+    good.touch(mode=0o755)
+    good.chmod(0o755)
+    with patch.object(pulse,'_FFMPEG_FALLBACKS',(tmp,str(blocked),str(good))), patch.dict(os.environ,PATH=tmp):
+        assert pulse.ffmpeg()==str(good)
+        alias.symlink_to(good)
+        assert pulse.ffmpeg()==str(alias)
+        alias.unlink()
+        good.unlink()
+        assert 'Permission denied' in rs.studio.checks()
+        assert 'Ruhusa' in rs.studio.checks(True)
+        blocked.unlink()
+        try:
+            pulse.ffmpeg()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError('directory accepted as FFmpeg')
+print('PASS FFmpeg PATH priority, symlink, directory and denied fallback')

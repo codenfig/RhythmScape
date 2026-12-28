@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.86 Commercial Beta
+
+- Skip directories and non-executable FFmpeg fallbacks. Preserve PATH priority and executable symlinks. Report denied permissions in English and Swahili while retaining native checks for packed previews.
+
 ## 1.1.85 Commercial Beta
 
 - Distinguish FFmpeg setup failures in English and Swahili. Explain publication permission errors and test retry retention after permission denial and numbering exhaustion.

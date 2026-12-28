@@ -6,13 +6,28 @@ import subprocess
 import numpy as np
 
 
+_FFMPEG_FALLBACKS = (
+    "/usr/local/bin/ffmpeg", "/opt/homebrew/bin/ffmpeg", "/opt/local/bin/ffmpeg"
+)
+
+
+class FFmpegPermissionError(ValueError):
+    """Keep the unavailable-tool contract for Blender-native preview checks."""
+
+
 def ffmpeg():
-    exe = shutil.which("ffmpeg") or next((p for p in (
-        "/usr/local/bin/ffmpeg", "/opt/homebrew/bin/ffmpeg", "/opt/local/bin/ffmpeg"
-    ) if os.access(p, os.X_OK)), None)
-    if not exe:
-        raise ValueError("FFmpeg not found. Ensure Blender can access its executable.")
-    return exe
+    """Respect Blender's PATH first, then check common package manager paths."""
+    denied = None
+    for candidate in (shutil.which("ffmpeg"), *_FFMPEG_FALLBACKS):
+        if not candidate or not os.path.isfile(candidate):
+            continue
+        if os.access(candidate, os.X_OK):
+            return candidate
+        denied = denied or candidate
+    if denied:
+        raise FFmpegPermissionError(f"FFmpeg is not executable: {denied}")
+    raise ValueError("FFmpeg not found. Ensure Blender can access its executable.")
+
 
 def analyse(path, override=0):
     if override and not 60 <= override <= 200:

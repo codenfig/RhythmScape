@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.85 Commercial Beta
+# RhythmScape Studio 1.1.86 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -362,3 +362,7 @@ When the original MP4 already exists, use Recheck and save numbered copy. Recove
 Numbered recovery checks scene and recovery reservations again after verification. If another writer takes the filename during publication, RhythmScape tries the next free number through 1000 without repeating verification. Check the saved path in the result. Ordinary exports still stop on collisions.
 
 On Intel Macs, run Check setup and inspect the FFmpeg path. If missing, check /usr/local/bin/ffmpeg or the PATH available to Blender and restart Blender. Verify that the executable supports x86_64, lists encoders and can launch. A publication permission failure concerns the output folder. Restore write access and retry the retained MP4 before closing the project.
+
+### FFmpeg discovery
+
+Setup uses the first executable FFmpeg on Blender’s PATH, then checks /usr/local/bin, /opt/homebrew/bin and /opt/local/bin in order. Directories and non-executable files are skipped. If Setup shows an incompatible executable, correct PATH and restart Blender.
