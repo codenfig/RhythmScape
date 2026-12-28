@@ -448,6 +448,33 @@ def missing_preview(sw):
                       'Preview disappeared during saving. Try a different local folder.')
 
 
+def next_cue(scene):
+    """Master action markers already include the intro offset."""
+    first = max(scene.frame_start, scene.frame_current + 1)
+    last = scene.frame_end
+    points = {m.frame for m in scene.timeline_markers
+              if m.name.startswith('Action • ') and first <= m.frame <= last}
+    if scene.sequence_editor:
+        for strip, end in _active_strips(scene.sequence_editor, scene.frame_start, last+1):
+            if strip.type == 'SCENE' and first <= strip.frame_final_start < end:
+                points.add(strip.frame_final_start)
+    return min(points, default=None)
+
+
+class NextCue(progress.RequiresIdle, bpy.types.Operator):
+    bl_idname='rhythmscape.next_cue'
+    bl_label='Next action or location'
+
+    def execute(self, ctx):
+        frame = next_cue(ctx.scene)
+        if frame is None:
+            sw = ctx.window_manager.rhythmscape.ui_language == 'SW'
+            self.report({'INFO'}, 'Hakuna mabadiliko mengine' if sw else 'No more actions or locations')
+            return {'CANCELLED'}
+        ctx.scene.frame_set(frame)
+        return {'FINISHED'}
+
+
 class Preview(progress.RequiresIdle, bpy.types.Operator):
     bl_idname='rhythmscape.preview'
     bl_label='Preview up to 2 seconds'

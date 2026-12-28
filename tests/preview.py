@@ -27,7 +27,21 @@ s.render.resolution_x=1080
 s.render.resolution_y=1920
 s.render.fps=30
 s.frame_end=100
-s.frame_set(32)
+s.frame_set(1)
+s.timeline_markers.new('Lead singer',frame=9)
+s.timeline_markers.new('Action • Rain',frame=32)
+other=bpy.data.scenes.new('Destination')
+other.frame_end=10
+editor=s.sequence_editor_create()
+tracks=editor.strips if hasattr(editor,'strips') else editor.sequences
+cut=tracks.new_scene('Location 2',other,4,56)
+assert bpy.ops.rhythmscape.next_cue()=={'FINISHED'} and s.frame_current==32
+assert rs.studio.next_cue(s)==56
+cut.mute=True
+assert rs.studio.next_cue(s) is None
+tracks.remove(cut)
+bpy.data.scenes.remove(other)
+s.sequence_editor_clear()
 ed=s.sequence_editor_create()
 seq=ed.strips if hasattr(ed,'strips') else ed.sequences
 seq.new_effect('color','COLOR',1,1,frame_end=101)

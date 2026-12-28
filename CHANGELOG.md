@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.64 Commercial Beta
+
+- Jump to the next master action marker or active scene start before previewing. Skip muted scenes and camera markers.
+
 ## 1.1.63 Commercial Beta
 
 - Exclude truncated PNG writes from progress. Show English and Swahili disk guidance after interrupted or incomplete renders.
