@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.70 Commercial Beta
+# RhythmScape Studio 1.1.71 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -338,3 +338,5 @@ New location edits use Blender’s Fake User setting so an inactive edit survive
 Keep scene when unused enables Blender’s Fake User flag for the selected local RhythmScape scene. New masters and location edits enable it by default. For an older project, enable it on each master you want to retain and save the .blend. This does not save the file automatically or embed external videos.
 
 If a movie is unavailable, restore it at the reported path or relink its movie strip in the Sequencer. Previews check only the selected range. Resume can reuse complete cached intro frames. Select a new cache if you change the footage.
+
+With FFmpeg available, the movie check decodes one opening video frame per distinct active source. Later damage may go undetected. If FFmpeg is unavailable or the probe times out, Blender can still attempt a readable file.

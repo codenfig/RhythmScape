@@ -195,6 +195,32 @@ def _active_strips(group, start, stop, *, bounds=False):
             yield from _active_strips(strip, first, end, bounds=bounds)
 
 
+def _movie_readable(source):
+    """Probe one video frame. Preserve Blender-only playback without a local CLI."""
+    try:
+        if not source.is_file() or not source.stat().st_size:
+            return False
+        with source.open('rb') as stream:
+            if not stream.read(1):
+                return False
+    except OSError:
+        return False
+    try:
+        exe = ffmpeg()
+    except ValueError:
+        return True
+    try:
+        result = subprocess.run(
+            [exe, '-nostdin', '-v', 'error', '-protocol_whitelist', 'file,pipe',
+             '-i', str(source), '-map', '0:V:0', '-frames:v', '1', '-vf', 'scale=2:2',
+             '-pix_fmt', 'gray', '-threads', '1', '-f', 'rawvideo', 'pipe:1'],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        # An unavailable or slow probe is inconclusive. Let Blender try the file.
+        return True
+    return result.returncode == 0 and len(result.stdout) == 4
+
+
 def check_movies(scene, sw=False, *, start=None, stop=None, cache=None):
     """Check unmuted movie sources needed by the requested frame range."""
     from bpy import path as paths
@@ -202,25 +228,23 @@ def check_movies(scene, sw=False, *, start=None, stop=None, cache=None):
         return
     first = scene.frame_start if start is None else start
     end = scene.frame_end + 1 if stop is None else stop
+    checked = {}
     for strip, begin, limit in _active_strips(scene.sequence_editor, first, end, bounds=True):
         if strip.type != 'MOVIE':
             continue
         source = Path(paths.abspath(strip.filepath, library=scene.library))
-        try:
-            if source.is_file() and source.stat().st_size:
-                with source.open('rb') as stream:
-                    if stream.read(1):
-                        continue
-        except OSError:
-            pass
+        if source not in checked:
+            checked[source] = _movie_readable(source)
+        if checked[source]:
+            continue
         if cache is not None:
             from .delivery import complete
             render = scene.render
             if all(complete(cache / f'f{i:06d}.png', render.resolution_x, render.resolution_y)
                    for i in range(begin, limit)):
                 continue
-        message = ('Video haipatikani. Rejesha faili au uunganishe tena kwenye Sequencer' if sw else
-                   'Video unavailable. Restore the file or relink it in the Sequencer')
+        message = ('Video haipatikani au haisomeki. Rejesha faili au uunganishe tena kwenye Sequencer' if sw else
+                   'Video unavailable or unreadable. Restore the file or relink it in the Sequencer')
         raise ValueError(f'{message} — {source}')
 
 

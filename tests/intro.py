@@ -269,9 +269,28 @@ with tempfile.TemporaryDirectory() as tmp:
         else:raise AssertionError('Missing external footage accepted')
     assert not rs.direct.busy() and set(bpy.data.scenes)==before
     rs.studio.check_movies(master,start=31,stop=34)
-    with patch.object(rs.delivery,'complete',return_value=True) as cached:
-        rs.studio.check_movies(master,cache=folder)
-        assert cached.called
+    size = f'{master.render.resolution_x}x{master.render.resolution_y}'
+    ff('-f','lavfi','-i',f'color=blue:s={size}:r=30','-frames:v','30',
+       '-threads','1',folder/'f%06d.png')
+    rs.studio.check_movies(master,start=1,cache=folder)
+    last=folder/'f000030.png'
+    good=last.read_bytes()
+    for damaged in (None,good[:-8],good[:40]+bytes([good[40]^1])+good[41:]):
+        if damaged is None:
+            last.unlink()
+        else:
+            last.write_bytes(damaged)
+        try:rs.studio.check_movies(master,start=1,cache=folder)
+        except ValueError as exc:assert 'Restore' in str(exc)
+        else:raise AssertionError('Invalid cache accepted')
+    last.write_bytes(good)
+    source.write_bytes(offline.read_bytes()[:32])
+    for sw,word in [(False,'unreadable'),(True,'haisomeki')]:
+        try:rs.studio.check_movies(master,sw)
+        except ValueError as exc:assert word in str(exc),exc
+        else:raise AssertionError('Truncated video accepted')
+    rs.studio.check_movies(master,start=1,cache=folder)
+    source.unlink()
     offline.rename(source)
     rs.studio.check_movies(master)
     print('PASS offline intro, cached frames, range and relink after reload')

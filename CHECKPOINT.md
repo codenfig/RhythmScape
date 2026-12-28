@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.71 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Tested 30 FFmpeg PNGs, missing frame, truncation, bad CRC and a 32-byte MP4. Next verify probe fallback on timeout and absent CLI, and test intro media with decodable opening but truncated tail. Live UI, physical drive interruption, Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.70 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Tested missing nested relative intro after reload, bilingual errors and restoration. Cache completeness simulated. Next test actual partial and complete PNG caches with offline intro, plus unreadable or corrupt movie content beyond the first byte. Live UI, physical drive interruption, Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.69 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Baseline retained both previously active masters. Verified explicit fake users after reload and rebuilt a fresh edit from packed audio. Next test missing external intro footage after reload and add bilingual preflight guidance before export. Live UI, physical drive interruption, native Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

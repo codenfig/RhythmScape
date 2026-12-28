@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.71 Commercial Beta
+
+- Probe the opening video frame with FFmpeg. Test offline and truncated intros against real PNG caches with missing, truncated and damaged frames.
+
 ## 1.1.70 Commercial Beta
 
 - Check external movie availability before direct export, preview and resumable rendering. Respect active ranges and cached frames. Report the path and recovery steps in English and Swahili.
