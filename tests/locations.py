@@ -49,7 +49,31 @@ with tempfile.TemporaryDirectory() as folder:
     bpy.data.scenes.remove(legacy)
     b['rs_sync']=key
     print('PASS timing, intro and song rejection, legacy compatibility')
+    for target in (a,master):
+        target.timeline_markers.new('Action • Rain',frame=112)
+        target.timeline_markers.new('Action • Dawn',frame=116)
+    master.timeline_markers.new('Manual note',frame=112)
+    for frame in (110,111,114,116):
+        b.timeline_markers.new('Action • Love',frame=frame)
     edit=locations.assemble(master,cuts=cuts)
+    def markers(scene):
+        return {(m.frame,m.name) for m in scene.timeline_markers}
+    assert (112,'Action • Rain') in markers(master)
+    assert (112,'Action • Rain') not in markers(edit)
+    assert {(112,'Manual note'),(116,'Action • Dawn')} <= markers(edit)
+    assert {f for f,n in markers(edit) if n=='Action • Love'}=={111,114}
+    edit.frame_set(111)
+    assert rs.studio.next_cue(edit)==114
+    edit.frame_set(116)
+    assert rs.studio.next_cue(edit,previous=True)==114
+    # An intro shifts local concert cues on the master timeline.
+    shifted=bpy.data.scenes.new('Offset')
+    shifted.timeline_markers.new('Action • Rain',frame=122)
+    locations._replace_actions(shifted,a,b,11,121,126)
+    assert (122,'Action • Rain') not in markers(shifted)
+    assert (124,'Action • Love') in markers(shifted)
+    bpy.data.scenes.remove(shifted)
+    print('PASS location-specific action cues, return, annotations and intro offset')
     assert edit['rs_id']!=master['rs_id']
     edit.frame_set(106)
     movie=rs.studio.preview(edit)

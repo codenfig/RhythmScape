@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.67 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Alternate action markers follow visible strips in newly assembled edits. Next test save and reopen of location edits and cue navigation with packed audio after original media removal. Physical drive interruption, native Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
+
 1.1.66 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Packed synthetic tone bursts at frames 33 and 45 landed within half a frame in master and preview. Next review action markers inherited from the original master during alternate locations and test mismatched lyric cues. Physical drive interruption, native Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
 
 1.1.65 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Compared 34 preview frames with master frames 3–36 across two solid-color scene strips cutting at 33. Next test synchronized audio onset across the cut and return. Physical drive interruption, native Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.

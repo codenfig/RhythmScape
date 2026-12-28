@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.66 Commercial Beta
+# RhythmScape Studio 1.1.67 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -329,3 +329,5 @@ Use Next action or location to move the master playhead to the next generated ac
 After jumping to a cue, choose Preview before and after to include up to 30 preceding frames in the 60-frame preview without moving the playhead.
 
 Use Previous action or location to revisit the preceding cue, then Preview before and after to check sound and picture across the transition.
+
+New location edits use the visible concert’s action markers from the cut through the frame before the return. Recreate an older edit from the original master to refresh these cues. Custom notes should use names distinct from generated action markers.

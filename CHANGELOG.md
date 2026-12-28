@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.67 Commercial Beta
+
+- Use the active concert’s action cues in new location edits. Test navigation, intro offsets, custom notes and return boundaries.
+
 ## 1.1.66 Commercial Beta
 
 - Navigate backward through actions and scene cuts. Verify decoded AAC onset and picture timing on a cut and return in master and preview.

@@ -19,6 +19,29 @@ def sync_key(audio, offset, grid):
     return digest.hexdigest()
 
 
+def _replace_actions(edit, original, scene, start, first, end):
+    """Keep master annotations and replace only matching concert action cues."""
+    if scene == original:
+        return
+
+    def actions(concert):
+        for marker in concert.timeline_markers:
+            frame = start + marker.frame - 1
+            if first <= frame < end and marker.name.startswith('Action • '):
+                yield frame, marker.name
+
+    markers = edit.timeline_markers
+    inherited = set(actions(original))
+    for marker in list(markers):
+        key = (marker.frame, marker.name)
+        if key in inherited and not marker.camera:
+            markers.remove(marker)
+            inherited.remove(key)
+    existing = {(m.frame, m.name) for m in markers}
+    for frame, name in sorted(set(actions(scene)) - existing):
+        markers.new(name, frame=frame)
+
+
 def assemble(master, themes=None, cuts=None, *, sw=False):
     """Map storyboard themes and absolute frame overrides to concert scene names."""
     themes = themes or {}
@@ -73,6 +96,7 @@ def assemble(master, themes=None, cuts=None, *, sw=False):
             strip.channel = 2
             if (strip.frame_start, strip.frame_final_start, strip.frame_final_end, strip.channel) != (start, frame, end, 2):
                 raise RuntimeError('Unexpected strip overlap')
+            _replace_actions(edit, original, scene, start, frame, end)
             edit.timeline_markers.new(scene.name, frame=frame)
         edit.frame_set(1)
         return edit
