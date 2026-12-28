@@ -60,6 +60,27 @@ with tempfile.TemporaryDirectory() as tmp:
     progress.finished(other)
     assert progress.current(s) and not progress._state['written']
     bpy.context.window.scene=other
+    original=(s['rs_id'],s['rs_output'],s.render.filepath)
+    (root/'out-copy-001.mp4').write_bytes(b'existing')
+    peer=s.copy()
+    peer['rs_output']=str(root/'out-copy-002.mp4')
+    assert rs.delivery.shared_destination(other)
+    other.render.image_settings.file_format='FFMPEG'
+    old_path=other.render.filepath
+    with patch.object(rs.delivery,'validate_output',side_effect=ValueError('offline')):
+        try:rs.delivery.separate_destination(other)
+        except ValueError:pass
+        else:raise AssertionError('Offline destination accepted')
+    assert (other['rs_id'],other['rs_output'],other.render.filepath)==(*original[:2],old_path)
+    assert bpy.ops.rhythmscape.delivery(separate=True)=={'FINISHED'}
+    assert other['rs_output']==other.render.filepath==str(root/'out-copy-003.mp4')
+    assert other['rs_id']!=s['rs_id'] and not rs.delivery.shared_destination(other)
+    assert (s['rs_id'],s['rs_output'],s.render.filepath)==original
+    assert (root/'out-copy-001.mp4').read_bytes()==b'existing'
+    peer.render.image_settings.file_format='PNG'
+    rs.delivery.separate_destination(peer)
+    assert peer['rs_id'] in peer.render.filepath and peer.render.filepath.endswith('f######')
+    bpy.data.scenes.remove(peer)
     assert bpy.ops.rhythmscape.delivery(fresh=True)=={'FINISHED'}
     bpy.context.window.scene=s
     assert progress.current(s)

@@ -398,10 +398,48 @@ def encode(scene, folder, out, sw=False):
     confirm_output(out, stamp, sw, cached=True)
 
 
+def shared_destination(scene):
+    return any(other != scene and other.get('rs_output') == scene['rs_output']
+               for other in bpy.data.scenes)
+
+
+def separate_destination(scene, sw=False):
+    """Reserve a distinct name within this project without touching existing files."""
+    from . import direct
+    if direct.retained(scene):
+        raise ValueError('Rejesha MP4 kwanza.' if sw else 'Recover the retained MP4 first.')
+    old = Path(scene['rs_output'])
+    used = {str(other.get('rs_output', '')).casefold() for other in bpy.data.scenes}
+    for number in range(1, 10000):
+        out = old.with_name(f'{old.stem}-copy-{number:03}.mp4')
+        if str(out).casefold() not in used and not os.path.lexists(out):
+            break
+    else:
+        raise ValueError('Hakuna jina la bure.' if sw else 'No free copy filename.')
+    validate_output(out)
+    uid = str(uuid.uuid4())
+    folder = out.parent / (out.stem + '.frames-' + uid)
+    if os.path.lexists(folder):
+        raise ValueError('Hifadhi tayari ipo.' if sw else 'Cache already exists.')
+    render = scene.render
+    destination = out if render.image_settings.file_format == 'FFMPEG' else folder / 'f######'
+    previous = (scene['rs_output'], scene['rs_id'], render.filepath)
+    try:
+        render.filepath = str(destination)
+        if render.filepath != str(destination):
+            raise ValueError('Njia ni ndefu sana.' if sw else 'Output path too long.')
+        scene['rs_output'], scene['rs_id'] = str(out), uid
+    except Exception:
+        scene['rs_output'], scene['rs_id'], render.filepath = previous
+        raise
+    return out
+
+
 class Delivery(progress.RequiresIdle, bpy.types.Operator):
     bl_idname = 'rhythmscape.delivery'
     bl_label = 'Render or resume frames'
     finish: bpy.props.BoolProperty(default=False,options={'SKIP_SAVE','HIDDEN'})
+    separate: bpy.props.BoolProperty(default=False,options={'SKIP_SAVE','HIDDEN'})
     fresh: bpy.props.BoolProperty(default=False,options={'SKIP_SAVE','HIDDEN'})
 
     def execute(self, ctx):
@@ -413,6 +451,10 @@ class Delivery(progress.RequiresIdle, bpy.types.Operator):
             return {'CANCELLED'}
         progress.clear_scene(s)
         try:
+            if self.separate:
+                out = separate_destination(s, sw)
+                self.report({'INFO'}, ('Hifadhi mradi. MP4 mpya — ' if sw else 'Save the project. New MP4 — ')+out.name)
+                return {'FINISHED'}
             if self.fresh:
                 s['rs_id'] = str(uuid.uuid4())
                 self.report({'INFO'}, 'Hifadhi mpya ya fremu imechaguliwa. Hifadhi mradi kabla ya kuanza.' if sw else 'New cache selected. Save the project before rendering.')

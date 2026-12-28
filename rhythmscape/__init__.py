@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,76), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,77), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 from . import delivery, studio, progress, direct
@@ -507,6 +507,9 @@ class Panel(bpy.types.Panel):
             box.operator(studio.Preview.bl_idname,text="Onyesha kabla na baada" if sw else "Preview before and after",icon="PREVIEW_RANGE").around=True
             box.label(text=tr('Resume saved frames'),icon='FILE_MOVIE')
             box.label(text=os.path.basename(s['rs_output']))
+            if delivery.shared_destination(s):
+                box.label(text="MP4 inatumiwa na mandhari nyingine" if sw else "Another scene shares this MP4",icon='ERROR')
+                box.operator(delivery.Delivery.bl_idname,text="Tenga MP4 na hifadhi ya fremu" if sw else "Separate MP4 and frame cache",icon='DUPLICATE').separate=True
             box.label(text=f"{s.render.resolution_x} × {s.render.resolution_y} • {s.frame_end} frames")
             try:
                 free=shutil.disk_usage(os.path.dirname(s['rs_output'])).free/2**30

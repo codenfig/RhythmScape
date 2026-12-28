@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.77 Commercial Beta
+
+- Warn about shared scene outputs and offer a separate numbered MP4 and frame cache. Skip occupied filenames and preserve original settings.
+
 ## 1.1.76 Commercial Beta
 
 - Bind resume progress and direct export callbacks to the rendering scene. Clear stale status on a fresh cache or retry. Test scene copies, switches and failed retries.
