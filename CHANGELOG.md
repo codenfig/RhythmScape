@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.72 Commercial Beta
+
+- Count decoded frames for standard 30 fps Opening flight intros through the requested range. Test a playable beginning with a truncated ending, cache recovery and FFmpeg fallback.
+
 ## 1.1.71 Commercial Beta
 
 - Probe the opening video frame with FFmpeg. Test offline and truncated intros against real PNG caches with missing, truncated and damaged frames.

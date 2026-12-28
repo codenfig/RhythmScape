@@ -294,3 +294,24 @@ with tempfile.TemporaryDirectory() as tmp:
     offline.rename(source)
     rs.studio.check_movies(master)
     print('PASS offline intro, cached frames, range and relink after reload')
+
+    # A fast-start MP4 retains its stream index after losing the final packets.
+    source.rename(offline)
+    ff('-f','lavfi','-i','testsrc2=size=360x360:rate=30:duration=1',
+       '-c:v','libx264','-g','1','-movflags','+faststart',source)
+    encoded=source.read_bytes()
+    source.write_bytes(encoded[:len(encoded)*2//3])
+    assert rs.studio._movie_readable(source)
+    rs.studio.check_movies(master,start=1,stop=5)
+    try:rs.studio.check_movies(master,start=1)
+    except ValueError as exc:assert 'unreadable' in str(exc)
+    else:raise AssertionError('Damaged tail accepted')
+    rs.studio.check_movies(master,start=1,cache=folder)
+    source.write_bytes(encoded)
+    rs.studio.check_movies(master,start=1)
+    with patch.object(rs.studio,'ffmpeg',side_effect=ValueError('missing')):
+        rs.studio.check_movies(master,start=1)
+    with patch.object(subprocess,'run',side_effect=subprocess.TimeoutExpired('ffmpeg',10)) as probe:
+        rs.studio.check_movies(master,start=1)
+        assert probe.called
+    print('PASS damaged tail, early range, complete cache, no CLI and timeout')

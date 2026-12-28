@@ -195,8 +195,8 @@ def _active_strips(group, start, stop, *, bounds=False):
             yield from _active_strips(strip, first, end, bounds=bounds)
 
 
-def _movie_readable(source):
-    """Probe one video frame. Preserve Blender-only playback without a local CLI."""
+def _movie_readable(source, frames=1):
+    """Count decoded frames without synthesizing duplicates. Preserve Blender-only playback without a local CLI."""
     try:
         if not source.is_file() or not source.stat().st_size:
             return False
@@ -212,13 +212,13 @@ def _movie_readable(source):
     try:
         result = subprocess.run(
             [exe, '-nostdin', '-v', 'error', '-protocol_whitelist', 'file,pipe',
-             '-i', str(source), '-map', '0:V:0', '-frames:v', '1', '-vf', 'scale=2:2',
+             '-i', str(source), '-map', '0:V:0', '-frames:v', str(frames), '-vsync', '0', '-vf', 'scale=2:2',
              '-pix_fmt', 'gray', '-threads', '1', '-f', 'rawvideo', 'pipe:1'],
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=10)
     except (OSError, subprocess.TimeoutExpired):
         # An unavailable or slow probe is inconclusive. Let Blender try the file.
         return True
-    return result.returncode == 0 and len(result.stdout) == 4
+    return result.returncode == 0 and len(result.stdout) == 4 * frames
 
 
 def check_movies(scene, sw=False, *, start=None, stop=None, cache=None):
@@ -233,9 +233,16 @@ def check_movies(scene, sw=False, *, start=None, stop=None, cache=None):
         if strip.type != 'MOVIE':
             continue
         source = Path(paths.abspath(strip.filepath, library=scene.library))
-        if source not in checked:
-            checked[source] = _movie_readable(source)
-        if checked[source]:
+        # Generated 30 fps intros play one source frame per timeline frame.
+        # Leave arbitrary user strips (including retimed footage) on the quick probe.
+        frames = 1
+        if (strip.name == 'Opening flight' and abs(strip.fps - 30) <= .01
+                and not strip.use_reverse_frames and not getattr(strip, 'retiming_keys', ())):
+            frames = max(1, min(1800, strip.frame_duration, limit - strip.frame_start))
+        key = (source, frames)
+        if key not in checked:
+            checked[key] = _movie_readable(source, frames)
+        if checked[key]:
             continue
         if cache is not None:
             from .delivery import complete
