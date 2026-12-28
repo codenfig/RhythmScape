@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.66 Commercial Beta
+
+- Navigate backward through actions and scene cuts. Verify decoded AAC onset and picture timing on a cut and return in master and preview.
+
 ## 1.1.65 Commercial Beta
 
 - Preview up to 30 frames before the playhead and compare decoded scene transition timing with the master in regression tests.

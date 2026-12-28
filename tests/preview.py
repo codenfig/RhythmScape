@@ -227,7 +227,7 @@ print('PASS nested scene isolation, cancellation and missing dependency')
 # Compare a full-size master and reduced preview across two scene strips.
 with tempfile.TemporaryDirectory() as folder:
     master=bpy.data.scenes.new('Cut test')
-    master.frame_end=36
+    master.frame_end=54
     master['rs_output']=str(Path(folder)/'master.mp4')
     editor=master.sequence_editor_create()
     tracks=editor.strips if hasattr(editor,'strips') else editor.sequences
@@ -235,7 +235,7 @@ with tempfile.TemporaryDirectory() as folder:
     for name,start,colour in [('Valley',1,(1,0,0)),('Lake',33,(0,0,1))]:
         child=bpy.data.scenes.new(name)
         children.append(child)
-        child.frame_end=32 if start==1 else 4
+        child.frame_end=32 if start==1 else 12
         child.render.resolution_x=800
         child.render.resolution_y=450
         child.render.resolution_percentage=100
@@ -244,7 +244,25 @@ with tempfile.TemporaryDirectory() as folder:
         strips.new_effect(name,'COLOR',1,1,frame_end=child.frame_end+1).color=colour
         track=tracks.new_scene(name,child,1,start)
         track.scene_input='SEQUENCER'
+    back=tracks.new_scene('Return',children[0],1,45)
+    back.scene_input='SEQUENCER'
+    back.frame_final_end=55
+    import wave, math, array
+    wav=Path(folder)/'sync.wav'
+    samples=array.array('h',[0])*(54*1600)
+    for boundary in (32,44):
+        for j in range(1600):
+            samples[boundary*1600+j]=int(16000*math.sin(j*math.pi/24))
+    with wave.open(str(wav),'wb') as stream:
+        stream.setparams((1,2,48000,0,'NONE','NONE'))
+        stream.writeframes(samples.tobytes())
+    master.render.fps=30
+    tracks.new_sound('Sync',str(wav),2,1).sound.pack()
+    wav.unlink()
     r=master.render
+    r.ffmpeg.audio_codec='AAC'
+    r.ffmpeg.audio_mixrate=48000
+    r.ffmpeg.audio_bitrate=320
     r.resolution_x,r.resolution_y,r.resolution_percentage=800,450,100
     r.fps=30
     r.image_settings.file_format='FFMPEG'
@@ -258,10 +276,20 @@ with tempfile.TemporaryDirectory() as folder:
     def frames(path):
         raw=subprocess.check_output(['ffmpeg','-v','error','-i',str(path),'-vf','scale=2:2','-pix_fmt','rgb24','-f','rawvideo','-'])
         return [raw[i:i+3] for i in range(0,len(raw),12)]
-    reference=frames(next(p for p in Path(folder).glob('master*.mp4') if p != clip))
+    full=next(p for p in Path(folder).glob('master*.mp4') if p != clip)
+    reference=frames(full)
+    for path,offset in [(full,0),(clip,2)]:
+        raw=subprocess.check_output(['ffmpeg','-v','error','-i',str(path),'-vn','-ac','1','-ar','48000','-f','s16le','-'])
+        pcm=array.array('h',raw)
+        hits=[i for i,v in enumerate(pcm) if abs(v)>3000]
+        starts=[v for i,v in enumerate(hits) if not i or v-hits[i-1]>800]
+        print('Audio onsets',starts)
+        assert len(starts)==2 and all(abs(v-(b-offset)*1600)<800 for v,b in zip(starts,(32,44))),starts
+    master.frame_set(45)
+    assert rs.studio.next_cue(master,previous=True)==33
     reduced=frames(clip)
-    assert len(reference)==36 and len(reduced)==34,(len(reference),len(reduced))
-    assert all(rgb[0]>rgb[2]+80 if i<32 else rgb[2]>rgb[0]+80 for i,rgb in enumerate(reference)),reference
+    assert len(reference)==54 and len(reduced)==52,(len(reference),len(reduced))
+    assert all(rgb[0]>rgb[2]+80 if i<32 or i>=44 else rgb[2]>rgb[0]+80 for i,rgb in enumerate(reference)),reference
     assert max(abs(a-b) for x,y in zip(reference[2:],reduced) for a,b in zip(x,y))<10
     for item in [master]+children:bpy.data.scenes.remove(item)
     print('PASS decoded scene cut and preview pre-roll')
