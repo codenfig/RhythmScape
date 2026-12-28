@@ -54,6 +54,15 @@ def assemble(master, themes=None, cuts=None, *, sw=False):
     if source.frame_start != start or source.frame_final_end != stop or source.channel != 2:
         raise ValueError('Use the original concert strip')
     original = source.scene
+    # Concerts can still match each other after the master audio was replaced.
+    if original.get('rs_sync') and 'beat_frames' in master:
+        tracks = [strip for strip in strips(master) if strip.type == 'SOUND']
+        track = tracks[0] if len(tracks) == 1 else None
+        packed = track.sound.packed_file if track and track.sound else None
+        if (not packed or track.frame_start != 1 or track.frame_offset_start or
+                sync_key(packed.data, start - 1, master['beat_frames']) != original['rs_sync']):
+            raise ValueError('Tumia mradi asili wenye sauti iliyopakiwa na midundo ya awali.' if sw else
+                             'Use the original master with its packed soundtrack and beat timing.')
     timeline = {start: original.name}
     if themes:
         if 'storyboard' not in master:
@@ -80,6 +89,8 @@ def assemble(master, themes=None, cuts=None, *, sw=False):
     if len(shots) < 2:
         raise ValueError('Select at least two different locations')
     edit = master.copy()
+    # Retain an inactive edit even when another scene is active at save time.
+    edit.use_fake_user = True
     try:
         edit.name = master.name + ' • Locations'
         edit['rs_id'] = str(uuid.uuid4())

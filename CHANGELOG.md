@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.68 Commercial Beta
+
+- Retain inactive location edits across save and reload. Check packed master audio and beat map before assembling synchronized locations. Verify cues and decoded preview after source WAV removal.
+
 ## 1.1.67 Commercial Beta
 
 - Use the active concert’s action cues in new location edits. Test navigation, intro offsets, custom notes and return boundaries.

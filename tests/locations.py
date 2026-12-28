@@ -44,6 +44,18 @@ with tempfile.TemporaryDirectory() as folder:
             except ValueError as exc:assert ('Tumia' if sw else 'Rebuild') in str(exc)
             else:raise AssertionError('Accepted incompatible timeline')
         assert len(bpy.data.scenes)==count
+    track=locations.strips(master)['Original music']
+    saved=track.sound
+    replacement=Path(folder)/'replacement.wav'
+    replacement.write_bytes(raw+b'changed!')
+    track.sound=bpy.data.sounds.load(str(replacement))
+    track.sound.pack()
+    for sw in (True,False):
+        try:locations.assemble(master,cuts=cuts,sw=sw)
+        except ValueError as exc:assert ('sauti' if sw else 'packed soundtrack') in str(exc),exc
+        else:raise AssertionError('Replaced soundtrack accepted')
+    assert len(bpy.data.scenes)==count
+    track.sound=saved
     del b['rs_sync']
     legacy=locations.assemble(master,cuts=cuts)
     bpy.data.scenes.remove(legacy)
@@ -75,6 +87,20 @@ with tempfile.TemporaryDirectory() as folder:
     bpy.data.scenes.remove(shifted)
     print('PASS location-specific action cues, return, annotations and intro offset')
     assert edit['rs_id']!=master['rs_id']
+    edit_name=edit.name
+    expected=(edit['rs_id'],edit['rs_output'],markers(edit))
+    project=str(Path(folder)/'locations.blend')
+    bpy.ops.wm.save_as_mainfile(filepath=project)
+    song.unlink()
+    bpy.ops.wm.open_mainfile(filepath=project)
+    edit=bpy.data.scenes[edit_name]
+    assert expected==(edit['rs_id'],edit['rs_output'],markers(edit))
+    assert rs.delivery.original_audio(edit).packed_file.data==raw
+    edit.frame_set(111)
+    assert rs.studio.next_cue(edit)==114
+    edit.frame_set(116)
+    assert rs.studio.next_cue(edit,previous=True)==114
+    print('PASS reload without source WAV, packed audio and cue navigation')
     edit.frame_set(106)
     movie=rs.studio.preview(edit)
     data=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',str(movie)]))

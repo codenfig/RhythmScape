@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.67 Commercial Beta
+# RhythmScape Studio 1.1.68 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -331,3 +331,6 @@ After jumping to a cue, choose Preview before and after to include up to 30 prec
 Use Previous action or location to revisit the preceding cue, then Preview before and after to check sound and picture across the transition.
 
 New location edits use the visible concert’s action markers from the cut through the frame before the return. Recreate an older edit from the original master to refresh these cues. Custom notes should use names distinct from generated action markers.
+
+When creating a location edit from a master with synchronization metadata, keep the original packed audio, start frame and beat map. Rebuild concerts for a replacement recording. Save the edited project as a .blend to preserve packed audio and cues. External video files still need to remain accessible.
+New location edits use Blender’s Fake User setting so an inactive edit survives saving. Keep this setting enabled for edits you want to retain.
