@@ -180,7 +180,7 @@ def validate_preview(movie, expected, audio, *, through=None, fps=30, sw=False):
     return native
 
 
-def _active_strips(group, start, stop):
+def _active_strips(group, start, stop, *, bounds=False):
     """Yield visible timeline intervals clipped by every enclosing meta strip."""
     strips = group.strips if hasattr(group, 'strips') else group.sequences
     for strip in strips:
@@ -190,9 +190,38 @@ def _active_strips(group, start, stop):
         end = min(stop, strip.frame_final_end)
         if first >= end:
             continue
-        yield strip, end
+        yield (strip, first, end) if bounds else (strip, end)
         if strip.type == 'META':
-            yield from _active_strips(strip, first, end)
+            yield from _active_strips(strip, first, end, bounds=bounds)
+
+
+def check_movies(scene, sw=False, *, start=None, stop=None, cache=None):
+    """Check unmuted movie sources needed by the requested frame range."""
+    from bpy import path as paths
+    if not scene.sequence_editor or not scene.render.use_sequencer:
+        return
+    first = scene.frame_start if start is None else start
+    end = scene.frame_end + 1 if stop is None else stop
+    for strip, begin, limit in _active_strips(scene.sequence_editor, first, end, bounds=True):
+        if strip.type != 'MOVIE':
+            continue
+        source = Path(paths.abspath(strip.filepath, library=scene.library))
+        try:
+            if source.is_file() and source.stat().st_size:
+                with source.open('rb') as stream:
+                    if stream.read(1):
+                        continue
+        except OSError:
+            pass
+        if cache is not None:
+            from .delivery import complete
+            render = scene.render
+            if all(complete(cache / f'f{i:06d}.png', render.resolution_x, render.resolution_y)
+                   for i in range(begin, limit)):
+                continue
+        message = ('Video haipatikani. Rejesha faili au uunganishe tena kwenye Sequencer' if sw else
+                   'Video unavailable. Restore the file or relink it in the Sequencer')
+        raise ValueError(f'{message} — {source}')
 
 
 def audio_through(editor, start, stop):
@@ -335,6 +364,7 @@ def preview(source, sw=False, *, notices=None, around=False):
         draft.frame_start=start
         draft.frame_end=min(source.frame_end,start+59)
         draft.frame_step=1
+        check_movies(source, sw, start=start, stop=draft.frame_end+1)
         # Scene strips have an exclusive end. A return cut can reuse the
         # same isolated scene at a different point on the master timeline.
         concerts = {}

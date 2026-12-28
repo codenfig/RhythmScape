@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.70 Commercial Beta
+
+- Check external movie availability before direct export, preview and resumable rendering. Respect active ranges and cached frames. Report the path and recovery steps in English and Swahili.
+
 ## 1.1.69 Commercial Beta
 
 - Enable explicit retention on generated masters and expose Keep scene when unused in English and Swahili. Test rebuilding edits from restored inactive masters without source audio.

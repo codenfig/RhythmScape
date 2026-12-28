@@ -397,6 +397,8 @@ class Delivery(progress.RequiresIdle, bpy.types.Operator):
             sound = original_audio(s, sw)
             out, folder = job(s)
             if not self.finish:
+                from .studio import check_movies
+                check_movies(s, sw, start=1, cache=folder)
                 check_assembly(sound, folder, sw)
             missing = prepare(s,folder,not self.finish)
             if self.finish:

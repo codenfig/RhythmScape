@@ -249,3 +249,29 @@ with tempfile.TemporaryDirectory() as tmp:
     assert set(bpy.data.actions)==actions and set(bpy.data.scenes)==before
     assert driver.driver.expression == '60 + (frame - 28) * 25'
     assert tuple(modifier.coefficients)==(48,0)
+
+    # Reopen with an offline relative video inside a meta strip.
+    name = master.name
+    source = Path(bpy.path.abspath(opening.filepath))
+    opening.filepath = '//' + source.name
+    project = folder/'offline.blend'
+    bpy.ops.wm.save_as_mainfile(filepath=str(project), relative_remap=False)
+    offline = source.rename(folder/'offline.mp4')
+    bpy.ops.wm.open_mainfile(filepath=str(project))
+    master = bpy.data.scenes[name]
+    opts = bpy.context.window_manager.rhythmscape
+    opts.ui_language='SW'
+    before = set(bpy.data.scenes)
+    for call,word in [(lambda:rs.studio.preview(master),'Restore'),
+                      (lambda:rs.direct.start(master,opts),'Rejesha')]:
+        try:call()
+        except ValueError as exc:assert word in str(exc) and source.name in str(exc),exc
+        else:raise AssertionError('Missing external footage accepted')
+    assert not rs.direct.busy() and set(bpy.data.scenes)==before
+    rs.studio.check_movies(master,start=31,stop=34)
+    with patch.object(rs.delivery,'complete',return_value=True) as cached:
+        rs.studio.check_movies(master,cache=folder)
+        assert cached.called
+    offline.rename(source)
+    rs.studio.check_movies(master)
+    print('PASS offline intro, cached frames, range and relink after reload')
