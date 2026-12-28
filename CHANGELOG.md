@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.82 Commercial Beta
+
+- Protect pending MP4 retries when changing cache identity. Test bilingual folder warnings and original-folder recovery after Save As with a competing destination.
+
 ## 1.1.81 Commercial Beta
 
 - Track resolved destinations across Save As, hide stale progress and show previous frame or recovery folders. Test Save Copy and reopened cache isolation.

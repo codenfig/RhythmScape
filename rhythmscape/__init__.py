@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,81), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,82), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -512,7 +512,8 @@ class Panel(bpy.types.Panel):
             box.label(text=os.path.basename(s['rs_output']))
             if delivery.shared_destination(s):
                 box.label(text="MP4 inatumiwa na mandhari nyingine" if sw else "Another scene shares this MP4",icon='ERROR')
-                box.operator(delivery.Delivery.bl_idname,text="Tenga MP4 na hifadhi ya fremu" if sw else "Separate MP4 and frame cache",icon='DUPLICATE').separate=True
+                if not recovery:
+                    box.operator(delivery.Delivery.bl_idname,text="Tenga MP4 na hifadhi ya fremu" if sw else "Separate MP4 and frame cache",icon='DUPLICATE').separate=True
             box.label(text=f"{s.render.resolution_x} × {s.render.resolution_y} • {s.frame_end} frames")
             try:
                 free=shutil.disk_usage(delivery.output_path(s).parent).free/2**30
@@ -542,7 +543,10 @@ class Panel(bpy.types.Panel):
                 box.label(text=info[2])
             box.operator(delivery.Delivery.bl_idname,text=tr(delivery.Delivery.bl_label),icon='RENDER_ANIMATION')
             box.operator(delivery.Delivery.bl_idname,text=tr('Assemble MP4'),icon='FILE_MOVIE').finish=True
-            box.operator(delivery.Delivery.bl_idname,text=tr('New cache after edits')).fresh=True
+            if recovery:
+                box.label(text='Kagua MP4 au ondoa chaguo la kurejesha kwanza' if sw else 'Recheck or dismiss recovery before changing caches',icon='INFO')
+            else:
+                box.operator(delivery.Delivery.bl_idname,text=tr('New cache after edits')).fresh=True
 
 
 classes = (Settings,direct.Retry,direct.ForgetRecovery,ChangeLocation,ChooseTemplate,Analyze,Export,Build,delivery.Delivery,studio.CheckSetup,studio.NextCue,studio.Preview,Panel)

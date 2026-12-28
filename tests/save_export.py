@@ -71,6 +71,15 @@ with tempfile.TemporaryDirectory() as folder:
     assert rs.delivery.prepare(scene,cache,True)==1
     rs.progress.start(scene,1,cache)
     rs.progress.cancelled(scene)
+    import subprocess,time
+    pending=root/'retained'/'pending.mp4'
+    pending.parent.mkdir()
+    subprocess.check_call([rs.delivery.ffmpeg(),'-v','error','-f','lavfi','-i',
+        'color=size=64x64:rate=30:duration=1','-f','lavfi','-i','sine=duration=1',
+        '-c:v','libx264','-c:a','aac',str(pending)])
+    payload=pending.read_bytes()
+    uid=scene['rs_id']
+    direct._retained[scene.session_uid]=dict(id=uid,frames=30,out=out,movie=pending,stamp=pending.stat())
     relocated=root/'new base'
     relocated.mkdir()
     other=relocated/'other.blend'
@@ -81,6 +90,34 @@ with tempfile.TemporaryDirectory() as folder:
     assert rs.progress.previous_folder(scene)==cache
     assert rs.delivery.output_path(scene)==relocated/'relative.mp4'
     assert Path(bpy.path.abspath(scene.render.filepath)).parent==relocated/cache.name
+    class Layout:
+        def __getattr__(self,key):
+            return lambda *args,**kwargs:self
+        def label(self,**kwargs):
+            labels.append(kwargs.get('text'))
+    opts=bpy.context.window_manager.rhythmscape
+    ctx=SimpleNamespace(scene=scene,window_manager=bpy.context.window_manager,region=SimpleNamespace(width=4096))
+    for lang,warning,frames in [('EN','Retry uses the original folder','Frame folder changed'),
+                                ('SW','Jaribio litatumia folda ya awali','Folda ya fremu imebadilika')]:
+        opts.ui_language=lang
+        labels=[]
+        rs.Panel.draw(SimpleNamespace(layout=Layout()),ctx)
+        assert {warning,frames,str(root),str(cache)} <= set(labels),labels
+        for flags in [dict(fresh=True),dict(separate=True)]:
+            assert bpy.ops.rhythmscape.delivery(**flags)=={'CANCELLED'}
+            assert scene['rs_id']==uid and direct.retained(scene) and rs.progress.previous_folder(scene)==cache
+    peer=relocated/'relative.mp4'
+    peer.write_bytes(b'keep')
+    with patch.object(direct,'bpy',stub):
+        direct.retry(scene,opts)
+    deadline=time.monotonic()+15
+    while direct.poll():
+        assert time.monotonic()<deadline
+        time.sleep(.02)
+    assert out.read_bytes()==payload and peer.read_bytes()==b'keep'
+    assert not direct.retained(scene) and not pending.exists()
+    peer.unlink()
+    print('PASS bilingual warnings and original-folder MP4 recovery after Save As')
     bpy.ops.wm.open_mainfile(filepath=str(other))
     scene=bpy.context.scene
     new_out,new_cache=rs.delivery.job(scene)

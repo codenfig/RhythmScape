@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.81 Commercial Beta
+# RhythmScape Studio 1.1.82 Commercial Beta
 
-[Download RhythmScape Full 1.1.81 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.81.zip)
+[Download RhythmScape Full 1.1.82 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.82.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -353,3 +353,5 @@ Save the .blend before using Blender-relative // paths. Shared-output warnings n
 For a portable master, save the Blender project first and enter //local.mp4 as the output. New masters keep that relative path when you move the project folder. Move any external footage with it. Absolute outputs stay fixed. New numbered copies, location edits and PNG render paths inherit the local master’s relative path setting. Move the .blend and its frame folders together, preserving their layout. Existing absolute destinations are unchanged.
 
 Save As in another folder can change where // paths point. RhythmScape hides stale progress and shows the previous frame folder during the current session. Save Copy leaves the active project unchanged. A pending MP4 recovery still uses its original destination. Save As does not move caches.
+
+If an MP4 is awaiting recovery, recheck it or dismiss recovery before changing the cache or separating a copy. Dismissal removes the retry option and leaves the retained file on disk. After Save As, check the original destination shown before retrying.

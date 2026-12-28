@@ -470,6 +470,12 @@ class Delivery(progress.RequiresIdle, bpy.types.Operator):
         if message:
             self.report({'WARNING'}, message)
             return {'CANCELLED'}
+        if self.fresh or self.separate:
+            from . import direct
+            if direct.retained(s):
+                self.report({'WARNING'}, 'Kagua MP4 tena au ondoa chaguo la kurejesha kwanza.' if sw else
+                            'Recheck the MP4 or dismiss recovery before changing caches.')
+                return {'CANCELLED'}
         progress.clear_scene(s)
         try:
             if self.separate:
