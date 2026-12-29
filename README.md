@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.94 Commercial Beta
+# RhythmScape Studio 1.1.95 Commercial Beta
 
-[Download RhythmScape Full 1.1.94 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.94.zip)
+[Download RhythmScape Full 1.1.95 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.95.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -385,3 +385,5 @@ Repeated lyric cues combine word timing and the global offset before rounding to
 Build two compatible concerts with the same song, intro, beat timing and aspect. In the original Story master, open Change location, select the second concert and choose a theme under Switch by. Create location edit uses that concert for matching Story shots and returns to the original for other shots. Choose a theme present in some but not all shots. Manual remains the default for exact frame control.
 
 Switch by lists only themes that can change the location. Counts refer to Story shots, including adjacent shots in the same location. Select a theme to see its first frame on the master timeline. If a previous selection is unavailable, choose another theme or Manual.
+
+Change location previews the second concert’s total duration at 30 fps and up to four inclusive master frame ranges. Consecutive shots with the same theme share a range. In Manual mode the return frame belongs to the original concert. Set return to zero to stay through the last frame.

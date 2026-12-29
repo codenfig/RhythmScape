@@ -68,16 +68,36 @@ def story_frames(master, start, stop, sw=False):
                          'Rebuild the master in Story mode.') from exc
 
 
-def theme_preview(master, sw=False):
-    """Return matching shot counts and first master frames for usable themes."""
+def theme_schedule(master, sw=False):
+    """Return counts and half-open master ranges, merging adjacent shots."""
     source = concert_strip(master, sw)
     start = source.frame_final_start
     frames = story_frames(master, start, master.frame_end+1, sw)
-    summary = {}
-    for frame, theme in frames:
-        count, first = summary.get(theme, (0, frame))
-        summary[theme] = count+1, first
-    return {} if len(summary)==1 and frames[0][0]==start else summary
+    counts, ranges = {}, {}
+    for i, (frame, theme) in enumerate(frames):
+        stop = frames[i+1][0] if i+1 < len(frames) else master.frame_end+1
+        counts[theme] = counts.get(theme, 0)+1
+        spans = ranges.setdefault(theme, [])
+        if spans and spans[-1][1] == frame:
+            spans[-1] = (spans[-1][0], stop)
+        else:
+            spans.append((frame, stop))
+    if len(counts)==1 and frames[0][0]==start:
+        return {}
+    return {key:(counts[key], spans) for key, spans in ranges.items()}
+
+
+def theme_preview(master, sw=False):
+    """Keep the original summary available to scripts."""
+    return {key:(count, spans[0][0]) for key,(count,spans) in theme_schedule(master,sw).items()}
+
+
+def manual_range(source, switch, back, sw=False):
+    if not source.frame_final_start < switch < source.frame_final_end:
+        raise ValueError("Chagua fremu ndani ya onyesho baada ya mwanzo" if sw else "Switch after the concert starts and before it ends")
+    if back and not switch < back < source.frame_final_end:
+        raise ValueError("Rudi baada ya kubadili na kabla ya mwisho" if sw else "Return after the switch and before the end")
+    return switch, back or source.frame_final_end
 
 
 def assemble(master, themes=None, cuts=None, *, sw=False, follow=False):

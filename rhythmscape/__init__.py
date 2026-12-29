@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,94), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,95), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -22,10 +22,20 @@ LOCATION_ITEMS = [
         ('Verse','Verse / Ubeti',''),('Instrumental','Instrumental / Ala','')]
 
 
+def draw_ranges(layout, spans, sw):
+    frames = sum(stop-start for start,stop in spans)
+    layout.label(text=(f"Fremu {frames} · Sekunde {frames/30:.2f}" if sw else
+                       f"{frames} frames · {frames/30:.2f} seconds"))
+    for start,stop in spans[:4]:
+        layout.label(text=("Fremu " if sw else "Frames ")+f"{start}–{stop-1}")
+    if len(spans)>4:
+        layout.label(text=f"Vipindi vingine {len(spans)-4}" if sw else f"{len(spans)-4} more ranges")
+
+
 def draw_location_timing(layout, scene, opts, sw):
-    from .locations import theme_preview
+    from .locations import theme_schedule
     try:
-        choices = theme_preview(scene, sw)
+        choices = theme_schedule(scene, sw)
     except ValueError as exc:
         layout.label(text=str(exc), icon='ERROR')
         choices = {}
@@ -35,7 +45,7 @@ def draw_location_timing(layout, scene, opts, sw):
             continue
         text = label.split(' / ')[int(sw)]
         if key in choices:
-            count, first = choices[key]
+            count, _ = choices[key]
             text += f"  ({count})"
         layout.prop_enum(opts, "location_theme", key, text=text)
     if opts.location_theme == 'MANUAL':
@@ -43,10 +53,11 @@ def draw_location_timing(layout, scene, opts, sw):
     if opts.location_theme not in choices:
         layout.label(text="Chagua muda mwingine" if sw else "Choose another timing option", icon='INFO')
         return False
-    count, first = choices[opts.location_theme]
+    count, spans = choices[opts.location_theme]
+    first = spans[0][0]
     layout.label(text=(f"Vipande {count} · Fremu ya kwanza {first}" if sw else
                        f"Shots {count} · First frame {first}"))
-    layout.label(text="Rudi mada ikibadilika" if sw else "Return when the theme changes")
+    draw_ranges(layout,spans,sw)
     return True
 
 
@@ -383,7 +394,7 @@ class ChangeLocation(progress.RequiresIdle, bpy.types.Operator):
     bl_options = {'REGISTER', 'UNDO'}
 
     def execute(self, ctx):
-        from .locations import assemble, concert_strip
+        from .locations import assemble, concert_strip, manual_range
         o = ctx.window_manager.rhythmscape
         sw = o.ui_language == 'SW'
         try:
@@ -394,12 +405,9 @@ class ChangeLocation(progress.RequiresIdle, bpy.types.Operator):
             if 'storyboard' in master and o.location_theme != 'MANUAL':
                 ctx.window.scene = assemble(master,themes={o.location_theme:o.destination},follow=True,sw=sw)
                 return {'FINISHED'}
-            if not source.frame_final_start < o.cut_frame < source.frame_final_end:
-                raise ValueError("Chagua fremu ndani ya onyesho baada ya mwanzo" if sw else "Switch after the concert starts and before it ends")
+            manual_range(source,o.cut_frame,o.return_frame,sw)
             cuts = {o.cut_frame: o.destination}
             if o.return_frame:
-                if not o.cut_frame < o.return_frame < source.frame_final_end:
-                    raise ValueError("Rudi baada ya kubadili na kabla ya mwisho" if sw else "Return after the switch and before the end")
                 cuts[o.return_frame] = source.scene.name
             ctx.window.scene = assemble(master, cuts=cuts, sw=sw)
         except (ValueError, RuntimeError, KeyError) as exc:
@@ -548,6 +556,13 @@ class Panel(bpy.types.Panel):
                 if 'storyboard' not in s or o.location_theme == 'MANUAL':
                     field(loc, "cut_frame", text="Fremu ya kubadili" if sw else "Switch at frame")
                     field(loc, "return_frame", text="Rudi (0 = usirudi)" if sw else "Return (0 = stay)")
+                    from .locations import concert_strip, manual_range
+                    try:
+                        span = manual_range(concert_strip(s,sw),o.cut_frame,o.return_frame,sw)
+                        draw_ranges(loc,[span],sw)
+                    except ValueError as exc:
+                        loc.label(text=str(exc),icon='INFO')
+                        ready=False
                 if ready:
                     loc.operator(ChangeLocation.bl_idname, text="Unda toleo jipya" if sw else "Create location edit")
             box.operator(studio.NextCue.bl_idname,text="Kitendo au mandhari iliyopita" if sw else "Previous action or location",icon="PREV_KEYFRAME").previous=True

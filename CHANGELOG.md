@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.95 Commercial Beta
+
+- Preview the second concert’s total frames, seconds and first four inclusive ranges. Merge contiguous matching shots and share manual timing checks with the edit operator. Preserve the original theme summary API.
+
 ## 1.1.94 Commercial Beta
 
 - Show usable themes, matching shot counts and the first matching master frame in English and Swahili. Share timing validation between preview and assembly. Keep Manual available if a theme disappears.

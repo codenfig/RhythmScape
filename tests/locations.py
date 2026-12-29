@@ -65,7 +65,28 @@ with tempfile.TemporaryDirectory() as folder:
         assert rs.draw_location_timing(Preview(),master,opts,sw)
         assert set(buttons)=={'MANUAL','Rain','Journey'}
         assert buttons['Rain']==('Mvua  (2)' if sw else 'Rain  (2)')
-        assert any('61' in text for text in labels)
+        assert any('61–90' in text for text in labels)
+        assert any('1.00' in text for text in labels)
+    source=locations.concert_strip(master)
+    assert locations.manual_range(source,111,116)==(111,116)
+    assert locations.manual_range(source,120,0)==(120,121)
+    shifted=master.copy()
+    shifted.frame_end=shifted['rs_end']=130
+    del shifted['beat_frames']  # Exercise legacy scene timing with a ten-frame intro.
+    locations.strips(shifted)['Live festival'].frame_start=11
+    shifted['storyboard']=json.dumps({'shots':[[1,'Rain','Verse'],[21,'Rain','Verse'],
+        [61,'Journey','Verse'],[91,'Rain','Verse']]})
+    count,spans=locations.theme_schedule(shifted)['Rain']
+    assert count==3 and spans==[(11,71),(101,131)],spans
+    rs.draw_ranges(Preview(),spans,False)
+    assert '90 frames · 3.00 seconds' in labels
+    checked=locations.assemble(shifted,themes={'Rain':b.name},follow=True)
+    actual=sorted((x.frame_final_start,x.frame_final_end) for x in locations.strips(checked)
+                  if x.type=='SCENE' and x.scene==b)
+    assert actual==spans,actual
+    bpy.data.scenes.remove(checked)
+    bpy.data.scenes.remove(shifted)
+    print('PASS location ranges match merged strips with intro and final frame')
     for invalid in ('{',json.dumps({'shots':[[1,'Rain','Verse']]})):
         master['storyboard']=invalid
         buttons.clear()
