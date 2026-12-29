@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.99 Commercial Beta
+
+- Allow the nearest-switch preview to omit unavailable opening footage with a warning. Keep the target end, recheck remaining media and preserve strict full export checks.
+
 ## 1.1.98 Commercial Beta
 
 - Show the nearest switch and inclusive preview boundaries in both languages. Use the same frame calculation for rendering and the panel. Resolve equal distances to the earlier location change.

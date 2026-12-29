@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.99 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Decoded synthetic opening and location cuts across 60 frames, then 50 frames after moving the opening offline. Verified Swahili warning, audio continuity and strict media checks before and after restoration. Next test truncated opening fallback, overlapping non-intro movie failures and audio alignment by sample position. Physical Intel Mac, Blender 4.5 EEVEE, live sidebar, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
+
 1.1.98 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Verified tied switches, intro boundary exclusion and bilingual preview labels. Late transition predicted frames 81–120 and produced 40 diagnostic frames. Next verify a decoded transition spanning actual intro footage and missing intro recovery. Physical Intel Mac, Blender 4.5 EEVEE, live sidebar, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
 
 1.1.97 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Decoded temporary portrait preview with 30/5/5 diagnostic frames and continuous tone. Verified scene cleanup on success and simulated Story interruption. Next test nearest-switch tie handling and intro previews, display predicted preview boundaries before rendering. Physical Intel Mac, Blender 4.5 EEVEE, live sidebar, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.

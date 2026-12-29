@@ -98,6 +98,36 @@ with tempfile.TemporaryDirectory() as folder:
     shifted['storyboard']=json.dumps({'shots':[[1+i*10,'Rain' if i%2==0 else 'Journey','Verse']
                                                for i in range(12)]})
     bpy.context.window.scene=shifted
+    opening=base/'intro.mp4'
+    subprocess.check_call(['ffmpeg','-v','error','-f','lavfi','-i','color=lime:s=360x640:r=30',
+                           '-frames:v','10',str(opening)])
+    intro=locations.strips(shifted).new_movie('Opening flight',str(opening),2,1)
+    assert intro.frame_final_end==11
+    shifted.frame_set(21)
+    def check_transition(expected,offline):
+        notices=[]
+        before=set(bpy.data.scenes)
+        movie=locations.preview_transition(shifted,opts,sw=offline,notices=notices)
+        assert set(bpy.data.scenes)==before and shifted.frame_current==21
+        assert bool(notices)==offline,notices
+        if offline:assert 'fremu 11' in notices[0] and 'intro.mp4' in notices[0]
+        rgb=subprocess.check_output(['ffmpeg','-v','error','-i',str(movie),'-vf','scale=1:1',
+                                     '-pix_fmt','rgb24','-f','rawvideo','-'])
+        colors=''.join('RGB'[pixel.index(max(pixel))] for pixel in zip(*[iter(rgb)]*3))
+        assert colors==expected,colors
+        audio=subprocess.check_output(['ffmpeg','-v','error','-i',str(movie),'-ar','8000',
+                                       '-ac','1','-f','s16le','-'])
+        assert len(audio)>=len(expected)*520 and all(any(audio[i:i+320]) for i in range(0,len(expected)*500,320))
+        movie.unlink()
+    check_transition('G'*10+'R'*10+'B'*10+'R'*10+'B'*10+'R'*10,False)
+    opening.rename(base/'offline.mp4')
+    check_transition('R'*10+'B'*10+'R'*10+'B'*10+'R'*10,True)
+    try:rs.studio.check_movies(shifted)
+    except ValueError as exc:assert 'Restore' in str(exc)
+    else:raise AssertionError('Full export must still require the opening')
+    (base/'offline.mp4').rename(opening)
+    rs.studio.check_movies(shifted)
+    print('PASS decoded intro across location cuts, warned preview fallback and strict export')
     shifted.frame_set(1)
     for backwards,expected in [(False,21),(False,41),(False,61),(False,81),(False,101),
                                (False,121),(False,21),(True,121)]:
@@ -122,7 +152,7 @@ with tempfile.TemporaryDirectory() as folder:
     from unittest.mock import patch
     master.frame_set(89)
     before=set(bpy.data.scenes)
-    def fail_preview(scene,sw,*,notices,around):
+    def fail_preview(scene,sw,*,notices,around,concert_start):
         assert scene!=master and scene.frame_current==91 and around
         raise RuntimeError('test interruption')
     with patch.object(rs.studio,'preview',side_effect=fail_preview):

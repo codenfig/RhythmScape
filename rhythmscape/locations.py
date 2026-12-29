@@ -136,7 +136,7 @@ def preview_transition(master, opts, sw=False, notices=None):
         starts = sorted(s.frame_final_start for s in strips(edit) if s.type=='SCENE')
         frame = nearest_switch(master.frame_current, starts[1:])
         edit.frame_set(frame)
-        return studio.preview(edit, sw, notices=notices, around=True)
+        return studio.preview(edit, sw, notices=notices, around=True, concert_start=starts[0])
     finally:
         bpy.data.scenes.remove(edit)
 

@@ -237,6 +237,10 @@ def _movie_readable(source, frames=1):
     return result.returncode == 0 and len(result.stdout) == 4 * frames
 
 
+class MissingOpening(ValueError):
+    """An unavailable generated opening, distinct from other strip failures."""
+
+
 def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified=None):
     """Check unmuted movie sources needed by the requested frame range."""
     from bpy import path as paths
@@ -273,7 +277,8 @@ def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified
             continue
         message = ('Video haipatikani au haisomeki. Rejesha faili au uunganishe tena kwenye Sequencer' if sw else
                    'Video unavailable or unreadable. Restore the file or relink it in the Sequencer')
-        raise ValueError(f'{message} — {source}')
+        error = MissingOpening if strip.name == 'Opening flight' else ValueError
+        raise error(f'{message} — {source}')
 
 
 def audio_through(editor, start, stop):
@@ -400,7 +405,7 @@ def preview_bounds(source, frame, around=False):
     return start,min(source.frame_end,start+59)
 
 
-def preview(source, sw=False, *, notices=None, around=False):
+def preview(source, sw=False, *, notices=None, around=False, concert_start=None):
     message = progress.wait_message(sw)
     if message:
         raise ValueError(message)
@@ -423,7 +428,17 @@ def preview(source, sw=False, *, notices=None, around=False):
         draft.frame_start=start
         draft.frame_end=last
         draft.frame_step=1
-        check_movies(source, sw, start=start, stop=draft.frame_end+1)
+        try:
+            check_movies(source, sw, start=start, stop=draft.frame_end+1)
+        except MissingOpening as exc:
+            # Only a transition preview may omit unavailable intro pre-roll.
+            # Keep the original end so no additional footage is required.
+            if notices is None or concert_start is None or not start < concert_start <= source.frame_current:
+                raise
+            check_movies(source, sw, start=concert_start, stop=draft.frame_end+1)
+            start = draft.frame_start = concert_start
+            notices.append((f'Hakiki imeanza fremu {start} bila utangulizi. ' if sw else
+                            f'Preview starts at frame {start} without the intro. ') + str(exc))
         # Scene strips have an exclusive end. A return cut can reuse the
         # same isolated scene at a different point on the master timeline.
         concerts = {}
@@ -590,7 +605,7 @@ class Preview(progress.RequiresIdle, bpy.types.Operator):
             return {'CANCELLED'}
         opts.result=('Imehifadhiwa ' if sw else 'Saved ')+str(target)
         if notices:
-            opts.result=notices[0]+' '+opts.result
+            opts.result=' '.join(notices)+' '+opts.result
         self.report({'WARNING'} if notices else {'INFO'},opts.result)
         return {'FINISHED'}
 
