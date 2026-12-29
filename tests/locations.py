@@ -49,6 +49,32 @@ with tempfile.TemporaryDirectory() as folder:
     cut=locations.strips(mapped)['Location 2']
     assert cut.scene==b and cut.frame_final_start==61
     bpy.data.scenes.remove(mapped)
+    assert opts.location_theme=='MANUAL'
+    story['shots'].append([91,'Rain','Verse'])
+    master['storyboard']=json.dumps(story)
+    previous=bpy.context.window.scene
+    bpy.context.window.scene=master
+    opts.destination=b.name
+    opts.location_theme='Journey'
+    assert bpy.ops.rhythmscape.change_location()=={'FINISHED'}
+    mapped=bpy.context.window.scene
+    assert mapped!=master and locations.strips(mapped)['Location 2'].scene==b
+    bpy.context.window.scene=previous
+    opts.location_theme='MANUAL'
+    assert locations.strips(mapped)['Location 3'].frame_final_start==91
+    bpy.data.scenes.remove(mapped)
+    manual=locations.assemble(master,themes={'Journey':b.name},cuts={61:a.name,71:b.name},follow=True)
+    assert locations.strips(manual)['Location 2'].frame_final_start==71
+    bpy.data.scenes.remove(manual)
+    count=len(bpy.data.scenes)
+    for sw in (False,True):
+        for args,word in [({'cuts':{True:b.name}},'fremu' if sw else 'integer'),
+                          ({'themes':{'Hope':b.name},'follow':True},'mada' if sw else 'theme'),
+                          ({'cuts':{121:b.name}},'fremu' if sw else 'integer')]:
+            try:locations.assemble(master,sw=sw,**args)
+            except ValueError as exc:assert word in str(exc),exc
+            else:raise AssertionError(args)
+    assert len(bpy.data.scenes)==count
     del master['storyboard']
     print('PASS shifted lyrics, exact action timing and beat-aligned location change')
     count=len(bpy.data.scenes)

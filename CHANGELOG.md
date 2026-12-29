@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.93 Commercial Beta
+
+- Add a Story theme selector to Change location. Automatically return to the original concert on other shots. Keep manual timing as the default and validate frame keys before merging overrides. Add bilingual location diagnostics.
+
 ## 1.1.92 Commercial Beta
 
 - Round repeated word times after combining the full offset. Stabilize half-frame ties across lip-sync and Story. Test a shifted lyric action and a beat-aligned change between two Blender environments.

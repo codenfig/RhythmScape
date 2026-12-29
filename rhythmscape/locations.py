@@ -41,17 +41,23 @@ def _replace_actions(edit, original, scene, start, first, end):
         markers.new(name, frame=frame)
 
 
-def assemble(master, themes=None, cuts=None, *, sw=False):
-    """Map storyboard themes and absolute frame overrides to concert scene names."""
+def concert_strip(master, sw=False):
+    sources = [s for s in strips(master) if s.type == 'SCENE'] if master.sequence_editor else []
+    if master.get('rs_end') != master.frame_end or len(sources) != 1 or not sources[0].scene:
+        raise ValueError('Chagua mradi asili wa RhythmScape.' if sw else 'Select an unedited RhythmScape master.')
+    source = sources[0]
+    if source.frame_start != source.frame_final_start or source.frame_final_end != master.frame_end+1 or source.channel != 2:
+        raise ValueError('Tumia kipande asili cha onyesho.' if sw else 'Use the original concert strip.')
+    return source
+
+
+def assemble(master, themes=None, cuts=None, *, sw=False, follow=False):
+    """Manual master frames override Story shots. Follow returns on other themes."""
     themes = themes or {}
     cuts = cuts or {}
-    if not master.sequence_editor or master.get('rs_end') != master.frame_end:
-        raise ValueError('Select an unedited RhythmScape master')
-    source, = [s for s in strips(master) if s.type == 'SCENE']
+    source = concert_strip(master, sw)
     start = source.frame_final_start
     stop = master.frame_end + 1
-    if source.frame_start != start or source.frame_final_end != stop or source.channel != 2:
-        raise ValueError('Use the original concert strip')
     original = source.scene
     # Concerts can still match each other after the master audio was replaced.
     if original.get('rs_sync') and 'beat_frames' in master:
@@ -64,14 +70,22 @@ def assemble(master, themes=None, cuts=None, *, sw=False):
                              'Use the original master with its packed soundtrack and beat timing.')
     timeline = {start: original.name}
     if themes:
-        if 'storyboard' not in master:
-            raise ValueError('Theme mapping requires a Story master')
-        for local, theme, _ in json.loads(master['storyboard'])['shots']:
-            if theme in themes:
-                timeline[start + local - 1] = themes[theme]
+        try:
+            rows = json.loads(master['storyboard'])['shots']
+            if not isinstance(rows,list) or not rows:
+                raise ValueError
+            for local, theme, _ in rows:
+                if type(local) is not int or not 1 <= local <= stop-start or not isinstance(theme,str):
+                    raise ValueError
+                if theme in themes or follow:
+                    timeline[start + local - 1] = themes.get(theme, original.name)
+        except (KeyError, ValueError, TypeError) as exc:
+            raise ValueError('Unda upya mradi katika hali ya Story.' if sw else
+                             'Rebuild the master in Story mode.') from exc
+    if any(type(f) is not int or not start <= f < stop for f in cuts):
+        raise ValueError(f'Chagua fremu kamili kati ya {start} na {stop-1}.' if sw else
+                         f'Choose an integer frame from {start} to {stop-1}.')
     timeline.update(cuts)
-    if any(type(f) is not int or not start <= f < stop for f in timeline):
-        raise ValueError('Cuts must use integer master frames inside the concert')
     shots = []
     for frame, name in sorted(timeline.items()):
         scene = bpy.data.scenes.get(name)
@@ -79,14 +93,18 @@ def assemble(master, themes=None, cuts=None, *, sw=False):
                 scene.frame_start != 1 or scene.frame_end != stop - start or
                 scene.render.fps != 30 or scene.render.fps_base != 1 or
                 scene.get('rs_shape') != original.get('rs_shape')):
-            raise ValueError('Expected matching concert duration, camera, aspect and 30 fps: ' + name)
+            raise ValueError(f'Kagua kamera, muda, uwiano wa picha na fps 30 katika {name}.' if sw else
+                             f'Check camera, duration, aspect and 30 fps for {name}.')
         if original.get('rs_sync') and scene.get('rs_sync') and original['rs_sync'] != scene['rs_sync']:
             raise ValueError('Tumia faili ileile ya sauti, muda uleule wa utangulizi na midundo ileile.' if sw else
                              'Rebuild both concerts with the same audio file, intro duration and beat timing.')
         if not shots or shots[-1][1] != scene:
             shots.append((frame, scene))
     if len(shots) < 2:
-        raise ValueError('Select at least two different locations')
+        if follow:
+            raise ValueError('Chagua mada inayopatikana katika baadhi ya sehemu tu.' if sw else
+                             'Choose a theme present in some but not all shots.')
+        raise ValueError('Chagua mandhari mbili tofauti.' if sw else 'Select at least two different locations.')
     edit = master.copy()
     # Retain an inactive edit even when another scene is active at save time.
     edit.use_fake_user = True

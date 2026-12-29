@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,92), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,93), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -16,6 +16,12 @@ BUNDLED = os.path.isfile(worlds.image_path("CRATER"))
 
 class Settings(bpy.types.PropertyGroup):
     destination: StringProperty(name="Second concert")
+    location_theme: EnumProperty(name="Location timing",default='MANUAL',items=[
+        ('MANUAL','Manual / Kwa fremu',''),('Rain','Rain / Mvua',''),('Journey','Journey / Safari',''),
+        ('Love','Love / Upendo',''),('Faith','Faith / Imani',''),('Dawn','Dawn / Alfajiri',''),
+        ('Hope','Hope / Tumaini',''),('Play','Play / Michezo',''),('Unity','Unity / Umoja',''),
+        ('Party','Party / Sherehe',''),('Heartbreak','Heartbreak / Maumivu ya moyo',''),
+        ('Verse','Verse / Ubeti',''),('Instrumental','Instrumental / Ala','')])
     cut_frame: IntProperty(name="Switch at frame", min=1, default=91)
     return_frame: IntProperty(name="Return frame", min=0, default=0)
     mode: EnumProperty(name="Video mode",items=[('LIVE','Performance','Use dance and audio settings'),('STORY','AI Story','Timed lyrics or local Whisper, then rule-based direction')])
@@ -346,12 +352,17 @@ class ChangeLocation(progress.RequiresIdle, bpy.types.Operator):
     bl_options = {'REGISTER', 'UNDO'}
 
     def execute(self, ctx):
-        from .locations import assemble
+        from .locations import assemble, concert_strip
         o = ctx.window_manager.rhythmscape
         sw = o.ui_language == 'SW'
         try:
             master = ctx.scene
-            source, = [s for s in strips(master.sequence_editor) if s.type == 'SCENE']
+            source = concert_strip(master,sw)
+            if not bpy.data.scenes.get(o.destination) or o.destination == source.scene.name:
+                raise ValueError("Chagua onyesho jingine" if sw else "Select a different concert.")
+            if 'storyboard' in master and o.location_theme != 'MANUAL':
+                ctx.window.scene = assemble(master,themes={o.location_theme:o.destination},follow=True,sw=sw)
+                return {'FINISHED'}
             if not source.frame_final_start < o.cut_frame < source.frame_final_end:
                 raise ValueError("Chagua fremu ndani ya onyesho baada ya mwanzo" if sw else "Switch after the concert starts and before it ends")
             cuts = {o.cut_frame: o.destination}
@@ -359,8 +370,6 @@ class ChangeLocation(progress.RequiresIdle, bpy.types.Operator):
                 if not o.cut_frame < o.return_frame < source.frame_final_end:
                     raise ValueError("Rudi baada ya kubadili na kabla ya mwisho" if sw else "Return after the switch and before the end")
                 cuts[o.return_frame] = source.scene.name
-            if sw and (not bpy.data.scenes.get(o.destination) or o.destination == source.scene.name):
-                raise ValueError("Chagua onyesho jingine")
             ctx.window.scene = assemble(master, cuts=cuts, sw=sw)
         except (ValueError, RuntimeError, KeyError) as exc:
             self.report({'ERROR'}, str(exc))
@@ -504,8 +513,13 @@ class Panel(bpy.types.Panel):
                 loc = ui.box()
                 loc.label(text="Badili mandhari" if sw else "Change location")
                 loc.prop_search(o, "destination", bpy.data, "scenes", text="Onyesho la pili" if sw else "Second concert")
-                field(loc, "cut_frame", text="Fremu ya kubadili" if sw else "Switch at frame")
-                field(loc, "return_frame", text="Rudi (0 = usirudi)" if sw else "Return (0 = stay)")
+                if 'storyboard' in s:
+                    loc.prop(o,"location_theme",text="Badili kwa" if sw else "Switch by")
+                if 'storyboard' in s and o.location_theme != 'MANUAL':
+                    loc.label(text="Rudi mada ikibadilika" if sw else "Return when the theme changes")
+                else:
+                    field(loc, "cut_frame", text="Fremu ya kubadili" if sw else "Switch at frame")
+                    field(loc, "return_frame", text="Rudi (0 = usirudi)" if sw else "Return (0 = stay)")
                 loc.operator(ChangeLocation.bl_idname, text="Unda toleo jipya" if sw else "Create location edit")
             box.operator(studio.NextCue.bl_idname,text="Kitendo au mandhari iliyopita" if sw else "Previous action or location",icon="PREV_KEYFRAME").previous=True
             box.operator(studio.NextCue.bl_idname,text="Kitendo au mandhari inayofuata" if sw else "Next action or location",icon="NEXT_KEYFRAME")

@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.92 Commercial Beta
+# RhythmScape Studio 1.1.93 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -380,3 +380,7 @@ For repeated enhanced LRC lines, put all line timestamps first. In `[00:00][00:0
 Put `[offset:+500]` on its own line to advance Story and lip-sync by half a second. Use `[offset:-500]` to delay them. The last offset applies to the entire file before intro trimming. Keep word tags in chronological order within each phrase.
 
 Repeated lyric cues combine word timing and the global offset before rounding to 30 fps. Story actions follow lyric frames. Camera and mapped location cuts may snap to a beat within six frames.
+
+### Switch locations by theme
+
+Build two compatible concerts with the same song, intro, beat timing and aspect. In the original Story master, open Change location, select the second concert and choose a theme under Switch by. Create location edit uses that concert for matching Story shots and returns to the original for other shots. Choose a theme present in some but not all shots. Manual remains the default for exact frame control.
