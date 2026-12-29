@@ -563,6 +563,7 @@ class NextCue(progress.RequiresIdle, bpy.types.Operator):
 
 class Preview(progress.RequiresIdle, bpy.types.Operator):
     bl_idname='rhythmscape.preview'
+    location_switch: bpy.props.BoolProperty(default=False, options={'SKIP_SAVE','HIDDEN'})
     around: bpy.props.BoolProperty(default=False, options={'SKIP_SAVE','HIDDEN'})
     bl_label='Preview up to 2 seconds'
     bl_description='Render a master timeline preview at up to 640 pixels. Blender waits for completion'
@@ -572,7 +573,11 @@ class Preview(progress.RequiresIdle, bpy.types.Operator):
             opts=ctx.window_manager.rhythmscape
             sw=opts.ui_language=='SW'
             notices=[]
-            target=preview(ctx.scene,sw,notices=notices,around=self.around)
+            if self.location_switch:
+                from .locations import preview_transition
+                target=preview_transition(ctx.scene,opts,sw,notices)
+            else:
+                target=preview(ctx.scene,sw,notices=notices,around=self.around)
         except Exception as exc:
             opts.result=str(exc)
             self.report({'ERROR'},str(exc))

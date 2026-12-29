@@ -100,6 +100,33 @@ def manual_range(source, switch, back, sw=False):
     return switch, back or source.frame_final_end
 
 
+def selected_edit(master, opts, sw=False):
+    """Use identical location selection for a preview and a persistent edit."""
+    source = concert_strip(master, sw)
+    if not bpy.data.scenes.get(opts.destination) or opts.destination == source.scene.name:
+        raise ValueError("Chagua onyesho jingine" if sw else "Select a different concert.")
+    if 'storyboard' in master and opts.location_theme != 'MANUAL':
+        return assemble(master, themes={opts.location_theme:opts.destination}, follow=True, sw=sw)
+    manual_range(source, opts.cut_frame, opts.return_frame, sw)
+    cuts = {opts.cut_frame:opts.destination}
+    if opts.return_frame:
+        cuts[opts.return_frame] = source.scene.name
+    return assemble(master, cuts=cuts, sw=sw)
+
+
+def preview_transition(master, opts, sw=False, notices=None):
+    """Render around the nearest actual switch without retaining the edit."""
+    from . import studio
+    edit = selected_edit(master, opts, sw)
+    try:
+        starts = sorted(s.frame_final_start for s in strips(edit) if s.type=='SCENE')
+        frame = min(starts[1:], key=lambda f:abs(f-master.frame_current))
+        edit.frame_set(frame)
+        return studio.preview(edit, sw, notices=notices, around=True)
+    finally:
+        bpy.data.scenes.remove(edit)
+
+
 def assemble(master, themes=None, cuts=None, *, sw=False, follow=False):
     """Manual master frames override Story shots. Follow returns on other themes."""
     themes = themes or {}

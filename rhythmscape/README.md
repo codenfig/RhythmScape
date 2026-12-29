@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.96 Commercial Beta
+# RhythmScape Studio 1.1.97 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -390,3 +390,5 @@ Switch by lists only themes that can change the location. Counts refer to Story 
 Change location previews the second concert’s total duration at 30 fps and up to four inclusive master frame ranges. Consecutive shots with the same theme share a range. In Manual mode the return frame belongs to the original concert. Set return to zero to stay through the last frame.
 
 For themes with multiple ranges, use Previous range and Next range to jump between start frames on the original master. Navigation wraps at either end. The four-row list follows the playhead and marks the active range. Create the location edit to see the second concert.
+
+Choose Preview nearest switch in Change location to render up to two seconds around the location change closest to the master playhead. A return counts as a switch. The preview MP4 stays on disk. Blender removes the temporary edit and leaves the master selected. Use Create location edit to keep the new timeline.

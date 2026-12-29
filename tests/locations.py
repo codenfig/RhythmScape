@@ -109,6 +109,17 @@ with tempfile.TemporaryDirectory() as folder:
         assert not rs.draw_location_timing(Preview(),master,opts,False)
         assert list(buttons)==['MANUAL']
     master['storyboard']=json.dumps(story)
+    from unittest.mock import patch
+    master.frame_set(89)
+    before=set(bpy.data.scenes)
+    def fail_preview(scene,sw,*,notices,around):
+        assert scene!=master and scene.frame_current==91 and around
+        raise RuntimeError('test interruption')
+    with patch.object(rs.studio,'preview',side_effect=fail_preview):
+        try:locations.preview_transition(master,opts)
+        except RuntimeError as exc:assert str(exc)=='test interruption'
+        else:raise AssertionError('Missing interruption')
+    assert set(bpy.data.scenes)==before and master.frame_current==89
     assert bpy.ops.rhythmscape.change_location()=={'FINISHED'}
     mapped=bpy.context.window.scene
     assert mapped!=master and locations.strips(mapped)['Location 2'].scene==b
@@ -116,6 +127,23 @@ with tempfile.TemporaryDirectory() as folder:
     opts.location_theme='MANUAL'
     assert locations.strips(mapped)['Location 3'].frame_final_start==91
     bpy.data.scenes.remove(mapped)
+    bpy.context.window.scene=master
+    opts.cut_frame=111
+    opts.return_frame=116
+    opts.ui_language='EN'
+    master.frame_set(110)
+    before=set(bpy.data.scenes)
+    assert bpy.ops.rhythmscape.preview(location_switch=True)=={'FINISHED'}
+    assert set(bpy.data.scenes)==before and bpy.context.scene==master and master.frame_current==110
+    draft=Path(opts.result.split('Saved ',1)[1])
+    rgb=subprocess.check_output(['ffmpeg','-v','error','-i',str(draft),'-vf','scale=1:1','-pix_fmt','rgb24','-f','rawvideo','-'])
+    colors=''.join('R' if r>b+40 else 'B' if b>r+40 else '?' for r,g,b in zip(*[iter(rgb)]*3))
+    assert colors=='R'*30+'B'*5+'R'*5,colors
+    pcm=subprocess.check_output(['ffmpeg','-v','error','-i',str(draft),'-ar','8000','-ac','1','-f','s16le','-'])
+    assert len(pcm)>=21000 and all(any(pcm[i:i+320]) for i in range(0,20800,320))
+    draft.unlink()
+    bpy.context.window.scene=previous
+    print('PASS temporary transition preview, audio and cleanup on success and failure')
     manual=locations.assemble(master,themes={'Journey':b.name},cuts={61:a.name,71:b.name},follow=True)
     assert locations.strips(manual)['Location 2'].frame_final_start==71
     bpy.data.scenes.remove(manual)

@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,96), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,97), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -430,22 +430,10 @@ class ChangeLocation(progress.RequiresIdle, bpy.types.Operator):
     bl_options = {'REGISTER', 'UNDO'}
 
     def execute(self, ctx):
-        from .locations import assemble, concert_strip, manual_range
+        from .locations import selected_edit
         o = ctx.window_manager.rhythmscape
-        sw = o.ui_language == 'SW'
         try:
-            master = ctx.scene
-            source = concert_strip(master,sw)
-            if not bpy.data.scenes.get(o.destination) or o.destination == source.scene.name:
-                raise ValueError("Chagua onyesho jingine" if sw else "Select a different concert.")
-            if 'storyboard' in master and o.location_theme != 'MANUAL':
-                ctx.window.scene = assemble(master,themes={o.location_theme:o.destination},follow=True,sw=sw)
-                return {'FINISHED'}
-            manual_range(source,o.cut_frame,o.return_frame,sw)
-            cuts = {o.cut_frame: o.destination}
-            if o.return_frame:
-                cuts[o.return_frame] = source.scene.name
-            ctx.window.scene = assemble(master, cuts=cuts, sw=sw)
+            ctx.window.scene = selected_edit(ctx.scene, o, o.ui_language == 'SW')
         except (ValueError, RuntimeError, KeyError) as exc:
             self.report({'ERROR'}, str(exc))
             return {'CANCELLED'}
@@ -600,6 +588,7 @@ class Panel(bpy.types.Panel):
                         loc.label(text=str(exc),icon='INFO')
                         ready=False
                 if ready:
+                    loc.operator(studio.Preview.bl_idname, text="Hakiki badiliko la karibu" if sw else "Preview nearest switch", icon='PREVIEW_RANGE').location_switch=True
                     loc.operator(ChangeLocation.bl_idname, text="Unda toleo jipya" if sw else "Create location edit")
             box.operator(studio.NextCue.bl_idname,text="Kitendo au mandhari iliyopita" if sw else "Previous action or location",icon="PREV_KEYFRAME").previous=True
             box.operator(studio.NextCue.bl_idname,text="Kitendo au mandhari inayofuata" if sw else "Next action or location",icon="NEXT_KEYFRAME")

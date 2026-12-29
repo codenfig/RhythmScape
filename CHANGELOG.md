@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.97 Commercial Beta
+
+- Preview the closest actual location change or return before keeping an edit. Share manual and Story selection with final assembly and clean up the temporary scene on success or failure.
+
 ## 1.1.96 Commercial Beta
 
 - Navigate matching Story location starts in either direction. Follow the master playhead in a four-row range list and mark the active interval in English and Swahili.
