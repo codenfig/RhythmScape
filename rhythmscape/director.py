@@ -85,7 +85,13 @@ def transcript(path, sw=False):
 
 
 def plan(rows,offset,end,grid,energy,sw=False):
-    rows=sorted(rows,key=lambda r:r[0])
+    # Match mouth animation at 30 fps, keeping empty boundaries for breaks.
+    by_frame={}
+    for row in rows:
+        frame=round(row[0]*30)
+        if row[2].strip() or frame not in by_frame:
+            by_frame[frame]=row
+    rows=[by_frame[key] for key in sorted(by_frame)]
     cleaned=[]
     for i,(start,stop,text) in enumerate(rows):
         a=1+round(start*30)-offset
@@ -96,7 +102,7 @@ def plan(rows,offset,end,grid,energy,sw=False):
         scores={k:len(set(words).intersection(row[4].split())) for k,row in THEMES.items()}
         theme=max(scores,key=scores.get)
         cleaned.append((max(1,a),min(end+1,b),' '.join(words),theme if scores[theme] else 'Verse'))
-    if not cleaned:raise ValueError('Hakuna maneno yenye muda baada ya utangulizi. Hakiki muda wa maneno.' if sw else 'No timed words after the intro. Check lyric timestamps.')
+    if not cleaned:raise ValueError('Hakuna maneno yenye muda katika sehemu iliyochaguliwa. Kagua muda na utangulizi.' if sw else 'No timed words in the selected clip. Check lyric timestamps and intro trim.')
     counts=Counter(t for _,_,t,_ in cleaned)
     main=Counter(k for *_,k in cleaned if k!='Verse')
     dominant=main.most_common(1)[0][0] if main else 'Verse'

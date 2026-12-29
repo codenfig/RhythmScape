@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.89 Commercial Beta
+
+- Align duplicate LRC frames across Story and mouth animation. Explain in English and Swahili when no active lyrics or mouth cues remain in the clip. Test overlapping Story segments and exact trim boundaries.
+
 ## 1.1.88 Commercial Beta
 
 - Validate Whisper output before Story planning and report unreadable files, empty results and invalid segments in English and Swahili. Honor the explicit end of the final lyric beyond eight seconds. Preserve the existing fallback for untimed endings.

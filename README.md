@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.88 Commercial Beta
+# RhythmScape Studio 1.1.89 Commercial Beta
 
-[Download RhythmScape Full 1.1.88 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.88.zip)
+[Download RhythmScape Full 1.1.89 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.89.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -369,3 +369,5 @@ Setup uses the first executable FFmpeg on Blender’s PATH, then checks /usr/loc
 Story checks Whisper on PATH, then ~/.local/bin, /opt/homebrew/bin and /usr/local/bin. Use timed LRC files to skip transcription. Output reservations also compare symbolic links to avoid selecting another scene’s destination.
 
 If Story reports an invalid Whisper segment, retry with a clear vocal track or choose a timed LRC file. Story checks the entire transcript before planning scenes. An explicit final timestamp now controls when the outro begins.
+
+When several LRC entries share a 30 fps frame, the last nonempty entry wins. Story switches at the next segment start during overlaps. Intro-only mouth guides produce a warning and allow analysis to finish. Story needs timed words in the selected clip.

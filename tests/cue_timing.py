@@ -98,3 +98,28 @@ for lang, messages in [('EN',('Cannot read','no usable','segment 2')),
     assert story['sections']==[(1,'Rain','Verse'),(331,'Instrumental','Break')],story
     assert director.plan([(0,None,'mvua')],0,420,[],[])['sections'][-1][0]==241
 print('PASS bilingual Whisper validation and final segment duration')
+
+with tempfile.TemporaryDirectory() as folder:
+    lyric=Path(folder)/'duplicate.lrc'
+    lyric.write_text('[00:00]u\n[00:00.01]a\n[00:00]\n[00:01]mvua\n[00:01]\n')
+    jaw,lips=singing.timed(lyric,90)
+    assert jaw[1]==1 and lips[1]==0
+    assert director.plan(director.timed(lyric),0,90,[],[])['theme']=='Rain'
+    overlap=director.plan([(0,4,'mvua'),(1,3,'love')],0,180,[],[])
+    assert overlap['sections'][1][0]==31 and overlap['sections'][-1][0]==91
+    mouth=Path(folder)/'trim.json'
+    for sw in (False,True):
+        hint='sehemu iliyochaguliwa' if sw else 'selected clip'
+        for start,stop in [(0,1),(3,4)]:
+            lyric.write_text(f'[00:0{start}]a')
+            mouth.write_text(json.dumps(dict(mouthCues=[dict(start=start,end=stop,value='D')])))
+            if start==0:
+                assert not np.asarray(cues(None,mouth,90,30,sw)).any()
+                assert not singing.timed(lyric,90,sw)[0][31:].any()
+            else:
+                reject(lambda:singing.timed(lyric,90,sw),hint)
+                reject(lambda:cues(None,mouth,90,30,sw),hint)
+            reject(lambda:director.plan([(start,stop,'a')],30,60,[],[],sw),hint)
+    mouth.write_text(json.dumps(dict(mouthCues=[dict(start=0,end=1.1,value='D')])))
+    assert cues(None,mouth,90,30)[0][0]>.9
+print('PASS duplicate LRC frames, overlapping Story segments and trimmed guide boundaries')

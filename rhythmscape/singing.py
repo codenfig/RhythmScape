@@ -33,15 +33,17 @@ def lyric_lines(path, sw=False):
 
 
 def timed(path,end,sw=False):
-    cues=[]
+    by_frame={}
     for line,tags in lyric_lines(path,sw):
         for j,m in enumerate(tags):
             f=1+round(30*(60*int(m[1])+float(m[2])))
             text=line[m.end():tags[j+1].start() if j+1<len(tags) else None].strip()
             if not text and '<' not in line and tags:text=line[tags[-1].end():].strip()
-            cues.append((f,text))
-    cues.sort()
-    if not any(t and f<=end for f,t in cues):
+            # A trailing enhanced-LRC stop must not erase a simultaneous word.
+            if text or f not in by_frame:
+                by_frame[f]=text
+    cues=sorted(by_frame.items())
+    if not any(by_frame.values()):
         raise ValueError('Tumia [mm:ss.xx] kabla ya kila mstari wa LRC.' if sw else 'Use timed LRC lyrics with [mm:ss.xx] before each line')
     jaw=np.zeros(end+1)
     lips=np.zeros(end+1)
@@ -55,6 +57,9 @@ def timed(path,end,sw=False):
             unit=units[int((frame-f)*len(units)/(stop-f))][0]
             jaw[frame]=.04 if unit in 'bmp ' else 1 if unit=='a' else .73 if unit in 'oeu' else .49 if unit=='i' else .34
             lips[frame]=.93 if unit in 'ou' else -.43 if unit in 'ie' else 0
+    if not jaw.any():
+        raise ValueError('Hakuna maneno ya LRC katika sehemu iliyochaguliwa. Kagua muda wa maneno na utangulizi.' if sw else
+                         'No LRC words in the selected clip. Check timestamps and intro trim.')
     return jaw,lips
 
 
@@ -83,6 +88,8 @@ def cues(path,lyrics,end,offset,sw=False):
     voice,rounding=np.pad(voice,(1,0)),np.pad(rounding,(1,0))
     if lyrics:
         opening,rounding=timed(lyrics,end,sw)
+        if not opening[offset+1:].any():
+            return opening[offset+1:],rounding[offset+1:]
         voice=opening*(.36+.64*voice)
     def smooth(v):
         return np.convolve(v,[.2,.6,.2],'same')[offset+1:]
@@ -137,5 +144,7 @@ def mouth_cues(path,end,offset,sw=False):
         lo,hi=round(start*30),round(stop*30)
         values[:,lo:hi]=np.asarray(shapes[shape])[:,None]
     if not rows or not values[0,:end].any():
-        raise ValueError('Hakuna ishara za mdomo ndani ya muda wa wimbo.' if sw else 'No active mouth cues in song range')
+        raise ValueError('Hakuna ishara za mdomo katika sehemu iliyochaguliwa. Kagua muda na utangulizi.' if sw else 'No active mouth cues in the selected clip. Check timestamps and intro trim.')
+    if not values[:,offset:end].any():
+        return tuple(values[:,offset:end])
     return tuple(np.convolve(row,[.12,.76,.12],'same')[offset:end] for row in values)
