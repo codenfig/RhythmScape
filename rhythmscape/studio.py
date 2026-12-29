@@ -606,6 +606,45 @@ class NextCue(progress.RequiresIdle, bpy.types.Operator):
         return {'FINISHED'}
 
 
+@bpy.app.handlers.persistent
+def clear_preview_history(*args):
+    for manager in bpy.data.window_managers:
+        opts = manager.rhythmscape
+        if opts.last_preview and opts.last_preview in opts.result:
+            opts.result = ''
+        opts.last_preview = ''
+
+
+def open_preview_folder(filename, sw=False):
+    """Check on click to avoid polling removable drives on every panel redraw."""
+    movie = Path(filename)
+    folder = movie.parent
+    if not movie.is_absolute() or not folder.is_dir():
+        raise ValueError((f'Folda haipatikani. Unganisha diski au unda hakiki mpya. {folder}' if sw else
+                          f'Folder unavailable. Reconnect the drive or make a new preview. {folder}'))
+    if 'FINISHED' not in bpy.ops.wm.path_open(filepath=str(folder)):
+        raise ValueError(f'Imeshindikana kufungua {folder}' if sw else f'Cannot open {folder}')
+    if not movie.is_file():
+        return (f'Faili ya hakiki haipo tena. {movie.name}' if sw else
+                f'Preview file is no longer in this folder. {movie.name}')
+
+
+class PreviewFolder(bpy.types.Operator):
+    bl_idname = 'rhythmscape.preview_folder'
+    bl_label = 'Open last preview folder'
+
+    def execute(self, ctx):
+        opts = ctx.window_manager.rhythmscape
+        try:
+            warning = open_preview_folder(opts.last_preview, opts.ui_language=='SW')
+        except (OSError, RuntimeError, ValueError) as exc:
+            self.report({'WARNING'},str(exc))
+            return {'CANCELLED'}
+        if warning:
+            self.report({'WARNING'},warning)
+        return {'FINISHED'}
+
+
 class Preview(progress.RequiresIdle, bpy.types.Operator):
     bl_idname='rhythmscape.preview'
     location_switch: bpy.props.BoolProperty(default=False, options={'SKIP_SAVE','HIDDEN'})

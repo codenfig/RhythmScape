@@ -71,7 +71,27 @@ with tempfile.TemporaryDirectory() as tmp:
         assert opts.result.splitlines()[0]==saved+str(output)
         assert len(ff('-i',output,'-vf','scale=1:1','-pix_fmt','rgb24','-f','rawvideo','-'))==180
         assert len(ff('-i',output,'-ac','1','-ar','8000','-f','s16le','-'))>=32000
-        output.unlink()
+        with patch.object(rs.studio,'preview',side_effect=ValueError('failed render')):
+            reporter=SimpleNamespace(report=lambda *_:None, location_switch=False, around=False)
+            assert rs.studio.Preview.execute(reporter,bpy.context)=={'CANCELLED'}
+        assert opts.last_preview==str(output)
+        launches=[]
+        def launch(filepath):
+            launches.append(filepath)
+            return {'FINISHED'}
+        with patch.object(rs.studio,'bpy',SimpleNamespace(ops=SimpleNamespace(wm=SimpleNamespace(path_open=launch)))):
+            assert not rs.studio.open_preview_folder(opts.last_preview,lang=='SW')
+            assert launches==[str(output.parent)]
+            output.unlink()
+            assert output.name in rs.studio.open_preview_folder(opts.last_preview,lang=='SW')
+            moved=folder/'moved'
+            moved.mkdir()
+            renamed=moved.rename(folder/'renamed')
+            try:rs.studio.open_preview_folder(str(moved/'draft.mp4'),lang=='SW')
+            except ValueError as exc:assert ('Unganisha' if lang=='SW' else 'Reconnect') in str(exc)
+            else:raise AssertionError('Moved folder opened')
+            assert len(launches)==2
+            renamed.rmdir()
     seq.remove(overlay)
     seq.remove(duplicate)
     opts.ui_language='EN'
@@ -285,12 +305,14 @@ with tempfile.TemporaryDirectory() as tmp:
     name = master.name
     source = Path(bpy.path.abspath(opening.filepath))
     opening.filepath = '//' + source.name
+    assert opts.last_preview
     project = folder/'offline.blend'
     bpy.ops.wm.save_as_mainfile(filepath=str(project), relative_remap=False)
     offline = source.rename(folder/'offline.mp4')
     bpy.ops.wm.open_mainfile(filepath=str(project))
     master = bpy.data.scenes[name]
     opts = bpy.context.window_manager.rhythmscape
+    assert not opts.last_preview
     opts.ui_language='SW'
     before = set(bpy.data.scenes)
     for call,word in [(lambda:rs.studio.preview(master),'Restore'),

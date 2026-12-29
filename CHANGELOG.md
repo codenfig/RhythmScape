@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.104 Commercial Beta
+
+- Retain the last successful preview shortcut after failed renders. Check the folder on click, distinguish missing files and folders in both languages and clear the shortcut on project load.
+
 ## 1.1.103 Commercial Beta
 
 - Put the preview path above warnings and add a shortcut to the last successful preview folder. Avoid repeating a timed-out source check during opening recovery while retrying on the next independent preview.

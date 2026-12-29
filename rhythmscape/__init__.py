@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,103), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,104), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -518,10 +518,10 @@ class Panel(bpy.types.Panel):
         elif direct.busy():
             for line in textwrap.wrap(progress.wait_message(sw),width=max(18,int(ctx.region.width/8))):
                 ui.label(text=line)
-        elif o.result:
+        elif o.result or o.last_preview:
             if o.last_preview:
-                ui.operator("wm.path_open", text="Fungua folda ya hakiki ya mwisho" if sw else
-                            "Open last preview folder", icon='FILE_FOLDER').filepath = os.path.dirname(o.last_preview)
+                ui.operator(studio.PreviewFolder.bl_idname, text="Fungua folda ya hakiki ya mwisho" if sw else
+                            "Open last preview folder", icon='FILE_FOLDER')
             for paragraph in o.result.splitlines():
                 for line in textwrap.wrap(paragraph,width=max(18,int(ctx.region.width/8))):
                     ui.label(text=line)
@@ -649,7 +649,7 @@ class Panel(bpy.types.Panel):
                 box.operator(delivery.Delivery.bl_idname,text=tr('New cache after edits')).fresh=True
 
 
-classes = (Settings,direct.Retry,direct.ForgetRecovery,JumpLocation,ChangeLocation,ChooseTemplate,Analyze,Export,Build,delivery.Delivery,studio.CheckSetup,studio.NextCue,studio.Preview,Panel)
+classes = (Settings,direct.Retry,direct.ForgetRecovery,JumpLocation,ChangeLocation,ChooseTemplate,Analyze,Export,Build,delivery.Delivery,studio.CheckSetup,studio.NextCue,studio.PreviewFolder,studio.Preview,Panel)
 def register():
     global _thumbs
     if BUNDLED and not bpy.app.background:
@@ -662,10 +662,13 @@ def register():
                 print('RhythmScape thumbnail unavailable:',filename,error)
     for cls in classes: bpy.utils.register_class(cls)
     bpy.types.WindowManager.rhythmscape = bpy.props.PointerProperty(type=Settings)
+    bpy.app.handlers.load_post.append(studio.clear_preview_history)
     progress.install(True)
     direct.install(True)
 
 def unregister():
+    if studio.clear_preview_history in bpy.app.handlers.load_post:
+        bpy.app.handlers.load_post.remove(studio.clear_preview_history)
     direct.install(False)
     progress.install(False)
     global _thumbs

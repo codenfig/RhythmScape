@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.103 Commercial Beta
+# RhythmScape Studio 1.1.104 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -404,3 +404,5 @@ If an FFmpeg movie check exceeds ten seconds, preview reports the filename and l
 Slow movie warnings show the absolute source path so files with the same name can be distinguished. After a timeout, repeated strips of that path skip additional probes during the same check. A new check retries the file.
 
 Preview results show the saved MP4 path first, followed by warnings. Open last preview folder opens the directory of the latest successful preview in this session. A transition retry after an unavailable opening skips any source that already timed out. The next independent check retries it.
+
+A failed preview keeps the previous successful folder shortcut. Opening another Blender file clears the shortcut. If the folder has moved, reconnect the drive or create a new preview. If only the MP4 has moved, the folder still opens with a warning.
