@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.94 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Bilingual theme filtering, counts, first master frame and stale selection tested using a layout double and Blender operator. Next preview actual location ranges including consecutive shots and nonzero intro offsets. Physical Intel Mac, Blender 4.5 EEVEE, live sidebar, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
+
 1.1.93 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Tested Story theme operator, automatic return, exact-frame overrides, bilingual errors and diagnostic portrait cuts. Next filter theme choices to the current storyboard and show matching shot counts before assembly. Physical Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
 
 1.1.92 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Fractional repeated cues and decimal ties tested. Verified shifted Story action at 64 and location strip at beat 61. Next test manual overrides at theme boundaries and bilingual location errors. Physical Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.

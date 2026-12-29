@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.94 Commercial Beta
+
+- Show usable themes, matching shot counts and the first matching master frame in English and Swahili. Share timing validation between preview and assembly. Keep Manual available if a theme disappears.
+
 ## 1.1.93 Commercial Beta
 
 - Add a Story theme selector to Change location. Automatically return to the original concert on other shots. Keep manual timing as the default and validate frame keys before merging overrides. Add bilingual location diagnostics.

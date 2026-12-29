@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,93), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,94), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -14,14 +14,45 @@ _thumbs=None
 
 BUNDLED = os.path.isfile(worlds.image_path("CRATER"))
 
-class Settings(bpy.types.PropertyGroup):
-    destination: StringProperty(name="Second concert")
-    location_theme: EnumProperty(name="Location timing",default='MANUAL',items=[
+LOCATION_ITEMS = [
         ('MANUAL','Manual / Kwa fremu',''),('Rain','Rain / Mvua',''),('Journey','Journey / Safari',''),
         ('Love','Love / Upendo',''),('Faith','Faith / Imani',''),('Dawn','Dawn / Alfajiri',''),
         ('Hope','Hope / Tumaini',''),('Play','Play / Michezo',''),('Unity','Unity / Umoja',''),
         ('Party','Party / Sherehe',''),('Heartbreak','Heartbreak / Maumivu ya moyo',''),
-        ('Verse','Verse / Ubeti',''),('Instrumental','Instrumental / Ala','')])
+        ('Verse','Verse / Ubeti',''),('Instrumental','Instrumental / Ala','')]
+
+
+def draw_location_timing(layout, scene, opts, sw):
+    from .locations import theme_preview
+    try:
+        choices = theme_preview(scene, sw)
+    except ValueError as exc:
+        layout.label(text=str(exc), icon='ERROR')
+        choices = {}
+    layout.label(text="Badili kwa" if sw else "Switch by")
+    for key, label, _ in LOCATION_ITEMS:
+        if key != 'MANUAL' and key not in choices:
+            continue
+        text = label.split(' / ')[int(sw)]
+        if key in choices:
+            count, first = choices[key]
+            text += f"  ({count})"
+        layout.prop_enum(opts, "location_theme", key, text=text)
+    if opts.location_theme == 'MANUAL':
+        return True
+    if opts.location_theme not in choices:
+        layout.label(text="Chagua muda mwingine" if sw else "Choose another timing option", icon='INFO')
+        return False
+    count, first = choices[opts.location_theme]
+    layout.label(text=(f"Vipande {count} · Fremu ya kwanza {first}" if sw else
+                       f"Shots {count} · First frame {first}"))
+    layout.label(text="Rudi mada ikibadilika" if sw else "Return when the theme changes")
+    return True
+
+
+class Settings(bpy.types.PropertyGroup):
+    destination: StringProperty(name="Second concert")
+    location_theme: EnumProperty(name="Location timing",default='MANUAL',items=LOCATION_ITEMS)
     cut_frame: IntProperty(name="Switch at frame", min=1, default=91)
     return_frame: IntProperty(name="Return frame", min=0, default=0)
     mode: EnumProperty(name="Video mode",items=[('LIVE','Performance','Use dance and audio settings'),('STORY','AI Story','Timed lyrics or local Whisper, then rule-based direction')])
@@ -513,14 +544,12 @@ class Panel(bpy.types.Panel):
                 loc = ui.box()
                 loc.label(text="Badili mandhari" if sw else "Change location")
                 loc.prop_search(o, "destination", bpy.data, "scenes", text="Onyesho la pili" if sw else "Second concert")
-                if 'storyboard' in s:
-                    loc.prop(o,"location_theme",text="Badili kwa" if sw else "Switch by")
-                if 'storyboard' in s and o.location_theme != 'MANUAL':
-                    loc.label(text="Rudi mada ikibadilika" if sw else "Return when the theme changes")
-                else:
+                ready = 'storyboard' not in s or draw_location_timing(loc,s,o,sw)
+                if 'storyboard' not in s or o.location_theme == 'MANUAL':
                     field(loc, "cut_frame", text="Fremu ya kubadili" if sw else "Switch at frame")
                     field(loc, "return_frame", text="Rudi (0 = usirudi)" if sw else "Return (0 = stay)")
-                loc.operator(ChangeLocation.bl_idname, text="Unda toleo jipya" if sw else "Create location edit")
+                if ready:
+                    loc.operator(ChangeLocation.bl_idname, text="Unda toleo jipya" if sw else "Create location edit")
             box.operator(studio.NextCue.bl_idname,text="Kitendo au mandhari iliyopita" if sw else "Previous action or location",icon="PREV_KEYFRAME").previous=True
             box.operator(studio.NextCue.bl_idname,text="Kitendo au mandhari inayofuata" if sw else "Next action or location",icon="NEXT_KEYFRAME")
             box.operator(studio.Preview.bl_idname,text=tr(studio.Preview.bl_label),icon="RENDER_ANIMATION")

@@ -56,6 +56,22 @@ with tempfile.TemporaryDirectory() as folder:
     bpy.context.window.scene=master
     opts.destination=b.name
     opts.location_theme='Journey'
+    assert locations.theme_preview(master)=={'Rain':(2,1),'Journey':(1,61)}
+    class Preview:
+        def prop_enum(self,opts,prop,key,text):buttons[key]=text
+        def label(self,text,**kwargs):labels.append(text)
+    for sw in (False,True):
+        buttons,labels={},[]
+        assert rs.draw_location_timing(Preview(),master,opts,sw)
+        assert set(buttons)=={'MANUAL','Rain','Journey'}
+        assert buttons['Rain']==('Mvua  (2)' if sw else 'Rain  (2)')
+        assert any('61' in text for text in labels)
+    for invalid in ('{',json.dumps({'shots':[[1,'Rain','Verse']]})):
+        master['storyboard']=invalid
+        buttons.clear()
+        assert not rs.draw_location_timing(Preview(),master,opts,False)
+        assert list(buttons)==['MANUAL']
+    master['storyboard']=json.dumps(story)
     assert bpy.ops.rhythmscape.change_location()=={'FINISHED'}
     mapped=bpy.context.window.scene
     assert mapped!=master and locations.strips(mapped)['Location 2'].scene==b

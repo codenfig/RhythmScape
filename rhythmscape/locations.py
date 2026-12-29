@@ -51,6 +51,35 @@ def concert_strip(master, sw=False):
     return source
 
 
+def story_frames(master, start, stop, sw=False):
+    """Use the same master frame boundaries for preview and assembly."""
+    try:
+        rows = json.loads(master['storyboard'])['shots']
+        if not isinstance(rows, list) or not rows:
+            raise ValueError
+        frames = {}
+        for local, theme, _ in rows:
+            if type(local) is not int or not 1 <= local <= stop-start or not isinstance(theme, str):
+                raise ValueError
+            frames[start + local - 1] = theme
+        return sorted(frames.items())
+    except (KeyError, ValueError, TypeError, RecursionError) as exc:
+        raise ValueError('Unda upya mradi katika hali ya Story.' if sw else
+                         'Rebuild the master in Story mode.') from exc
+
+
+def theme_preview(master, sw=False):
+    """Return matching shot counts and first master frames for usable themes."""
+    source = concert_strip(master, sw)
+    start = source.frame_final_start
+    frames = story_frames(master, start, master.frame_end+1, sw)
+    summary = {}
+    for frame, theme in frames:
+        count, first = summary.get(theme, (0, frame))
+        summary[theme] = count+1, first
+    return {} if len(summary)==1 and frames[0][0]==start else summary
+
+
 def assemble(master, themes=None, cuts=None, *, sw=False, follow=False):
     """Manual master frames override Story shots. Follow returns on other themes."""
     themes = themes or {}
@@ -70,18 +99,9 @@ def assemble(master, themes=None, cuts=None, *, sw=False, follow=False):
                              'Use the original master with its packed soundtrack and beat timing.')
     timeline = {start: original.name}
     if themes:
-        try:
-            rows = json.loads(master['storyboard'])['shots']
-            if not isinstance(rows,list) or not rows:
-                raise ValueError
-            for local, theme, _ in rows:
-                if type(local) is not int or not 1 <= local <= stop-start or not isinstance(theme,str):
-                    raise ValueError
-                if theme in themes or follow:
-                    timeline[start + local - 1] = themes.get(theme, original.name)
-        except (KeyError, ValueError, TypeError) as exc:
-            raise ValueError('Unda upya mradi katika hali ya Story.' if sw else
-                             'Rebuild the master in Story mode.') from exc
+        for frame, theme in story_frames(master, start, stop, sw):
+            if theme in themes or follow:
+                timeline[frame] = themes.get(theme, original.name)
     if any(type(f) is not int or not start <= f < stop for f in cuts):
         raise ValueError(f'Chagua fremu kamili kati ya {start} na {stop-1}.' if sw else
                          f'Choose an integer frame from {start} to {stop-1}.')
