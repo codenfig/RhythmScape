@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.106 Commercial Beta
+
+- Keep a separate last verified MP4 path for direct renders, numbered recoveries and assembled exports. Add bilingual folder and copy controls and reset both preview and export shortcuts on project load.
+
 ## 1.1.105 Commercial Beta
 
 - Add Copy preview path in English and Swahili. Suggest it when the OS folder launcher fails. Leave the clipboard unchanged until the user chooses Copy.

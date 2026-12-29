@@ -40,6 +40,20 @@ with tempfile.TemporaryDirectory() as folder:
     direct.start(s,opts)
     assert out.stat().st_size and not direct.busy() and r.filepath==str(out)
     assert opts.result.startswith('Saved ')
+    assert opts.last_export==str(out)
+    manager=SimpleNamespace(rhythmscape=opts,clipboard='')
+    ctx=SimpleNamespace(window_manager=manager)
+    button=SimpleNamespace(exported=True,report=lambda *_:None)
+    opts.last_preview=str(root/'preview.mp4')
+    assert rs.studio.CopyPreviewPath.execute(button,ctx)=={'FINISHED'}
+    assert manager.clipboard==str(out)
+    launches=[]
+    def launch(filepath):
+        launches.append(filepath)
+        return {'FINISHED'}
+    with patch.object(rs.studio,'bpy',SimpleNamespace(ops=SimpleNamespace(wm=SimpleNamespace(path_open=launch)))):
+        assert rs.studio.PreviewFolder.execute(button,ctx)=={'FINISHED'}
+        assert launches==[str(out.parent)]
     print('PASS direct Blender video and audio')
     # Reopen a moved project and render from its packed sound.
     original_folder=root/'original project'
@@ -53,6 +67,7 @@ with tempfile.TemporaryDirectory() as folder:
     r=s.render
     seq=rs.strips(s.sequence_editor)
     opts=bpy.context.window_manager.rhythmscape
+    assert not opts.last_export and not opts.last_preview
     s.frame_set(1)
     preview=rs.studio.preview(s)
     assert preview.parent==moved and preview.stat().st_size

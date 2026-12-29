@@ -610,39 +610,50 @@ class NextCue(progress.RequiresIdle, bpy.types.Operator):
 def clear_preview_history(*args):
     for manager in bpy.data.window_managers:
         opts = manager.rhythmscape
-        if opts.last_preview and opts.last_preview in opts.result:
+        if any(path and path in opts.result for path in (opts.last_preview, opts.last_export)):
             opts.result = ''
-        opts.last_preview = ''
+        opts.last_preview = opts.last_export = ''
 
 
-def open_preview_folder(filename, sw=False):
+def open_preview_folder(filename, sw=False, *, exported=False):
     """Check on click to avoid polling removable drives on every panel redraw."""
     movie = Path(filename)
     folder = movie.parent
     if not movie.is_absolute() or not folder.is_dir():
+        if exported:
+            raise ValueError(f'Unganisha diski ya MP4. {folder}' if sw else f'Reconnect the MP4 drive. {folder}')
         raise ValueError((f'Folda haipatikani. Unganisha diski au unda hakiki mpya. {folder}' if sw else
                           f'Folder unavailable. Reconnect the drive or make a new preview. {folder}'))
     try:
         if 'FINISHED' not in bpy.ops.wm.path_open(filepath=str(folder)):
             raise RuntimeError('Folder launch cancelled')
     except (OSError, RuntimeError) as exc:
+        if exported:
+            raise ValueError('Tumia Nakili njia ya MP4.' if sw else 'Cannot open folder. Use Copy MP4 path.') from exc
         raise ValueError(f'Imeshindikana kufungua folda. Tumia Nakili njia ya hakiki. {folder}' if sw else
                          f'Cannot open folder. Use Copy preview path. {folder}') from exc
     if not movie.is_file():
+        if exported:
+            return f'MP4 haipo tena. {movie.name}' if sw else f'MP4 no longer found. {movie.name}'
         return (f'Faili ya hakiki haipo tena. {movie.name}' if sw else
                 f'Preview file is no longer in this folder. {movie.name}')
 
 
 class CopyPreviewPath(bpy.types.Operator):
+    exported: bpy.props.BoolProperty(default=False, options={'SKIP_SAVE','HIDDEN'})
     bl_idname = 'rhythmscape.copy_preview_path'
     bl_label = 'Copy preview path'
-    bl_description = 'Copy the last successful preview filename and folder, even if the drive is offline'
+    bl_description = 'Copy the full file path, even if the drive is offline'
 
     def execute(self, ctx):
         manager = ctx.window_manager
         opts = manager.rhythmscape
         sw = opts.ui_language == 'SW'
-        filename = opts.last_preview
+        exported = getattr(self,'exported',False)
+        filename = opts.last_export if exported else opts.last_preview
+        if exported and not filename:
+            self.report({'WARNING'}, 'Unda MP4 kwanza.' if sw else 'Export an MP4 first.')
+            return {'CANCELLED'}
         if not filename:
             self.report({'WARNING'}, 'Unda hakiki kwanza.' if sw else 'Make a preview first.')
             return {'CANCELLED'}
@@ -653,18 +664,24 @@ class CopyPreviewPath(bpy.types.Operator):
         except (OSError, RuntimeError, AttributeError, TypeError, ValueError):
             self.report({'WARNING'}, ('Imeshindikana kunakili. ' if sw else 'Could not copy. ')+filename)
             return {'CANCELLED'}
-        self.report({'INFO'}, 'Njia ya hakiki imenakiliwa.' if sw else 'Preview path copied.')
+        if exported:
+            self.report({'INFO'}, 'Njia ya MP4 imenakiliwa.' if sw else 'MP4 path copied.')
+        else:
+            self.report({'INFO'}, 'Njia ya hakiki imenakiliwa.' if sw else 'Preview path copied.')
         return {'FINISHED'}
 
 
 class PreviewFolder(bpy.types.Operator):
+    exported: bpy.props.BoolProperty(default=False, options={'SKIP_SAVE','HIDDEN'})
     bl_idname = 'rhythmscape.preview_folder'
     bl_label = 'Open last preview folder'
 
     def execute(self, ctx):
         opts = ctx.window_manager.rhythmscape
         try:
-            warning = open_preview_folder(opts.last_preview, opts.ui_language=='SW')
+            exported = getattr(self,'exported',False)
+            path = opts.last_export if exported else opts.last_preview
+            warning = open_preview_folder(path, opts.ui_language=='SW', exported=exported)
         except (OSError, RuntimeError, ValueError) as exc:
             self.report({'WARNING'},str(exc))
             return {'CANCELLED'}

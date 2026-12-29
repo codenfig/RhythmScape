@@ -163,6 +163,7 @@ with tempfile.TemporaryDirectory() as folder:
             assert time.monotonic()<deadline
             time.sleep(.02)
     recovered=root/'relative-recovered-006.mp4'
+    assert opts.last_export==str(recovered)
     assert recovered.read_bytes()==payload and str(recovered) in opts.result
     assert race.read_bytes()==b'late writer' and not Path(late['rs_output']).exists()
     assert direct.retained(second) and second_movie.read_bytes()==payload and not second_out.exists()
@@ -186,6 +187,7 @@ with tempfile.TemporaryDirectory() as folder:
             while direct.poll():
                 assert time.monotonic()<deadline
                 time.sleep(.02)
+        assert opts.last_export==str(second_out)
         assert word in opts.result and str(pending) in opts.result,opts.result
         assert direct.retained(scene) and pending.read_bytes()==payload
     used={rs.delivery.destination_key(root/f'relative-recovered-{i:03}.mp4') for i in range(1,1001)}

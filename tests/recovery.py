@@ -202,6 +202,8 @@ with tempfile.TemporaryDirectory() as tmp:
     assert all(paths[i].read_bytes()==saved[i] for i in retained)
     print('PASS scattered gaps, cached callback, duplicate write and cancellation')
     assert bpy.ops.rhythmscape.delivery(finish=True)=={'FINISHED'}
+    settings=bpy.context.window_manager.rhythmscape
+    assert settings.last_export==str(target) and str(target) in settings.result
     rgb=subprocess.check_output([d.ffmpeg(),'-v','error','-i',str(target),'-vf',
         'scale=2:2','-pix_fmt','rgb24','-f','rawvideo','-'])
     assert len(rgb)==360

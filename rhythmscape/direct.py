@@ -246,7 +246,7 @@ def _publish():
             movie.parent.rmdir()
         except OSError:
             pass
-    _job['opts'].result = _message('Saved ', 'Imehifadhiwa ') + str(out)
+    delivery.record_export(_job['opts'], out, _job['sw'])
 
 
 def _ready():

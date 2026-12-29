@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,105), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,106), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -138,6 +138,7 @@ class Settings(bpy.types.PropertyGroup):
     samples: EnumProperty(name="EEVEE samples",items=[(str(i),str(i),'') for i in (1,4,16,64)],default='4')
     output: StringProperty(name="MP4",subtype='FILE_PATH',default=os.path.expanduser("~/RhythmScape.mp4"))
     result: StringProperty()
+    last_export: StringProperty(options={'SKIP_SAVE','HIDDEN'})
     last_preview: StringProperty(options={'SKIP_SAVE','HIDDEN'})
 
 
@@ -518,7 +519,15 @@ class Panel(bpy.types.Panel):
         elif direct.busy():
             for line in textwrap.wrap(progress.wait_message(sw),width=max(18,int(ctx.region.width/8))):
                 ui.label(text=line)
-        elif o.result or o.last_preview:
+        elif o.result or o.last_preview or o.last_export:
+            if o.last_export:
+                box = ui.box()
+                box.label(text="MP4 ya mwisho iliyothibitishwa" if sw else "Last verified MP4", icon='FILE_MOVIE')
+                box.label(text=os.path.basename(o.last_export))
+                box.operator(studio.PreviewFolder.bl_idname, text="Fungua folda ya MP4" if sw else
+                             "Open MP4 folder", icon='FILE_FOLDER').exported=True
+                box.operator(studio.CopyPreviewPath.bl_idname, text="Nakili njia ya MP4" if sw else
+                             "Copy MP4 path", icon='COPYDOWN').exported=True
             if o.last_preview:
                 ui.operator(studio.PreviewFolder.bl_idname, text="Fungua folda ya hakiki ya mwisho" if sw else
                             "Open last preview folder", icon='FILE_FOLDER')

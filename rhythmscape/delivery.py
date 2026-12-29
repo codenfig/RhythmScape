@@ -241,6 +241,12 @@ def publish_movie(movie, out, stamp):
         raise OSError('Destination disappeared or changed')
 
 
+def record_export(opts, out, sw):
+    """Remember only confirmed publications, including numbered recoveries."""
+    opts.last_export = str(out)
+    opts.result = ('Imehifadhiwa ' if sw else 'Saved ') + str(out)
+
+
 def confirm_output(out, stamp, sw, cached):
     if matches_movie(out, stamp):
         return
@@ -509,7 +515,9 @@ class Delivery(progress.RequiresIdle, bpy.types.Operator):
                 if missing:
                     raise ValueError(f'Fremu {missing} hazipo au hazijakamilika. Endelea kuziunda kwanza.' if sw else f'{missing} frames missing or incomplete. Resume first.')
                 encode(s,folder,out,sw)
-                self.report({'INFO'}, ('Imehifadhiwa ' if sw else 'Saved ')+str(out))
+                opts = ctx.window_manager.rhythmscape
+                record_export(opts, out, sw)
+                self.report({'INFO'}, opts.result)
             elif missing:
                 self.report({'INFO'},f'Zimebaki fremu {missing}' if sw else f'{missing} frames remaining')
                 progress.start(s,missing,folder,gaps=gaps)
