@@ -20,7 +20,7 @@ THEMES = {
 def timed(path,sw=False):
     from .singing import lyric_lines, seconds
     rows=[]
-    for line,tags in lyric_lines(path,sw):
+    for line,tags,shift in lyric_lines(path,sw,with_shift=True):
         text=line
         for tag in reversed(tags):
             text=text[:tag.start()]+text[tag.end():]
@@ -31,7 +31,7 @@ def timed(path,sw=False):
             if elapsed>0:
                 duration=elapsed
         for start in starts:
-            rows.append((start,start+duration if duration else None,text.strip()))
+            rows.append((start+shift,start+duration+shift if duration else None,text.strip()))
     return rows
 
 def whisper_path():

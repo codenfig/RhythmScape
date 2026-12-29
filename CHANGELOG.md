@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.91 Commercial Beta
+
+- Apply signed LRC millisecond offsets to Story and mouth cues before trimming. Clip negative frames safely and report reversed word times and malformed offsets with line numbers in English and Swahili.
+
 ## 1.1.90 Commercial Beta
 
 - Replay enhanced LRC word offsets at each repeated line timestamp. Respect explicit phrase endings in Story. Test delayed words, repeated mouth movements and intro trims inside a word.

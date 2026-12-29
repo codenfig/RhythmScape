@@ -16,10 +16,20 @@ def guide_text(path, sw):
                          'Cannot read the guide. Check its path and permissions.') from exc
 
 
-def lyric_lines(path, sw=False):
+def lyric_lines(path, sw=False, *, with_shift=False):
     """Validate numeric timestamp tags while allowing metadata and plain text."""
     stamp=re.compile(r'[\[<](\d+):(\d+(?:\.\d+)?)[\]>]')
-    for number,line in enumerate(guide_text(path,sw).splitlines(),1):
+    lines=guide_text(path,sw).splitlines()
+    shift=0
+    for number,line in enumerate(lines,1):
+        if re.match(r'\s*\[\s*offset\s*:',line,re.I):
+            match=re.fullmatch(r'\s*\[\s*offset\s*:\s*([+-]?\d{1,9})\s*\]\s*',line,re.I)
+            if not match:
+                raise ValueError(f'LRC, mstari {number}. Tumia [offset:+250] kwa milisekunde.' if sw else
+                                 f'LRC line {number}. Use [offset:+250] in milliseconds.')
+            shift=-int(match[1])/1000
+    for number,line in enumerate(lines,1):
+        previous=None
         tags=[]
         for token in re.finditer(r'[\[<]\s*[+-]?\d+\s*:',line):
             tag=stamp.match(line,token.start())
@@ -27,19 +37,26 @@ def lyric_lines(path, sw=False):
                     or len(tag[1])>9 or float(tag[2])>=60):
                 raise ValueError(f'LRC, mstari {number}. Tumia [mm:ss.xx] au <mm:ss.xx>. Sekunde ziwe chini ya 60.'
                                  if sw else f'LRC line {number}. Use [mm:ss.xx] or <mm:ss.xx> with seconds below 60.')
+            if tag[0].startswith('<'):
+                if previous is not None and seconds(tag)<previous:
+                    raise ValueError(f'LRC, mstari {number}. Panga muda wa maneno kwa mpangilio wa kuanzia mapema.' if sw else
+                                     f'LRC line {number}. Word timestamps must be in chronological order.')
+                previous=seconds(tag)
+            else:
+                previous=None
             tags.append(tag)
         if tags:
-            yield line,tags
+            yield (line,tags,shift) if with_shift else (line,tags)
 
 
 def seconds(tag):
     return 60*int(tag[1])+float(tag[2])
 
 
-def word_frames(line,tags):
+def word_frames(line,tags,shift=0):
     """Replay a shared enhanced-LRC phrase relative to each line timestamp."""
     def frame(tag):
-        return 1+round(30*seconds(tag))
+        return 1+round(30*(seconds(tag)+shift))
 
     leading=0
     for tag in tags:
@@ -55,8 +72,7 @@ def word_frames(line,tags):
         for start in starts:
             for j,tag in enumerate(phrase):
                 at=start if j==0 else start+(frame(tag)-origin)
-                if at>=1:
-                    yield at,line[tag.end():phrase[j+1].start() if j+1<len(phrase) else None].strip()
+                yield at,line[tag.end():phrase[j+1].start() if j+1<len(phrase) else None].strip()
         return
     for j,tag in enumerate(tags):
         text=line[tag.end():tags[j+1].start() if j+1<len(tags) else None].strip()
@@ -67,8 +83,8 @@ def word_frames(line,tags):
 
 def timed(path,end,sw=False):
     by_frame={}
-    for line,tags in lyric_lines(path,sw):
-        for f,text in word_frames(line,tags):
+    for line,tags,shift in lyric_lines(path,sw,with_shift=True):
+        for f,text in word_frames(line,tags,shift):
             # A trailing enhanced-LRC stop must not erase a simultaneous word.
             if text or f not in by_frame:
                 by_frame[f]=text
@@ -83,7 +99,7 @@ def timed(path,end,sw=False):
         units=re.findall(r'[aeiou]+|[bmp]+|[^aeioubmp\W\d_]+|\s+',text.lower())
         if not units:continue
         stop=min(stop,f+max(21,len(units)*7))
-        for frame in range(f,stop):
+        for frame in range(max(1,f),stop):
             unit=units[int((frame-f)*len(units)/(stop-f))][0]
             jaw[frame]=.04 if unit in 'bmp ' else 1 if unit=='a' else .73 if unit in 'oeu' else .49 if unit=='i' else .34
             lips[frame]=.93 if unit in 'ou' else -.43 if unit in 'ie' else 0

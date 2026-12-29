@@ -144,3 +144,24 @@ with tempfile.TemporaryDirectory() as folder:
     jaw,lips=singing.timed(guide,120)
     assert jaw[61]==1 and lips[76]>.9 and not jaw[91:].any()
 print('PASS repeated enhanced LRC, explicit stops, delayed first words and mid-word trims')
+
+with tempfile.TemporaryDirectory() as folder:
+    guide=Path(folder)/'offset.lrc'
+    phrase='[00:01][00:03]<00:01>a<00:01.50>u<00:02>\n'
+    for value,shift in [('+500',-15),('-500',15),('0',0)]:
+        guide.write_text(phrase+f'[OFFSET:{value}]\n')
+        jaw,lips=singing.timed(guide,150)
+        rows=director.timed(guide)
+        for index,frame in enumerate((31+shift,91+shift)):
+            assert rows[index][:2]==((frame-1)/30,(frame+29)/30)
+            assert jaw[frame]==1 and lips[frame+15]>.9 and not jaw[frame+30]
+    guide.write_text('[offset:+1250]\n'+phrase)
+    jaw,lips=singing.timed(guide,150)
+    assert jaw[1]==1 and lips[12]>.9 and not jaw[-1] and not jaw[0]
+    assert director.plan(director.timed(guide),0,150,[],[])['sections'][0][0]==1
+    for sw in (False,True):
+        for bad in ('[offset:abc]', '[offset:1.2]', '[00:01]<00:02>a<00:01>u'):
+            guide.write_text(phrase+bad)
+            for fn in (lambda:director.timed(guide,sw),lambda:singing.timed(guide,150,sw)):
+                reject(fn,'mstari 2' if sw else 'line 2')
+print('PASS signed global offsets, pre-roll clipping and bilingual reversed word errors')
