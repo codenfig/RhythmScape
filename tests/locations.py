@@ -15,7 +15,12 @@ with tempfile.TemporaryDirectory() as folder:
     base.mkdir()
     bpy.ops.wm.save_as_mainfile(filepath=str(base/'locations.blend'))
     song=Path(folder)/'tone.wav'
-    subprocess.check_call(['ffmpeg','-v','error','-f','lavfi','-i','sine=duration=4',str(song)])
+    import wave
+    import numpy as np
+    signal=np.random.default_rng(21).integers(-6000,6000,4*48000,dtype='<i2')
+    with wave.open(str(song),'wb') as audio_file:
+        audio_file.setparams((1,2,48000,0,'NONE',''))
+        audio_file.writeframes(signal.tobytes())
     scenes=[]
     for world,color in [('STAG',(1,0,0,1)),('CRATER',(0,0,1,1))]:
         opts.world=world
@@ -118,6 +123,15 @@ with tempfile.TemporaryDirectory() as folder:
         audio=subprocess.check_output(['ffmpeg','-v','error','-i',str(movie),'-ar','8000',
                                        '-ac','1','-f','s16le','-'])
         assert len(audio)>=len(expected)*520 and all(any(audio[i:i+320]) for i in range(0,len(expected)*500,320))
+        decoded=np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-i',str(movie),
+            '-ar','48000','-ac','1','-f','f32le','-']),dtype='<f4')
+        for sample in (12000,66000):
+            origin=sample+(16000 if offline else 0)
+            reference=signal[origin:origin+4096].astype(float)
+            window=decoded[sample-2000:sample+6096]
+            lag=int(np.argmax(np.correlate(window,reference,'valid')))-2000
+            print('Measured preview lag',offline,sample,lag,flush=True)
+            assert abs(lag)<=2,lag
         movie.unlink()
     check_transition('G'*10+'R'*10+'B'*10+'R'*10+'B'*10+'R'*10,False)
     opening.rename(base/'offline.mp4')
@@ -125,7 +139,23 @@ with tempfile.TemporaryDirectory() as folder:
     try:rs.studio.check_movies(shifted)
     except ValueError as exc:assert 'Restore' in str(exc)
     else:raise AssertionError('Full export must still require the opening')
-    (base/'offline.mp4').rename(opening)
+    original=base/'offline.mp4'
+    opening.write_bytes(original.read_bytes()[:32])
+    check_transition('R'*10+'B'*10+'R'*10+'B'*10+'R'*10,True)
+    overlay=base/'overlay.mp4'
+    overlay.write_bytes(original.read_bytes())
+    extra=locations.strips(shifted).new_movie('Overlay',str(overlay),4,1)
+    overlay.unlink()
+    before=set(bpy.data.scenes)
+    for sw in (False,True):
+        notices=[]
+        try:locations.preview_transition(shifted,opts,sw,notices)
+        except ValueError as exc:
+            assert 'overlay.mp4' in str(exc) and ('Rejesha' if sw else 'Restore') in str(exc),exc
+        else:raise AssertionError('Opening fallback hid a missing overlay')
+        assert not notices and set(bpy.data.scenes)==before
+    locations.strips(shifted).remove(extra)
+    original.replace(opening)
     rs.studio.check_movies(shifted)
     print('PASS decoded intro across location cuts, warned preview fallback and strict export')
     shifted.frame_set(1)
@@ -294,5 +324,5 @@ with tempfile.TemporaryDirectory() as folder:
     assert colors=='RRRRRBBBBBRRRRR',colors
     audio=decode('-ar','8000','-ac','1','-f','s16le')
     assert len(audio)>=7900 and all(any(audio[i:i+320]) for i in range(0,7680,320))
-    print('PASS portrait cuts, return and continuous test tone')
+    print('PASS portrait cuts, return and continuous test signal')
 rs.unregister()

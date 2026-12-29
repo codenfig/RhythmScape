@@ -249,6 +249,7 @@ def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified
     first = scene.frame_start if start is None else start
     end = scene.frame_end + 1 if stop is None else stop
     checked = {}
+    missing_opening = None
     for strip, begin, limit in _active_strips(scene.sequence_editor, first, end, bounds=True):
         if strip.type != 'MOVIE':
             continue
@@ -277,8 +278,13 @@ def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified
             continue
         message = ('Video haipatikani au haisomeki. Rejesha faili au uunganishe tena kwenye Sequencer' if sw else
                    'Video unavailable or unreadable. Restore the file or relink it in the Sequencer')
-        error = MissingOpening if strip.name == 'Opening flight' else ValueError
-        raise error(f'{message} — {source}')
+        if strip.name == 'Opening flight':
+            # An optional intro must never hide a second missing movie.
+            missing_opening = MissingOpening(f'{message} — {source}')
+            continue
+        raise ValueError(f'{message} — {source}')
+    if missing_opening is not None:
+        raise missing_opening
 
 
 def audio_through(editor, start, stop):

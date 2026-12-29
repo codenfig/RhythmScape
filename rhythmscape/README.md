@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.99 Commercial Beta
+# RhythmScape Studio 1.1.100 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -396,3 +396,5 @@ Choose Preview nearest switch in Change location to render up to two seconds aro
 The Switch label shows the closest change and the inclusive preview frame range. Equal distances select the earlier change. The intro boundary itself is excluded, although the preview can include intro footage. Near the end the preview stops at the final master frame.
 
 If the Opening flight movie is unavailable, Preview nearest switch can start at the first concert frame and keep the predicted end. The warning gives the actual start and missing path. Restore or relink the opening in the Sequencer before full export. The original timeline stays intact.
+
+When an intro and another active movie are both unavailable, restore the other movie first. Transition preview skips only the opening. It checks overlapping movies even within the opening frames.

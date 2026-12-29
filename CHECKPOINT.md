@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.100 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Decoded 48 kHz synthetic signal had zero measured lag at samples 12000 and 66000 with opening present, missing and truncated. Verified overlapping offline overlay rejection. Next test muted and nested movie overlays and review setup diagnostics for slow media probes. Physical Intel Mac, Blender 4.5 EEVEE, live sidebar, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
+
 1.1.99 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Decoded synthetic opening and location cuts across 60 frames, then 50 frames after moving the opening offline. Verified Swahili warning, audio continuity and strict media checks before and after restoration. Next test truncated opening fallback, overlapping non-intro movie failures and audio alignment by sample position. Physical Intel Mac, Blender 4.5 EEVEE, live sidebar, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
 
 1.1.98 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Verified tied switches, intro boundary exclusion and bilingual preview labels. Late transition predicted frames 81–120 and produced 40 diagnostic frames. Next verify a decoded transition spanning actual intro footage and missing intro recovery. Physical Intel Mac, Blender 4.5 EEVEE, live sidebar, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.

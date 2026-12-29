@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.100 Commercial Beta
+
+- Block intro fallback when other active movie footage is unavailable. Test damaged and missing openings, bilingual overlay diagnostics and decoded audio alignment against a deterministic 48 kHz test signal.
+
 ## 1.1.99 Commercial Beta
 
 - Allow the nearest-switch preview to omit unavailable opening footage with a warning. Keep the target end, recheck remaining media and preserve strict full export checks.
