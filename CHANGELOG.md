@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.87 Commercial Beta
+
+- Compare symbolic links when reserving scene and recovery destinations. Skip invalid Whisper candidates and explain launch failures in English and Swahili.
+
 ## 1.1.86 Commercial Beta
 
 - Skip directories and non-executable FFmpeg fallbacks. Preserve PATH priority and executable symlinks. Report denied permissions in English and Swahili while retaining native checks for packed previews.

@@ -343,3 +343,23 @@ with tempfile.TemporaryDirectory() as tmp:
         else:
             raise AssertionError('directory accepted as FFmpeg')
 print('PASS FFmpeg PATH priority, symlink, directory and denied fallback')
+
+from rhythmscape import director
+with tempfile.TemporaryDirectory() as tmp, patch.object(Path,'home',return_value=Path(tmp)):
+    local=Path(tmp)/'.local/bin/whisper'
+    local.parent.mkdir(parents=True)
+    local.touch(mode=0o755)
+    local.chmod(0o755)
+    with patch.object(director.shutil,'which',return_value=tmp):
+        assert director.whisper_path()==str(local)
+    alias=Path(tmp)/'whisper'
+    alias.symlink_to(local)
+    with patch.dict(os.environ,PATH=tmp):
+        assert director.whisper_path()==str(alias)
+        for lang,msg in [('SW','haikuanza'),('EN','Cannot launch')]:
+            opts=SimpleNamespace(script_file='',lyrics='',vocals='',language='auto',ui_language=lang)
+            with patch.object(subprocess,'run',side_effect=FileNotFoundError()):
+                try:director.source(opts,'input.wav')
+                except ValueError as exc:assert msg in str(exc)
+                else:raise AssertionError('Missing Whisper executable accepted')
+print('PASS Whisper fallback, executable alias and launch failure')

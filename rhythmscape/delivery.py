@@ -416,14 +416,19 @@ def encode(scene, folder, out, sw=False):
     confirm_output(out, stamp, sw, cached=True)
 
 
+def destination_key(path):
+    """Compare aliases without changing where Blender writes."""
+    return os.path.realpath(path).casefold()
+
+
 def shared_destination(scene):
-    key = str(output_path(scene)).casefold()
+    key = destination_key(output_path(scene))
     return any(other != scene and isinstance(other.get('rs_output'), str)
-               and str(output_path(other)).casefold() == key for other in bpy.data.scenes)
+               and destination_key(output_path(other)) == key for other in bpy.data.scenes)
 
 
 def reserved_outputs():
-    return {str(output_path(other)).casefold() for other in bpy.data.scenes
+    return {destination_key(output_path(other)) for other in bpy.data.scenes
             if isinstance(other.get('rs_output'), str)}
 
 
@@ -436,7 +441,7 @@ def separate_destination(scene, sw=False):
     used = reserved_outputs()
     for number in range(1, 10000):
         out = old.with_name(f'{old.stem}-copy-{number:03}.mp4')
-        if str(out).casefold() not in used and not os.path.lexists(out):
+        if destination_key(out) not in used and not os.path.lexists(out):
             break
     else:
         raise ValueError('Hakuna jina la bure.' if sw else 'No free copy filename.')

@@ -34,10 +34,10 @@ def _check_retained(item, scene, sw):
 
 def _numbered_outputs(original):
     used = delivery.reserved_outputs()
-    used.update(str(record['out']).casefold() for record in _retained.values())
+    used.update(delivery.destination_key(record['out']) for record in _retained.values())
     for index in range(1, 1001):
         candidate = original.with_name(f'{original.stem}-recovered-{index:03}.mp4')
-        if str(candidate).casefold() not in used and not os.path.lexists(candidate):
+        if delivery.destination_key(candidate) not in used and not os.path.lexists(candidate):
             yield candidate
 
 

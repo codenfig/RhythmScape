@@ -30,23 +30,29 @@ def timed(path,sw=False):
     return rows
 
 def whisper_path():
-    return shutil.which('whisper') or next((str(p) for p in (
-        Path.home()/'.local/bin/whisper',Path('/opt/homebrew/bin/whisper'),Path('/usr/local/bin/whisper')
-    ) if os.access(p,os.X_OK)),None)
+    candidates = (shutil.which('whisper'), Path.home()/'.local/bin/whisper',
+                  '/opt/homebrew/bin/whisper', '/usr/local/bin/whisper')
+    return next((str(p) for p in candidates if p and os.path.isfile(p)
+                 and os.access(p, os.X_OK)), None)
 
 
 def source(opts,path):
     import bpy
     if opts.script_file or opts.lyrics.lower().endswith('.lrc'):
         return timed(bpy.path.abspath(opts.script_file or opts.lyrics),getattr(opts,'ui_language','EN')=='SW')
+    sw = getattr(opts,'ui_language','EN') == 'SW'
     exe=whisper_path()
-    if not exe:raise ValueError('Story needs timed .lrc lyrics or the local OpenAI Whisper CLI. Use Performance for audio only.')
+    if not exe:raise ValueError('Tumia faili ya LRC yenye muda au sakinisha Whisper. Kwa sauti pekee, chagua Performance.' if sw else 'Story needs timed .lrc lyrics or the local OpenAI Whisper CLI. Use Performance for audio only.')
     with tempfile.TemporaryDirectory() as folder:
         audio=bpy.path.abspath(opts.vocals) if opts.vocals else path
         args=[exe,audio,'--model','small','--output_dir',folder,'--output_format','json','--fp16','False']
         if opts.language!='auto':args.extend(['--language',opts.language])
-        result=subprocess.run(args,capture_output=True)
-        if result.returncode:raise ValueError('Local Whisper failed. Check FFmpeg and the small model, or choose an LRC file.')
+        try:
+            result=subprocess.run(args,capture_output=True)
+        except OSError as exc:
+            raise ValueError('Whisper haikuanza. Kagua usakinishaji au tumia LRC.' if sw else
+                             'Cannot launch Whisper. Check the installation or use LRC.') from exc
+        if result.returncode:raise ValueError('Whisper imeshindwa. Kagua FFmpeg na modeli ya small au tumia LRC.' if sw else 'Local Whisper failed. Check FFmpeg and the small model, or choose an LRC file.')
         data=json.loads((Path(folder)/(Path(audio).stem+'.json')).read_text())
         return [(r['start'],r['end'],r['text']) for r in data['segments']]
 

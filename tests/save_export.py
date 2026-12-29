@@ -138,7 +138,12 @@ with tempfile.TemporaryDirectory() as folder:
     second['rs_id']='other-job'
     second_movie=root/'other-pending.mp4'
     second_movie.write_bytes(payload)
-    second_out=root/'relative-recovered-003.mp4'
+    alias=root/'linked-output'
+    alias.symlink_to(root,target_is_directory=True)
+    second['rs_output']=str(alias/relocated.name/out.name)
+    assert rs.delivery.shared_destination(scene)
+    del second['rs_output']
+    second_out=alias/'relative-recovered-003.mp4'
     direct._retained[second.session_uid]=dict(id=second['rs_id'],frames=30,out=second_out,
                                               movie=second_movie,stamp=second_movie.stat())
     with patch.object(direct,'bpy',stub):
@@ -183,7 +188,7 @@ with tempfile.TemporaryDirectory() as folder:
                 time.sleep(.02)
         assert word in opts.result and str(pending) in opts.result,opts.result
         assert direct.retained(scene) and pending.read_bytes()==payload
-    used={str(root/f'relative-recovered-{i:03}.mp4').casefold() for i in range(1,1001)}
+    used={rs.delivery.destination_key(root/f'relative-recovered-{i:03}.mp4') for i in range(1,1001)}
     with patch.object(rs.delivery,'reserved_outputs',return_value=used):
         try:direct.retry(scene,opts,numbered=True)
         except ValueError as exc:assert 'Hakuna jina' in str(exc)

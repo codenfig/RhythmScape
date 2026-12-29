@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.87 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Save As, linked folders, retained outputs and simulated Whisper launch failures covered. Next validate malformed Whisper JSON, missing segments and invalid timing with bilingual recovery advice. Physical Intel Mac, 4.5 EEVEE, real transcription and songs, live UI, 35 rights reviews and LICENSE and NOTICE.md remain open.
+
 1.1.86 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. PATH priority, executable links, denied access, directory skipping and native packed preview fallback tested. Next check Whisper discovery and stale PATH entries, then test export destination aliases. Physical Intel Mac, Blender 4.5 EEVEE, live UI and real-song evaluation remain open. All 35 hashes match, 35 rights reviews and LICENSE and NOTICE.md outstanding.
 
 1.1.85 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Tested simulated Intel Mac launch errors, publication denial and 1000 reserved names before and during retry with real FFmpeg verification. Next review FFmpeg discovery when PATH and Mac installation candidates conflict, test non-executable files and directories. Symlink aliases, live UI, physical drive interruption, Blender 4.5 EEVEE, Intel Mac, real songs, 35 asset reviews, LICENSE and NOTICE.md remain open.
