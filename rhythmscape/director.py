@@ -90,18 +90,19 @@ def transcript(path, sw=False):
 
 
 def plan(rows,offset,end,grid,energy,sw=False):
+    from .singing import lyric_tick
     # Match mouth animation at 30 fps, keeping empty boundaries for breaks.
     by_frame={}
     for row in rows:
-        frame=round(row[0]*30)
+        frame=lyric_tick(row[0])
         if row[2].strip() or frame not in by_frame:
             by_frame[frame]=row
     rows=[by_frame[key] for key in sorted(by_frame)]
     cleaned=[]
     for i,(start,stop,text) in enumerate(rows):
-        a=1+round(start*30)-offset
+        a=1+lyric_tick(start)-offset
         next_time=rows[i+1][0] if i+1<len(rows) else (stop if stop is not None else start+8)
-        b=1+round(min(next_time,stop if stop is not None else start+9)*30)-offset
+        b=1+lyric_tick(min(next_time,stop if stop is not None else start+9))-offset
         words=re.findall(r"[^\W\d_]+",text.lower())
         if not words or a>end or b<=max(1,a):continue
         scores={k:len(set(words).intersection(row[4].split())) for k,row in THEMES.items()}

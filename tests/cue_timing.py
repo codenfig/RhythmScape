@@ -165,3 +165,14 @@ with tempfile.TemporaryDirectory() as folder:
             for fn in (lambda:director.timed(guide,sw),lambda:singing.timed(guide,150,sw)):
                 reject(fn,'mstari 2' if sw else 'line 2')
 print('PASS signed global offsets, pre-roll clipping and bilingual reversed word errors')
+
+with tempfile.TemporaryDirectory() as folder:
+    guide=Path(folder)/'fractional.lrc'
+    guide.write_text('[00:00.014][00:02.020]<00:00.020>a<00:00.53>u<00:00.63>\n')
+    jaw,lips=singing.timed(guide,150)
+    # The repeated word begins at 2.026 s and ends at 2.636 s.
+    assert jaw[62]==1 and lips[77]==.93 and not jaw[80]
+    plan=director.plan(director.timed(guide),0,150,[],[])
+    assert plan['sections'][-1]==(80,'Instrumental','Break'),plan
+    assert singing.lyric_tick(.05+.1)==singing.lyric_tick(.15)==4
+print('PASS single rounding for fractional repeats and decimal half-frame ties')

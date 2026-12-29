@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.92 Commercial Beta
+
+- Round repeated word times after combining the full offset. Stabilize half-frame ties across lip-sync and Story. Test a shifted lyric action and a beat-aligned change between two Blender environments.
+
 ## 1.1.91 Commercial Beta
 
 - Apply signed LRC millisecond offsets to Story and mouth cues before trimming. Clip negative frames safely and report reversed word times and malformed offsets with line numbers in English and Swahili.

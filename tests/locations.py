@@ -39,6 +39,18 @@ with tempfile.TemporaryDirectory() as folder:
     raw=song.read_bytes()
     beats=list(range(1,121,15))
     assert key==locations.sync_key(raw,0,beats)
+    from rhythmscape import director
+    guide=Path(folder)/'story.lrc'
+    guide.write_text('[offset:+500]\n[00:00.50]mvua\n[00:02.61]safari\n')
+    story=director.plan(director.timed(guide),0,120,beats,[])
+    assert story['sections'][1][0]==64 and story['shots'][1][0]==61,story
+    master['storyboard']=json.dumps(story)
+    mapped=locations.assemble(master,themes={'Journey':b.name})
+    cut=locations.strips(mapped)['Location 2']
+    assert cut.scene==b and cut.frame_final_start==61
+    bpy.data.scenes.remove(mapped)
+    del master['storyboard']
+    print('PASS shifted lyrics, exact action timing and beat-aligned location change')
     count=len(bpy.data.scenes)
     for payload,offset,grid in [(raw+b'x',0,beats),(raw,1,beats),(raw,0,beats[:-1])]:
         b['rs_sync']=locations.sync_key(payload,offset,grid)

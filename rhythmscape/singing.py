@@ -53,10 +53,15 @@ def seconds(tag):
     return 60*int(tag[1])+float(tag[2])
 
 
+def lyric_tick(time):
+    """Round once at 30 fps, stabilizing decimal half-frame ties."""
+    return round(round(time*30, 9))
+
+
 def word_frames(line,tags,shift=0):
     """Replay a shared enhanced-LRC phrase relative to each line timestamp."""
     def frame(tag):
-        return 1+round(30*(seconds(tag)+shift))
+        return 1+lyric_tick(seconds(tag)+shift)
 
     leading=0
     for tag in tags:
@@ -67,11 +72,12 @@ def word_frames(line,tags,shift=0):
         leading+=1
     if leading>1 and all(t[0].startswith('<') for t in tags[leading:]):
         phrase=tags[leading-1:]
-        origin=frame(tags[0])
-        starts=dict.fromkeys(frame(t) for t in tags[:leading])
+        origin=seconds(tags[0])
+        starts=dict.fromkeys(seconds(t) for t in tags[:leading])
         for start in starts:
             for j,tag in enumerate(phrase):
-                at=start if j==0 else start+(frame(tag)-origin)
+                elapsed=0 if j==0 else seconds(tag)-origin
+                at=1+lyric_tick(start+elapsed+shift)
                 yield at,line[tag.end():phrase[j+1].start() if j+1<len(phrase) else None].strip()
         return
     for j,tag in enumerate(tags):
