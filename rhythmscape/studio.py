@@ -231,8 +231,11 @@ def _movie_readable(source, frames=1):
              '-i', str(source), '-map', '0:V:0', '-frames:v', str(frames), '-vsync', '0', '-vf', 'scale=2:2',
              '-pix_fmt', 'gray', '-threads', '1', '-f', 'rawvideo', 'pipe:1'],
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=10)
-    except (OSError, subprocess.TimeoutExpired):
-        # An unavailable or slow probe is inconclusive. Let Blender try the file.
+    except subprocess.TimeoutExpired:
+        # Distinguish an inconclusive probe from a confirmed decode failure.
+        return None
+    except OSError:
+        # Preserve Blender-only playback when the CLI cannot launch.
         return True
     return result.returncode == 0 and len(result.stdout) == 4 * frames
 
@@ -241,7 +244,7 @@ class MissingOpening(ValueError):
     """An unavailable generated opening, distinct from other strip failures."""
 
 
-def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified=None):
+def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified=None, notices=None):
     """Check unmuted movie sources needed by the requested frame range."""
     from bpy import path as paths
     if not scene.sequence_editor or not scene.render.use_sequencer:
@@ -274,7 +277,14 @@ def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified
         key = (source, frames)
         if key not in checked:
             checked[key] = _movie_readable(source, frames)
-        if checked[key]:
+            if checked[key] is None:
+                warning = (f'Ukaguzi wa {source.name} ulizidi sekunde 10. Blender itajaribu kusoma video.' if sw else
+                           f'Checking {source.name} took over 10 seconds. Blender will try to read the video.')
+                if notices is None:
+                    print('RhythmScape', warning, flush=True)
+                elif warning not in notices:
+                    notices.append(warning)
+        if checked[key] is None or checked[key]:
             continue
         message = ('Video haipatikani au haisomeki. Rejesha faili au uunganishe tena kwenye Sequencer' if sw else
                    'Video unavailable or unreadable. Restore the file or relink it in the Sequencer')
@@ -435,13 +445,13 @@ def preview(source, sw=False, *, notices=None, around=False, concert_start=None)
         draft.frame_end=last
         draft.frame_step=1
         try:
-            check_movies(source, sw, start=start, stop=draft.frame_end+1)
+            check_movies(source, sw, start=start, stop=draft.frame_end+1, notices=notices)
         except MissingOpening as exc:
             # Only a transition preview may omit unavailable intro pre-roll.
             # Keep the original end so no additional footage is required.
             if notices is None or concert_start is None or not start < concert_start <= source.frame_current:
                 raise
-            check_movies(source, sw, start=concert_start, stop=draft.frame_end+1)
+            check_movies(source, sw, start=concert_start, stop=draft.frame_end+1, notices=notices)
             start = draft.frame_start = concert_start
             notices.append((f'Hakiki imeanza fremu {start} bila utangulizi. ' if sw else
                             f'Preview starts at frame {start} without the intro. ') + str(exc))

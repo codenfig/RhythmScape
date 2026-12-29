@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.101 Commercial Beta
+
+- Report slow FFmpeg movie probes in English and Swahili. Preserve Blender playback on timeout. Test nested movie overlays, mute controls and clip boundaries.
+
 ## 1.1.100 Commercial Beta
 
 - Block intro fallback when other active movie footage is unavailable. Test damaged and missing openings, bilingual overlay diagnostics and decoded audio alignment against a deterministic 48 kHz test signal.

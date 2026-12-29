@@ -327,4 +327,9 @@ with tempfile.TemporaryDirectory() as tmp:
     with patch.object(subprocess,'run',side_effect=subprocess.TimeoutExpired('ffmpeg',10)) as probe:
         rs.studio.check_movies(master,start=1)
         assert probe.called
+        for sw,phrase in [(False,'10 seconds'),(True,'sekunde 10')]:
+            notices=[]
+            for repeat in range(2):
+                rs.studio.check_movies(master,sw,start=1,notices=notices)
+            assert len(notices)==1 and source.name in notices[0] and phrase in notices[0],notices
     print('PASS damaged tail, early range, complete cache, no CLI and timeout')

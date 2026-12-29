@@ -154,7 +154,24 @@ with tempfile.TemporaryDirectory() as folder:
             assert 'overlay.mp4' in str(exc) and ('Rejesha' if sw else 'Restore') in str(exc),exc
         else:raise AssertionError('Opening fallback hid a missing overlay')
         assert not notices and set(bpy.data.scenes)==before
-    locations.strips(shifted).remove(extra)
+    group=locations.strips(shifted).new_meta('Overlay group',5,1)
+    extra.move_to_meta(group)
+    outer=locations.strips(shifted).new_meta('Outer group',6,1)
+    group.move_to_meta(outer)
+    def expected_missing(filename):
+        try:rs.studio.check_movies(shifted)
+        except ValueError as exc:assert filename in str(exc),exc
+        else:raise AssertionError('Expected missing movie')
+    expected_missing('overlay.mp4')
+    for item in (extra,group,outer,group.channels[extra.channel],
+                 outer.channels[group.channel],shifted.sequence_editor.channels[outer.channel]):
+        item.mute=True
+        expected_missing('intro.mp4')
+        item.mute=False
+        expected_missing('overlay.mp4')
+    rs.studio.check_movies(shifted,start=11)
+    locations.strips(shifted).remove(outer)
+    print('PASS nested overlay, parent mute, channel mute and exclusive range end')
     original.replace(opening)
     rs.studio.check_movies(shifted)
     print('PASS decoded intro across location cuts, warned preview fallback and strict export')
