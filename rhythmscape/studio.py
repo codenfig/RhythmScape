@@ -622,11 +622,39 @@ def open_preview_folder(filename, sw=False):
     if not movie.is_absolute() or not folder.is_dir():
         raise ValueError((f'Folda haipatikani. Unganisha diski au unda hakiki mpya. {folder}' if sw else
                           f'Folder unavailable. Reconnect the drive or make a new preview. {folder}'))
-    if 'FINISHED' not in bpy.ops.wm.path_open(filepath=str(folder)):
-        raise ValueError(f'Imeshindikana kufungua {folder}' if sw else f'Cannot open {folder}')
+    try:
+        if 'FINISHED' not in bpy.ops.wm.path_open(filepath=str(folder)):
+            raise RuntimeError('Folder launch cancelled')
+    except (OSError, RuntimeError) as exc:
+        raise ValueError(f'Imeshindikana kufungua folda. Tumia Nakili njia ya hakiki. {folder}' if sw else
+                         f'Cannot open folder. Use Copy preview path. {folder}') from exc
     if not movie.is_file():
         return (f'Faili ya hakiki haipo tena. {movie.name}' if sw else
                 f'Preview file is no longer in this folder. {movie.name}')
+
+
+class CopyPreviewPath(bpy.types.Operator):
+    bl_idname = 'rhythmscape.copy_preview_path'
+    bl_label = 'Copy preview path'
+    bl_description = 'Copy the last successful preview filename and folder, even if the drive is offline'
+
+    def execute(self, ctx):
+        manager = ctx.window_manager
+        opts = manager.rhythmscape
+        sw = opts.ui_language == 'SW'
+        filename = opts.last_preview
+        if not filename:
+            self.report({'WARNING'}, 'Unda hakiki kwanza.' if sw else 'Make a preview first.')
+            return {'CANCELLED'}
+        try:
+            manager.clipboard = filename
+            if manager.clipboard != filename:
+                raise RuntimeError('Clipboard unavailable')
+        except (OSError, RuntimeError, AttributeError, TypeError, ValueError):
+            self.report({'WARNING'}, ('Imeshindikana kunakili. ' if sw else 'Could not copy. ')+filename)
+            return {'CANCELLED'}
+        self.report({'INFO'}, 'Njia ya hakiki imenakiliwa.' if sw else 'Preview path copied.')
+        return {'FINISHED'}
 
 
 class PreviewFolder(bpy.types.Operator):

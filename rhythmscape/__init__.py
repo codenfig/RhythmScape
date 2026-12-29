@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,104), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,105), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -522,6 +522,8 @@ class Panel(bpy.types.Panel):
             if o.last_preview:
                 ui.operator(studio.PreviewFolder.bl_idname, text="Fungua folda ya hakiki ya mwisho" if sw else
                             "Open last preview folder", icon='FILE_FOLDER')
+                ui.operator(studio.CopyPreviewPath.bl_idname, text="Nakili njia ya hakiki" if sw else
+                            "Copy preview path", icon='COPYDOWN')
             for paragraph in o.result.splitlines():
                 for line in textwrap.wrap(paragraph,width=max(18,int(ctx.region.width/8))):
                     ui.label(text=line)
@@ -649,7 +651,7 @@ class Panel(bpy.types.Panel):
                 box.operator(delivery.Delivery.bl_idname,text=tr('New cache after edits')).fresh=True
 
 
-classes = (Settings,direct.Retry,direct.ForgetRecovery,JumpLocation,ChangeLocation,ChooseTemplate,Analyze,Export,Build,delivery.Delivery,studio.CheckSetup,studio.NextCue,studio.PreviewFolder,studio.Preview,Panel)
+classes = (Settings,direct.Retry,direct.ForgetRecovery,JumpLocation,ChangeLocation,ChooseTemplate,Analyze,Export,Build,delivery.Delivery,studio.CheckSetup,studio.NextCue,studio.PreviewFolder,studio.CopyPreviewPath,studio.Preview,Panel)
 def register():
     global _thumbs
     if BUNDLED and not bpy.app.background:

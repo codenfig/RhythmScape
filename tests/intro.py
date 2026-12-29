@@ -92,6 +92,32 @@ with tempfile.TemporaryDirectory() as tmp:
             else:raise AssertionError('Moved folder opened')
             assert len(launches)==2
             renamed.rmdir()
+        messages=[]
+        reporter=SimpleNamespace(report=lambda level,msg:messages.append((level,msg)))
+        manager=SimpleNamespace(rhythmscape=opts,clipboard='unchanged')
+        context=SimpleNamespace(window_manager=manager)
+        for failure in ({'CANCELLED'},OSError('file manager'),RuntimeError('launcher')):
+            def unavailable(filepath):
+                if isinstance(failure,Exception):raise failure
+                return failure
+            with patch.object(rs.studio,'bpy',SimpleNamespace(ops=SimpleNamespace(wm=SimpleNamespace(path_open=unavailable)))):
+                assert rs.studio.PreviewFolder.execute(reporter,context)=={'CANCELLED'}
+            assert ('Nakili njia' if lang=='SW' else 'Copy preview path') in messages[-1][1]
+            assert manager.clipboard=='unchanged' and opts.last_preview==str(output)
+        prior=opts.result
+        opts.last_preview=str(folder/'Muziki na café'/'clip 01.mp4')
+        assert rs.studio.CopyPreviewPath.execute(reporter,context)=={'FINISHED'}
+        assert manager.clipboard==opts.last_preview and opts.result==prior
+        assert ('imenakiliwa' if lang=='SW' else 'copied') in messages[-1][1]
+        class Blocked:
+            rhythmscape=opts
+            clipboard=property(lambda self:'')
+        assert rs.studio.CopyPreviewPath.execute(reporter,SimpleNamespace(window_manager=Blocked()))=={'CANCELLED'}
+        assert opts.last_preview in messages[-1][1]
+        opts.last_preview=''
+        assert rs.studio.CopyPreviewPath.execute(reporter,context)=={'CANCELLED'}
+        assert manager.clipboard.endswith('clip 01.mp4')
+        opts.last_preview=str(output)
     seq.remove(overlay)
     seq.remove(duplicate)
     opts.ui_language='EN'

@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.105 Commercial Beta
+
+- Add Copy preview path in English and Swahili. Suggest it when the OS folder launcher fails. Leave the clipboard unchanged until the user chooses Copy.
+
 ## 1.1.104 Commercial Beta
 
 - Retain the last successful preview shortcut after failed renders. Check the folder on click, distinguish missing files and folders in both languages and clear the shortcut on project load.
