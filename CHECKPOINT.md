@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.90 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback after correcting the repeated phrase reference time. Synthetic enhanced LRC and silent audio verified matching mouth frames and mid-word trim. Next check reversed word tags and LRC offset metadata in Story and singing. Physical Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
+
 1.1.89 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback after restoring intro-only guide warnings. Tested duplicate frames, overlaps and clip limits. Next test repeated enhanced LRC tags and word offsets with intro trim. Physical Intel Mac, Blender 4.5 EEVEE, real songs, live UI, 35 rights reviews and LICENSE and NOTICE.md remain open.
 
 1.1.88 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Simulated Whisper missing, corrupt, empty and invalid segments tested in both languages. Final explicit duration and LRC fallback tested. Next test overlapping and duplicate timestamps across Story and mouth cues, and verify bilingual handling of lyrics outside the clip. Physical Intel Mac, 4.5 EEVEE, live UI, real transcription and songs, 35 rights reviews and LICENSE and NOTICE.md remain open.

@@ -123,3 +123,24 @@ with tempfile.TemporaryDirectory() as folder:
     mouth.write_text(json.dumps(dict(mouthCues=[dict(start=0,end=1.1,value='D')])))
     assert cues(None,mouth,90,30)[0][0]>.9
 print('PASS duplicate LRC frames, overlapping Story segments and trimmed guide boundaries')
+
+with tempfile.TemporaryDirectory() as folder:
+    guide=Path(folder)/'repeat.lrc'
+    guide.write_text('[00:00][00:02]<00:00.20>a<00:00.50>u<00:01.00>\n')
+    rows=director.timed(guide)
+    assert rows==[(0,1,'au'),(2,3,'au')],rows
+    assert director.plan(rows,60,120,[],[])['sections'][-1]==(31,'Instrumental','Break')
+    raw=np.asarray(singing.timed(guide,120))
+    assert np.array_equal(raw[:,1:61],raw[:,61:])
+    assert raw[0,67]==1 and raw[1,76]>.9 and not raw[:,91:].any()
+    audio=Path(folder)/'silence.wav'
+    with wave.open(str(audio),'wb') as out:
+        out.setparams((1,2,12000,0,'NONE',''))
+        out.writeframes(bytes(96000))
+    full=np.asarray(cues(str(audio),guide,120,0))
+    trimmed=np.asarray(cues(str(audio),guide,120,69))
+    assert np.allclose(full[:,69:],trimmed) and trimmed[1,10]>.9
+    guide.write_text('[00:00][00:02]a<00:00.50>u<00:01.00>\n')
+    jaw,lips=singing.timed(guide,120)
+    assert jaw[61]==1 and lips[76]>.9 and not jaw[91:].any()
+print('PASS repeated enhanced LRC, explicit stops, delayed first words and mid-word trims')

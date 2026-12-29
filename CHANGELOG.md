@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.90 Commercial Beta
+
+- Replay enhanced LRC word offsets at each repeated line timestamp. Respect explicit phrase endings in Story. Test delayed words, repeated mouth movements and intro trims inside a word.
+
 ## 1.1.89 Commercial Beta
 
 - Align duplicate LRC frames across Story and mouth animation. Explain in English and Swahili when no active lyrics or mouth cues remain in the clip. Test overlapping Story segments and exact trim boundaries.

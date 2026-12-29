@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.89 Commercial Beta
+# RhythmScape Studio 1.1.90 Commercial Beta
 
-[Download RhythmScape Full 1.1.89 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.89.zip)
+[Download RhythmScape Full 1.1.90 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.90.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -371,3 +371,5 @@ Story checks Whisper on PATH, then ~/.local/bin, /opt/homebrew/bin and /usr/loca
 If Story reports an invalid Whisper segment, retry with a clear vocal track or choose a timed LRC file. Story checks the entire transcript before planning scenes. An explicit final timestamp now controls when the outro begins.
 
 When several LRC entries share a 30 fps frame, the last nonempty entry wins. Story switches at the next segment start during overlaps. Intro-only mouth guides produce a warning and allow analysis to finish. Story needs timed words in the selected clip.
+
+For repeated enhanced LRC lines, put all line timestamps first. In `[00:00][00:02]<00:00.20>a<00:00.50>u<00:01.00>`, both repetitions start singing after 0.20 seconds. The final empty word tag marks the end for mouth animation and Story. Use full-song timestamps even when trimming the intro.

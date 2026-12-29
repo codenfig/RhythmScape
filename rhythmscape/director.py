@@ -18,15 +18,20 @@ THEMES = {
 }
 
 def timed(path,sw=False):
-    from .singing import lyric_lines
+    from .singing import lyric_lines, seconds
     rows=[]
     for line,tags in lyric_lines(path,sw):
         text=line
         for tag in reversed(tags):
             text=text[:tag.start()]+text[tag.end():]
-        for tag in tags:
-            if tag[0].startswith('['):
-                rows.append((60*int(tag[1])+float(tag[2]),None,text.strip()))
+        starts=[seconds(tag) for tag in tags if tag[0].startswith('[')]
+        duration=None
+        if starts and tags[-1][0].startswith('<') and not line[tags[-1].end():].strip():
+            elapsed=seconds(tags[-1])-starts[0]
+            if elapsed>0:
+                duration=elapsed
+        for start in starts:
+            rows.append((start,start+duration if duration else None,text.strip()))
     return rows
 
 def whisper_path():

@@ -32,13 +32,43 @@ def lyric_lines(path, sw=False):
             yield line,tags
 
 
+def seconds(tag):
+    return 60*int(tag[1])+float(tag[2])
+
+
+def word_frames(line,tags):
+    """Replay a shared enhanced-LRC phrase relative to each line timestamp."""
+    def frame(tag):
+        return 1+round(30*seconds(tag))
+
+    leading=0
+    for tag in tags:
+        if not tag[0].startswith('['):
+            break
+        if leading and line[tags[leading-1].end():tag.start()].strip():
+            break
+        leading+=1
+    if leading>1 and all(t[0].startswith('<') for t in tags[leading:]):
+        phrase=tags[leading-1:]
+        origin=frame(tags[0])
+        starts=dict.fromkeys(frame(t) for t in tags[:leading])
+        for start in starts:
+            for j,tag in enumerate(phrase):
+                at=start if j==0 else start+(frame(tag)-origin)
+                if at>=1:
+                    yield at,line[tag.end():phrase[j+1].start() if j+1<len(phrase) else None].strip()
+        return
+    for j,tag in enumerate(tags):
+        text=line[tag.end():tags[j+1].start() if j+1<len(tags) else None].strip()
+        if not text and '<' not in line:
+            text=line[tags[-1].end():].strip()
+        yield frame(tag),text
+
+
 def timed(path,end,sw=False):
     by_frame={}
     for line,tags in lyric_lines(path,sw):
-        for j,m in enumerate(tags):
-            f=1+round(30*(60*int(m[1])+float(m[2])))
-            text=line[m.end():tags[j+1].start() if j+1<len(tags) else None].strip()
-            if not text and '<' not in line and tags:text=line[tags[-1].end():].strip()
+        for f,text in word_frames(line,tags):
             # A trailing enhanced-LRC stop must not erase a simultaneous word.
             if text or f not in by_frame:
                 by_frame[f]=text
