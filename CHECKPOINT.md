@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.103 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Tested saved path first in both languages and one simulated timeout probe across opening recovery with independent retry. Next verify folder shortcut availability after failures, moved directories and project changes. Physical Intel Mac, Blender 4.5 EEVEE, live sidebar and folder launch, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
+
 1.1.102 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Rendered and decoded two 60-frame previews with audio. Simulated timeouts reported two distinct full paths once each in English and Swahili. Next check slow media warnings across opening fallback retries and keep the saved preview path visible for long reports. Physical Intel Mac, Blender 4.5 EEVEE, live sidebar, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
 
 1.1.101 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Tested two nested groups, strip and channel mutes, exclusive end and bilingual deduplication under simulated FFmpeg timeout. Next test timeout propagation through a rendered preview and distinguish same-named sources in separate folders. Physical Intel Mac, Blender 4.5 EEVEE, live sidebar, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.

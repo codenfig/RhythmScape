@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.102 Commercial Beta
+# RhythmScape Studio 1.1.103 Commercial Beta
 
-[Download RhythmScape Full 1.1.102 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.102.zip)
+[Download RhythmScape Full 1.1.103 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.103.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -401,3 +401,5 @@ When an intro and another active movie are both unavailable, restore the other m
 If an FFmpeg movie check exceeds ten seconds, preview reports the filename and lets Blender try reading the footage. Export logs the warning in the Blender console. Check playback and consider moving slow footage to local storage. Muting an overlay, its parent group or an enclosing channel excludes it from checks.
 
 Slow movie warnings show the absolute source path so files with the same name can be distinguished. After a timeout, repeated strips of that path skip additional probes during the same check. A new check retries the file.
+
+Preview results show the saved MP4 path first, followed by warnings. Open last preview folder opens the directory of the latest successful preview in this session. A transition retry after an unavailable opening skips any source that already timed out. The next independent check retries it.

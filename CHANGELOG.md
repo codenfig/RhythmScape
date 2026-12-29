@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.103 Commercial Beta
+
+- Put the preview path above warnings and add a shortcut to the last successful preview folder. Avoid repeating a timed-out source check during opening recovery while retrying on the next independent preview.
+
 ## 1.1.102 Commercial Beta
 
 - Show full paths in timeout warnings and skip repeated probes for the same timed-out path within a check. Test English and Swahili preview results with two same-named sources and one duplicate strip.

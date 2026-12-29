@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,102), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,103), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -138,6 +138,7 @@ class Settings(bpy.types.PropertyGroup):
     samples: EnumProperty(name="EEVEE samples",items=[(str(i),str(i),'') for i in (1,4,16,64)],default='4')
     output: StringProperty(name="MP4",subtype='FILE_PATH',default=os.path.expanduser("~/RhythmScape.mp4"))
     result: StringProperty()
+    last_preview: StringProperty(options={'SKIP_SAVE','HIDDEN'})
 
 
 def strips(editor):
@@ -518,8 +519,12 @@ class Panel(bpy.types.Panel):
             for line in textwrap.wrap(progress.wait_message(sw),width=max(18,int(ctx.region.width/8))):
                 ui.label(text=line)
         elif o.result:
-            for line in textwrap.wrap(o.result,width=max(18,int(ctx.region.width/8))):
-                ui.label(text=line)
+            if o.last_preview:
+                ui.operator("wm.path_open", text="Fungua folda ya hakiki ya mwisho" if sw else
+                            "Open last preview folder", icon='FILE_FOLDER').filepath = os.path.dirname(o.last_preview)
+            for paragraph in o.result.splitlines():
+                for line in textwrap.wrap(paragraph,width=max(18,int(ctx.region.width/8))):
+                    ui.label(text=line)
         recovery = direct.retained(ctx.scene)
         if recovery and not direct.busy():
             box = ui.box()

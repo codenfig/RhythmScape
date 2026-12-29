@@ -67,7 +67,8 @@ with tempfile.TemporaryDirectory() as tmp:
             assert bpy.ops.rhythmscape.preview()=={'FINISHED'}
         assert sorted(seen)==sorted([str(intro),str(other)]),seen
         assert opts.result.count(warning)==2 and all(opts.result.count(p)==1 for p in seen),opts.result
-        output=Path(opts.result.rsplit(saved,1)[1])
+        output=Path(opts.last_preview)
+        assert opts.result.splitlines()[0]==saved+str(output)
         assert len(ff('-i',output,'-vf','scale=1:1','-pix_fmt','rgb24','-f','rawvideo','-'))==180
         assert len(ff('-i',output,'-ac','1','-ar','8000','-f','s16le','-'))>=32000
         output.unlink()

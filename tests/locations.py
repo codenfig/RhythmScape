@@ -109,13 +109,14 @@ with tempfile.TemporaryDirectory() as folder:
     intro=locations.strips(shifted).new_movie('Opening flight',str(opening),2,1)
     assert intro.frame_final_end==11
     shifted.frame_set(21)
-    def check_transition(expected,offline):
+    def check_transition(expected,offline,slow=False):
         notices=[]
         before=set(bpy.data.scenes)
         movie=locations.preview_transition(shifted,opts,sw=offline,notices=notices)
         assert set(bpy.data.scenes)==before and shifted.frame_current==21
         assert bool(notices)==offline,notices
-        if offline:assert 'fremu 11' in notices[0] and 'intro.mp4' in notices[0]
+        if offline:assert 'fremu 11' in notices[-1] and 'intro.mp4' in notices[-1]
+        if slow:assert len(notices)==2 and 'sekunde 10' in notices[0],notices
         rgb=subprocess.check_output(['ffmpeg','-v','error','-i',str(movie),'-vf','scale=1:1',
                                      '-pix_fmt','rgb24','-f','rawvideo','-'])
         colors=''.join('RGB'[pixel.index(max(pixel))] for pixel in zip(*[iter(rgb)]*3))
@@ -135,7 +136,25 @@ with tempfile.TemporaryDirectory() as folder:
         movie.unlink()
     check_transition('G'*10+'R'*10+'B'*10+'R'*10+'B'*10+'R'*10,False)
     opening.rename(base/'offline.mp4')
-    check_transition('R'*10+'B'*10+'R'*10+'B'*10+'R'*10,True)
+    from unittest.mock import patch
+    slow_path=base/'offline.mp4'
+    # A separate active strip spans the retained part of the transition.
+    layer=locations.strips(shifted).new_movie('Slow layer',str(slow_path),4,11)
+    layer.blend_type='ALPHA_OVER'
+    layer.blend_alpha=0
+    real_probe=rs.studio._movie_readable
+    probes=[]
+    def probe(path,frames):
+        if path==slow_path:
+            probes.append(path)
+            return None
+        return real_probe(path,frames)
+    with patch.object(rs.studio,'_movie_readable',side_effect=probe):
+        check_transition('R'*10+'B'*10+'R'*10+'B'*10+'R'*10,True,slow=True)
+        assert probes==[slow_path],probes
+        rs.studio.check_movies(shifted,start=11,notices=[])
+        assert probes==[slow_path,slow_path]
+    locations.strips(shifted).remove(layer)
     try:rs.studio.check_movies(shifted)
     except ValueError as exc:assert 'Restore' in str(exc)
     else:raise AssertionError('Full export must still require the opening')

@@ -244,7 +244,7 @@ class MissingOpening(ValueError):
     """An unavailable generated opening, distinct from other strip failures."""
 
 
-def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified=None, notices=None):
+def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified=None, notices=None, timed_out=None):
     """Check unmuted movie sources needed by the requested frame range."""
     from bpy import path as paths
     if not scene.sequence_editor or not scene.render.use_sequencer:
@@ -252,7 +252,8 @@ def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified
     first = scene.frame_start if start is None else start
     end = scene.frame_end + 1 if stop is None else stop
     checked = {}
-    timed_out = set()
+    if timed_out is None:
+        timed_out = set()
     missing_opening = None
     for strip, begin, limit in _active_strips(scene.sequence_editor, first, end, bounds=True):
         if strip.type != 'MOVIE':
@@ -450,14 +451,15 @@ def preview(source, sw=False, *, notices=None, around=False, concert_start=None)
         draft.frame_start=start
         draft.frame_end=last
         draft.frame_step=1
+        timed_out = set()
         try:
-            check_movies(source, sw, start=start, stop=draft.frame_end+1, notices=notices)
+            check_movies(source, sw, start=start, stop=draft.frame_end+1, notices=notices, timed_out=timed_out)
         except MissingOpening as exc:
             # Only a transition preview may omit unavailable intro pre-roll.
             # Keep the original end so no additional footage is required.
             if notices is None or concert_start is None or not start < concert_start <= source.frame_current:
                 raise
-            check_movies(source, sw, start=concert_start, stop=draft.frame_end+1, notices=notices)
+            check_movies(source, sw, start=concert_start, stop=draft.frame_end+1, notices=notices, timed_out=timed_out)
             start = draft.frame_start = concert_start
             notices.append((f'Hakiki imeanza fremu {start} bila utangulizi. ' if sw else
                             f'Preview starts at frame {start} without the intro. ') + str(exc))
@@ -625,9 +627,9 @@ class Preview(progress.RequiresIdle, bpy.types.Operator):
             opts.result=str(exc)
             self.report({'ERROR'},str(exc))
             return {'CANCELLED'}
-        opts.result=('Imehifadhiwa ' if sw else 'Saved ')+str(target)
-        if notices:
-            opts.result=' '.join(notices)+' '+opts.result
+        opts.last_preview = str(target)
+        saved = ('Imehifadhiwa ' if sw else 'Saved ')+str(target)
+        opts.result = '\n'.join([saved, *notices])
         self.report({'WARNING'} if notices else {'INFO'},opts.result)
         return {'FINISHED'}
 
