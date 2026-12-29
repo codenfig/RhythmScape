@@ -525,12 +525,13 @@ def preview(source, sw=False, *, notices=None, around=False, concert_start=None)
                 raise ValueError('Hakuna MP4 baada ya majaribio mawili. Angalia nafasi ya diski na ujumbe wa Blender.'
                                  if sw else 'No preview MP4 after two attempts. Check disk space and Blender console.')
             through = audio_through(editor, start, draft.frame_end+1)
+            rendered = movie.lstat()
             native = validate_preview(movie, draft.frame_end-start+1, through > 0,
                              through=through, fps=r.fps/r.fps_base, sw=sw)
             if native and notices is not None:
                 notices.append('Blender imekagua muda pekee. Sakinisha FFmpeg kwa ukaguzi kamili.' if sw else
                                'Blender checked duration only. Install FFmpeg for full decoding.')
-            target, stamp = publish_preview(movie, output, start, sw)
+            target, stamp = publish_preview(movie, output, start, sw, rendered=rendered)
     finally:
         for scene in copies:
             bpy.data.scenes.remove(scene)
@@ -554,11 +555,16 @@ def confirm_preview(target, stamp, sw=False):
     return True
 
 
-def publish_preview(movie, output, start, sw=False):
-    stamp = movie.stat()
+def publish_preview(movie, output, start, sw=False, *, rendered=None):
+    # Keep the identity observed before decoding across all publication attempts.
+    stamp = movie.lstat() if rendered is None else rendered
+    if not stat.S_ISREG(stamp.st_mode) or not stamp.st_size:
+        raise missing_preview(sw)
     losses = 0
     for n in range(1000):
         target = output.with_name(f'{output.stem}-preview-{start}-{n:03}.mp4')
+        if not confirm_preview(movie, stamp, sw):
+            raise missing_preview(sw)
         try:
             os.link(movie, target)
         except FileExistsError:

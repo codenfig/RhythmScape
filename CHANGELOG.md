@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.110 Commercial Beta
+
+- Check preview identity from before decoding through publication. Reject swapped drafts and test partial render cleanup and preservation of prior drafts after cancellation.
+
 ## 1.1.109 Commercial Beta
 
 - Warn in English and Swahili when copying or opening missing, empty or inaccessible preview paths. Preserve clipboard access and test cancelled folder launches for moved MP4s.

@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.109 Commercial Beta
+# RhythmScape Studio 1.1.110 Commercial Beta
 
-[Download RhythmScape Full 1.1.109 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.109.zip)
+[Download RhythmScape Full 1.1.110 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.110.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -415,3 +415,5 @@ MP4 shortcuts compare the file identity, size and modification time with the ver
 MP4 shortcuts retain the saved path even if a drive goes offline. Check folder permissions after an access warning. When verification data is missing, play and inspect the file before sharing. The shortcut compares file identity, size and modification time. Edits preserving all these fields can go undetected.
 
 Copy preview path keeps the historical location available even when the drive is offline. A warning indicates an inaccessible, missing, empty or nonregular file. This shortcut does not decode the video.
+
+If a preview changes during verification, retry in a stable local folder. RhythmScape compares identity, size and modification time before publishing a numbered draft. Normal cancellation discards temporary renders and keeps earlier drafts. A process crash may leave temporary files.

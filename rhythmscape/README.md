@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.109 Commercial Beta
+# RhythmScape Studio 1.1.110 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -416,3 +416,5 @@ MP4 shortcuts compare the file identity, size and modification time with the ver
 MP4 shortcuts retain the saved path even if a drive goes offline. Check folder permissions after an access warning. When verification data is missing, play and inspect the file before sharing. The shortcut compares file identity, size and modification time. Edits preserving all these fields can go undetected.
 
 Copy preview path keeps the historical location available even when the drive is offline. A warning indicates an inaccessible, missing, empty or nonregular file. This shortcut does not decode the video.
+
+If a preview changes during verification, retry in a stable local folder. RhythmScape compares identity, size and modification time before publishing a numbered draft. Normal cancellation discards temporary renders and keeps earlier drafts. A process crash may leave temporary files.

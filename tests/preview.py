@@ -157,6 +157,18 @@ with tempfile.TemporaryDirectory() as temp:
     print('PASS early audio rejection, partial, delayed and muted strips')
     # Simulate a false FINISHED status, then use Blender's real encoder.
     threads=(s.render.threads_mode,s.render.threads)
+    prior_bytes=draft.read_bytes()
+    def replace_during_check(movie,*args,**kwargs):
+        replacement=movie.with_suffix('.new')
+        replacement.write_bytes(movie.read_bytes())
+        replacement.replace(movie)
+        return False
+    before=set(Path(temp).iterdir())
+    with patch.object(rs.studio,'bpy',api), patch.object(rs.studio,'validate_preview',replace_during_check):
+        try:rs.studio.preview(s)
+        except ValueError as exc:assert 'changed' in str(exc), exc
+        else:raise AssertionError('Published unverified replacement')
+    assert set(Path(temp).iterdir())==before and draft.read_bytes()==prior_bytes
     for mode in ('missing','empty','persistent','cancel'):
         attempts=[]
         def transient(*args,scene,**kwargs):
@@ -164,6 +176,7 @@ with tempfile.TemporaryDirectory() as temp:
             path=Path(settings.filepath)
             attempts.append(path)
             if mode=='cancel':
+                path.write_bytes(b'partial render')
                 return {'CANCELLED'}
             if len(attempts)==2:
                 assert attempts[0]!=path
@@ -186,6 +199,7 @@ with tempfile.TemporaryDirectory() as temp:
             else:
                 assert mode in ('missing','empty') and recovered not in before
                 rs.studio.validate_preview(recovered,60,True)
+        assert draft.read_bytes()==prior_bytes and not attempts[0].parent.exists()
         assert len(attempts)==(1 if mode=='cancel' else 2)
         assert (s.render.threads_mode,s.render.threads)==threads and s.frame_current==32
         assert len(bpy.data.scenes)==1 and out.read_bytes()==b'keep'
