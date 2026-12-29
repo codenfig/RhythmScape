@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.96 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Tested six ranges after a ten-frame intro, wrapping, previous from inside a range and bilingual scrolling labels. Next add a temporary preview of the second concert around a selected transition without keeping a new edit. Physical Intel Mac, Blender 4.5 EEVEE, live sidebar, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
+
 1.1.95 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Preview matched actual strips for a legacy master with a ten-frame intro and consecutive shots. Next check long schedules with more than four ranges and add navigation to the next matching range. Physical Intel Mac, Blender 4.5 EEVEE, live sidebar, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
 
 1.1.94 • Linux Blender 4.3.2 passed 24/24 extracted suites and installer rollback. Bilingual theme filtering, counts, first master frame and stale selection tested using a layout double and Blender operator. Next preview actual location ranges including consecutive shots and nonzero intro offsets. Physical Intel Mac, Blender 4.5 EEVEE, live sidebar, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.

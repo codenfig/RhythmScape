@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,95), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,96), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -22,14 +22,21 @@ LOCATION_ITEMS = [
         ('Verse','Verse / Ubeti',''),('Instrumental','Instrumental / Ala','')]
 
 
-def draw_ranges(layout, spans, sw):
+def draw_ranges(layout, spans, sw, current=None):
     frames = sum(stop-start for start,stop in spans)
     layout.label(text=(f"Fremu {frames} · Sekunde {frames/30:.2f}" if sw else
                        f"{frames} frames · {frames/30:.2f} seconds"))
-    for start,stop in spans[:4]:
-        layout.label(text=("Fremu " if sw else "Frames ")+f"{start}–{stop-1}")
+    first = 0
+    if current is not None and len(spans)>4:
+        focus = next((i for i,(_,stop) in enumerate(spans) if current<stop),len(spans)-1)
+        first = min(max(0,focus-1),len(spans)-4)
     if len(spans)>4:
-        layout.label(text=f"Vipindi vingine {len(spans)-4}" if sw else f"{len(spans)-4} more ranges")
+        layout.label(text=(f"Vipindi {first+1}–{first+4} kati ya {len(spans)}" if sw else
+                           f"Ranges {first+1}–{first+4} of {len(spans)}"))
+    for start,stop in spans[first:first+4]:
+        active = current is not None and start<=current<stop
+        layout.label(text=("Fremu " if sw else "Frames ")+f"{start}–{stop-1}",
+                     icon='PLAY' if active else 'NONE')
 
 
 def draw_location_timing(layout, scene, opts, sw):
@@ -57,7 +64,11 @@ def draw_location_timing(layout, scene, opts, sw):
     first = spans[0][0]
     layout.label(text=(f"Vipande {count} · Fremu ya kwanza {first}" if sw else
                        f"Shots {count} · First frame {first}"))
-    draw_ranges(layout,spans,sw)
+    draw_ranges(layout,spans,sw,scene.frame_current)
+    if len(spans)>1:
+        row=layout.row(align=True)
+        row.operator(JumpLocation.bl_idname,text="Iliyopita" if sw else "Previous range",icon="PREV_KEYFRAME").previous=True
+        row.operator(JumpLocation.bl_idname,text="Inayofuata" if sw else "Next range",icon="NEXT_KEYFRAME").previous=False
     return True
 
 
@@ -388,6 +399,31 @@ class ChooseTemplate(bpy.types.Operator):
         return {'FINISHED'}
 
 
+class JumpLocation(progress.RequiresIdle, bpy.types.Operator):
+    """Move to a matching range start, wrapping at either end"""
+    bl_idname = "rhythmscape.jump_location"
+    bl_label = "Jump to location range"
+    previous: BoolProperty(default=False, options={'SKIP_SAVE'})
+
+    def execute(self, ctx):
+        from .locations import theme_schedule
+        opts = ctx.window_manager.rhythmscape
+        sw = opts.ui_language == 'SW'
+        scene = ctx.scene
+        try:
+            _, spans = theme_schedule(scene, sw)[opts.location_theme]
+        except (ValueError, KeyError):
+            self.report({'WARNING'}, 'Chagua mada inayopatikana.' if sw else 'Select an available Story theme.')
+            return {'CANCELLED'}
+        frame = scene.frame_current
+        if self.previous:
+            target = next((a for a,_ in reversed(spans) if a<frame), spans[-1][0])
+        else:
+            target = next((a for a,_ in spans if a>frame), spans[0][0])
+        scene.frame_set(target)
+        return {'FINISHED'}
+
+
 class ChangeLocation(progress.RequiresIdle, bpy.types.Operator):
     bl_idname = "rhythmscape.change_location"
     bl_label = "Create location edit"
@@ -610,7 +646,7 @@ class Panel(bpy.types.Panel):
                 box.operator(delivery.Delivery.bl_idname,text=tr('New cache after edits')).fresh=True
 
 
-classes = (Settings,direct.Retry,direct.ForgetRecovery,ChangeLocation,ChooseTemplate,Analyze,Export,Build,delivery.Delivery,studio.CheckSetup,studio.NextCue,studio.Preview,Panel)
+classes = (Settings,direct.Retry,direct.ForgetRecovery,JumpLocation,ChangeLocation,ChooseTemplate,Analyze,Export,Build,delivery.Delivery,studio.CheckSetup,studio.NextCue,studio.Preview,Panel)
 def register():
     global _thumbs
     if BUNDLED and not bpy.app.background:

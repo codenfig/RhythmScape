@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.96 Commercial Beta
+
+- Navigate matching Story location starts in either direction. Follow the master playhead in a four-row range list and mark the active interval in English and Swahili.
+
 ## 1.1.95 Commercial Beta
 
 - Preview the second concert’s total frames, seconds and first four inclusive ranges. Merge contiguous matching shots and share manual timing checks with the edit operator. Preserve the original theme summary API.

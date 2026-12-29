@@ -85,6 +85,22 @@ with tempfile.TemporaryDirectory() as folder:
                   if x.type=='SCENE' and x.scene==b)
     assert actual==spans,actual
     bpy.data.scenes.remove(checked)
+    shifted['storyboard']=json.dumps({'shots':[[1+i*10,'Rain' if i%2==0 else 'Journey','Verse']
+                                               for i in range(12)]})
+    bpy.context.window.scene=shifted
+    shifted.frame_set(1)
+    for backwards,expected in [(False,21),(False,41),(False,61),(False,81),(False,101),
+                               (False,121),(False,21),(True,121)]:
+        assert bpy.ops.rhythmscape.jump_location(previous=backwards)=={'FINISHED'}
+        assert shifted.frame_current==expected
+    for sw in (False,True):
+        labels.clear()
+        rs.draw_ranges(Preview(),locations.theme_schedule(shifted)['Journey'][1],sw,121)
+        assert len(labels)==6 and '3–6' in labels[1] and '121–130' in labels[-1]
+    shifted.frame_set(124)
+    bpy.ops.rhythmscape.jump_location(previous=True)
+    assert shifted.frame_current==121
+    bpy.context.window.scene=master
     bpy.data.scenes.remove(shifted)
     print('PASS location ranges match merged strips with intro and final frame')
     for invalid in ('{',json.dumps({'shots':[[1,'Rain','Verse']]})):
