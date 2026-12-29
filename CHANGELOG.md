@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.109 Commercial Beta
+
+- Warn in English and Swahili when copying or opening missing, empty or inaccessible preview paths. Preserve clipboard access and test cancelled folder launches for moved MP4s.
+
 ## 1.1.108 Commercial Beta
 
 - Distinguish missing verification data, denied access and unavailable drives in English and Swahili. Flag unstamped exports in the sidebar. Cover same-size edits and truncation.

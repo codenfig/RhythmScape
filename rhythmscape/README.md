@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.108 Commercial Beta
+# RhythmScape Studio 1.1.109 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -414,3 +414,5 @@ Last verified MP4 shows the most recent confirmed direct export, assembled video
 MP4 shortcuts compare the file identity, size and modification time with the verified export. If the file has moved or changed, Copy MP4 path still copies the recorded path and shows a warning. This quick metadata check does not decode the movie again or detect every possible content change.
 
 MP4 shortcuts retain the saved path even if a drive goes offline. Check folder permissions after an access warning. When verification data is missing, play and inspect the file before sharing. The shortcut compares file identity, size and modification time. Edits preserving all these fields can go undetected.
+
+Copy preview path keeps the historical location available even when the drive is offline. A warning indicates an inaccessible, missing, empty or nonregular file. This shortcut does not decode the video.

@@ -1,6 +1,7 @@
 """Diagnostics and isolated draft renders for generated master scenes."""
 import os
 from pathlib import Path
+import stat
 import platform
 import shutil
 import subprocess
@@ -615,6 +616,19 @@ def clear_preview_history(*args):
         opts.last_preview = opts.last_export = opts.last_export_stamp = ''
 
 
+def preview_warning(movie, sw):
+    try:
+        info = movie.lstat()
+    except PermissionError:
+        return 'Kagua ruhusa za folda ya hakiki.' if sw else 'Check preview folder permissions.'
+    except OSError:
+        return (f'Hakiki haipatikani. Kagua diski au unda hakiki mpya. {movie.name}' if sw else
+                f'Preview unavailable. Check the drive or make a new preview. {movie.name}')
+    if not stat.S_ISREG(info.st_mode) or not info.st_size:
+        return 'Faili ya hakiki si halali. Unda nyingine.' if sw else 'Invalid preview file. Make a new preview.'
+    return ''
+
+
 def open_preview_folder(filename, sw=False, *, exported=False):
     """Check on click to avoid polling removable drives on every panel redraw."""
     movie = Path(filename)
@@ -632,11 +646,9 @@ def open_preview_folder(filename, sw=False, *, exported=False):
             raise ValueError('Tumia Nakili njia ya MP4.' if sw else 'Cannot open folder. Use Copy MP4 path.') from exc
         raise ValueError(f'Imeshindikana kufungua folda. Tumia Nakili njia ya hakiki. {folder}' if sw else
                          f'Cannot open folder. Use Copy preview path. {folder}') from exc
-    if not movie.is_file():
-        if exported:
-            return f'MP4 haipo tena. {movie.name}' if sw else f'MP4 no longer found. {movie.name}'
-        return (f'Faili ya hakiki haipo tena. {movie.name}' if sw else
-                f'Preview file is no longer in this folder. {movie.name}')
+    if not exported:
+        return preview_warning(movie, sw)
+    # The operator checks the published MP4 identity after launch.
 
 
 class CopyPreviewPath(bpy.types.Operator):
@@ -670,7 +682,9 @@ class CopyPreviewPath(bpy.types.Operator):
             message = 'Njia ya MP4 imenakiliwa.' if sw else 'MP4 path copied.'
             self.report({'WARNING'} if warning else {'INFO'}, (message+' '+warning).strip())
         else:
-            self.report({'INFO'}, 'Njia ya hakiki imenakiliwa.' if sw else 'Preview path copied.')
+            warning = preview_warning(Path(filename), sw)
+            message = 'Njia ya hakiki imenakiliwa.' if sw else 'Preview path copied.'
+            self.report({'WARNING'} if warning else {'INFO'}, (message+' '+warning).strip())
         return {'FINISHED'}
 
 

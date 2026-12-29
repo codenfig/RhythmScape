@@ -62,6 +62,19 @@ with tempfile.TemporaryDirectory() as folder:
             assert rs.studio.CopyPreviewPath.execute(button,ctx)=={'FINISHED'}
             assert reports[-1][0]=={'WARNING'} and absent in reports[-1][1]
             assert manager.clipboard==str(out)
+            with patch.object(rs.studio.bpy.ops.wm,'path_open',return_value={'CANCELLED'}):
+                assert rs.studio.PreviewFolder.execute(button,ctx)=={'CANCELLED'}
+                assert ('Nakili njia ya MP4' if lang=='SW' else 'Copy MP4 path') in reports[-1][1]
+                assert opts.last_export==manager.clipboard==str(out)
+            button.exported=False
+            preview=Path(opts.last_preview)
+            for data,level in [(None,'WARNING'),(b'','WARNING'),(b'content','INFO')]:
+                if data is not None:
+                    preview.write_bytes(data)
+                assert rs.studio.CopyPreviewPath.execute(button,ctx)=={'FINISHED'}
+                assert manager.clipboard==str(preview) and reports[-1][0]=={level}
+            preview.unlink()
+            button.exported=True
             shutil.copy2(original,out)
             for action in (rs.studio.CopyPreviewPath,rs.studio.PreviewFolder):
                 assert action.execute(button,ctx)=={'FINISHED'}
