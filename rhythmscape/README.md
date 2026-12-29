@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.101 Commercial Beta
+# RhythmScape Studio 1.1.102 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -400,3 +400,5 @@ If the Opening flight movie is unavailable, Preview nearest switch can start at 
 When an intro and another active movie are both unavailable, restore the other movie first. Transition preview skips only the opening. It checks overlapping movies even within the opening frames.
 
 If an FFmpeg movie check exceeds ten seconds, preview reports the filename and lets Blender try reading the footage. Export logs the warning in the Blender console. Check playback and consider moving slow footage to local storage. Muting an overlay, its parent group or an enclosing channel excludes it from checks.
+
+Slow movie warnings show the absolute source path so files with the same name can be distinguished. After a timeout, repeated strips of that path skip additional probes during the same check. A new check retries the file.

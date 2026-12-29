@@ -252,6 +252,7 @@ def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified
     first = scene.frame_start if start is None else start
     end = scene.frame_end + 1 if stop is None else stop
     checked = {}
+    timed_out = set()
     missing_opening = None
     for strip, begin, limit in _active_strips(scene.sequence_editor, first, end, bounds=True):
         if strip.type != 'MOVIE':
@@ -274,12 +275,17 @@ def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified
         if (strip.name == 'Opening flight' and abs(strip.fps - 30) <= .01
                 and not strip.use_reverse_frames and not getattr(strip, 'retiming_keys', ())):
             frames = max(1, min(1800, strip.frame_duration, limit - strip.frame_start))
-        key = (source, frames)
+        # A second strip of the same slow file should not stall this check again.
+        identity = os.path.abspath(source)
+        if identity in timed_out:
+            continue
+        key = (identity, frames)
         if key not in checked:
             checked[key] = _movie_readable(source, frames)
             if checked[key] is None:
-                warning = (f'Ukaguzi wa {source.name} ulizidi sekunde 10. Blender itajaribu kusoma video.' if sw else
-                           f'Checking {source.name} took over 10 seconds. Blender will try to read the video.')
+                timed_out.add(identity)
+                warning = (f'Ukaguzi wa {identity} ulizidi sekunde 10. Blender itajaribu kusoma video.' if sw else
+                           f'Checking {identity} took over 10 seconds. Blender will try to read the video.')
                 if notices is None:
                     print('RhythmScape', warning, flush=True)
                 elif warning not in notices:

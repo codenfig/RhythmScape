@@ -45,6 +45,36 @@ with tempfile.TemporaryDirectory() as tmp:
     # A square clip should leave side bars when the user requests full framing.
     rs.register()
     opts = bpy.context.window_manager.rhythmscape
+    # Exercise the real preview operator and encoder. Only the input probes time out.
+    from unittest.mock import patch
+    other = folder/'second folder'/'flight.mp4'
+    other.parent.mkdir()
+    other.write_bytes(intro.read_bytes())
+    duplicate = seq.new_movie('Repeated opening',str(intro),3,1)
+    overlay = seq.new_movie('Other opening',str(other),4,1)
+    run = subprocess.run
+    def slow_inputs(args,**kwargs):
+        if '-protocol_whitelist' in args and '-i' in args:
+            path = args[args.index('-i')+1]
+            if path in (str(intro),str(other)):
+                seen.append(path)
+                raise subprocess.TimeoutExpired(args,10)
+        return run(args,**kwargs)
+    for lang,warning,saved in [('EN','10 seconds','Saved '),('SW','sekunde 10','Imehifadhiwa ')]:
+        opts.ui_language=lang
+        seen=[]
+        with patch.object(subprocess,'run',side_effect=slow_inputs):
+            assert bpy.ops.rhythmscape.preview()=={'FINISHED'}
+        assert sorted(seen)==sorted([str(intro),str(other)]),seen
+        assert opts.result.count(warning)==2 and all(opts.result.count(p)==1 for p in seen),opts.result
+        output=Path(opts.result.rsplit(saved,1)[1])
+        assert len(ff('-i',output,'-vf','scale=1:1','-pix_fmt','rgb24','-f','rawvideo','-'))==180
+        assert len(ff('-i',output,'-ac','1','-ar','8000','-f','s16le','-'))>=32000
+        output.unlink()
+    seq.remove(overlay)
+    seq.remove(duplicate)
+    opts.ui_language='EN'
+    print('PASS rendered bilingual timeout warnings for distinct paths and a repeated source')
     opts.size, opts.aspect, opts.world = '720', 'WIDE', 'STAG'
     opts.crowd, opts.effects = 0, False
     opts.output = str(folder/'square.mp4')

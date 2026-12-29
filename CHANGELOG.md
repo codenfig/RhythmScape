@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.102 Commercial Beta
+
+- Show full paths in timeout warnings and skip repeated probes for the same timed-out path within a check. Test English and Swahili preview results with two same-named sources and one duplicate strip.
+
 ## 1.1.101 Commercial Beta
 
 - Report slow FFmpeg movie probes in English and Swahili. Preserve Blender playback on timeout. Test nested movie overlays, mute controls and clip boundaries.
