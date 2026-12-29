@@ -72,6 +72,29 @@ with tempfile.TemporaryDirectory() as folder:
             out.unlink()
         original.rename(out)
         assert not rs.delivery.export_warning(opts)
+    sample=root/'edited.mp4'
+    history=SimpleNamespace(last_export=str(sample))
+    for sw in (True,False):
+        sample.write_bytes(b"abcd")
+        missing="hazipo" if sw else "data missing"
+        for stamp in (None,""):
+            if stamp is None:
+                history=SimpleNamespace(last_export=str(sample))
+            else:
+                history.last_export_stamp=stamp
+            assert missing in rs.delivery.export_warning(history,sw)
+        for error,word in [(PermissionError(),"Ruhusa" if sw else "denied"),
+                           (OSError("offline"),"haipatikani" if sw else "unavailable")]:
+            with patch.object(Path,"lstat",side_effect=error):
+                assert word in rs.delivery.export_warning(history,sw)
+        before=sample.stat()
+        history.last_export_stamp=rs.delivery.export_identity(before)
+        for data,delta in [(b"dcba",4000000000),(b"",0)]:
+            sample.write_bytes(data)
+            import os
+            os.utime(sample,ns=(before.st_atime_ns,before.st_mtime_ns+delta))
+            assert sample.stat().st_ino==before.st_ino
+            assert ("imebadilika" if sw else "changed") in rs.delivery.export_warning(history,sw)
     print('PASS direct Blender video and audio')
     # Reopen a moved project and render from its packed sound.
     original_folder=root/'original project'

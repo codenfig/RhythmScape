@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,107), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,108), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -523,7 +523,10 @@ class Panel(bpy.types.Panel):
         elif o.result or o.last_preview or o.last_export:
             if o.last_export:
                 box = ui.box()
-                box.label(text="MP4 ya mwisho iliyothibitishwa" if sw else "Last verified MP4", icon='FILE_MOVIE')
+                if getattr(o, "last_export_stamp", ""):
+                    box.label(text="MP4 ya mwisho iliyothibitishwa" if sw else "Last verified MP4", icon="FILE_MOVIE")
+                else:
+                    box.label(text="MP4 ya mwisho • Hakiki faili" if sw else "Last MP4 • Check file", icon="ERROR")
                 box.label(text=os.path.basename(o.last_export))
                 box.operator(studio.PreviewFolder.bl_idname, text="Fungua folda ya MP4" if sw else
                              "Open MP4 folder", icon='FILE_FOLDER').exported=True

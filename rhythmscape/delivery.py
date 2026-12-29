@@ -250,10 +250,17 @@ def export_warning(opts, sw=False):
     path = Path(opts.last_export)
     try:
         current = path.lstat()
+    except PermissionError:
+        return ('Ruhusa imekataliwa. Kagua ruhusa za folda ya MP4.' if sw else
+                'Access denied. Check MP4 folder permissions.')
     except OSError:
         return ('MP4 haipatikani. Kagua diski au njia iliyohifadhiwa.' if sw else
                 'MP4 unavailable. Check the drive or saved path.')
-    if not stat.S_ISREG(current.st_mode) or export_identity(current) != opts.last_export_stamp:
+    stamp = getattr(opts, "last_export_stamp", "")
+    if stat.S_ISREG(current.st_mode) and not stamp:
+        return ('Taarifa za uthibitishaji hazipo. Kagua MP4 kabla ya kuitumia.' if sw else
+                'Verification data missing. Check the MP4 before using it.')
+    if not stat.S_ISREG(current.st_mode) or export_identity(current) != stamp:
         return ('Faili imebadilika tangu ukaguzi. Kagua MP4 kabla ya kuitumia.' if sw else
                 'File changed since verification. Check the MP4 before using it.')
     return ''

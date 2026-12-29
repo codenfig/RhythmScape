@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.107 Commercial Beta
+# RhythmScape Studio 1.1.108 Commercial Beta
 
-[Download RhythmScape Full 1.1.107 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.107.zip)
+[Download RhythmScape Full 1.1.108 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.108.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -411,3 +411,5 @@ Use Copy preview path (Nakili njia ya hakiki) to copy the full filename of the l
 Last verified MP4 shows the most recent confirmed direct export, assembled video or numbered recovery. Open MP4 folder and Copy MP4 path use that published filename independently of preview results. Failed exports keep the previous shortcut. Loading a project clears both shortcuts.
 
 MP4 shortcuts compare the file identity, size and modification time with the verified export. If the file has moved or changed, Copy MP4 path still copies the recorded path and shows a warning. This quick metadata check does not decode the movie again or detect every possible content change.
+
+MP4 shortcuts retain the saved path even if a drive goes offline. Check folder permissions after an access warning. When verification data is missing, play and inspect the file before sharing. The shortcut compares file identity, size and modification time. Edits preserving all these fields can go undetected.

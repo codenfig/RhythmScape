@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.108 Commercial Beta
+
+- Distinguish missing verification data, denied access and unavailable drives in English and Swahili. Flag unstamped exports in the sidebar. Cover same-size edits and truncation.
+
 ## 1.1.107 Commercial Beta
 
 - Retain verified publication metadata for direct, recovered and assembled MP4s. Warn in English and Swahili about missing or replaced output when using shortcuts. Preserve access to the historical path.
