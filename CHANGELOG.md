@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.88 Commercial Beta
+
+- Validate Whisper output before Story planning and report unreadable files, empty results and invalid segments in English and Swahili. Honor the explicit end of the final lyric beyond eight seconds. Preserve the existing fallback for untimed endings.
+
 ## 1.1.87 Commercial Beta
 
 - Compare symbolic links when reserving scene and recovery destinations. Skip invalid Whisper candidates and explain launch failures in English and Swahili.

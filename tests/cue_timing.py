@@ -62,3 +62,39 @@ with tempfile.TemporaryDirectory() as folder:
             path.write_text(json.dumps(dict(mouthCues=[good,bad])))
             reject(check,'namba 2' if sw else 'entry 2')
     print('PASS bilingual guide diagnostics, BOM, metadata, repeated and enhanced timestamps')
+
+from rhythmscape import director
+from types import SimpleNamespace
+from unittest.mock import patch
+
+def read_story(payload, lang):
+    def run(args, **kwargs):
+        folder=Path(args[args.index('--output_dir')+1])
+        if payload is not None:
+            (folder/'guide.json').write_bytes(payload)
+        return SimpleNamespace(returncode=0)
+    opts=SimpleNamespace(script_file='', lyrics='', vocals='', language='auto', ui_language=lang)
+    with patch.object(director,'whisper_path',return_value='whisper'), patch.object(director.subprocess,'run',run):
+        return director.source(opts,'guide.wav')
+
+valid=dict(start=0,end=12,text='mvua')
+def encode(*items):
+    return json.dumps(dict(segments=items)).encode()
+
+for lang, messages in [('EN',('Cannot read','no usable','segment 2')),
+                       ('SW',('kusoma','vipande','namba 2'))]:
+    cases=[(raw,0) for raw in (None,b'{',b'\xff')]
+    cases.extend((raw,1) for raw in (b'null',b'{}',encode(),b'{"segments":true}'))
+    cases.extend((encode(valid,item),2) for item in [
+        None,{},dict(valid,text=' '),dict(valid,text=3),dict(valid,start=-1),
+        dict(valid,start=True),dict(valid,end=0),dict(valid,end='5'),
+        dict(valid,end=float('nan')),dict(valid,end=float('inf')),dict(valid,end=1e308)])
+    for payload,index in cases:
+        try:read_story(payload,lang)
+        except ValueError as exc:assert messages[index] in str(exc) and 'LRC' in str(exc),exc
+        else:raise AssertionError('Invalid transcript accepted')
+    rows=read_story(b'\xef\xbb\xbf'+encode(valid),lang)
+    story=director.plan(rows,30,420,[],[])
+    assert story['sections']==[(1,'Rain','Verse'),(331,'Instrumental','Break')],story
+    assert director.plan([(0,None,'mvua')],0,420,[],[])['sections'][-1][0]==241
+print('PASS bilingual Whisper validation and final segment duration')

@@ -1,5 +1,5 @@
 """Offline direction from timed text. Frame numbers are one-based at 30 fps."""
-import json, os, re, shutil, subprocess, tempfile
+import json, math, os, re, shutil, subprocess, tempfile
 from collections import Counter
 from pathlib import Path
 
@@ -53,15 +53,43 @@ def source(opts,path):
             raise ValueError('Whisper haikuanza. Kagua usakinishaji au tumia LRC.' if sw else
                              'Cannot launch Whisper. Check the installation or use LRC.') from exc
         if result.returncode:raise ValueError('Whisper imeshindwa. Kagua FFmpeg na modeli ya small au tumia LRC.' if sw else 'Local Whisper failed. Check FFmpeg and the small model, or choose an LRC file.')
-        data=json.loads((Path(folder)/(Path(audio).stem+'.json')).read_text())
-        return [(r['start'],r['end'],r['text']) for r in data['segments']]
+        return transcript(Path(folder)/(Path(audio).stem+'.json'), sw)
+
+
+def transcript(path, sw=False):
+    """Validate the complete Whisper result before it drives scene changes."""
+    try:
+        data = json.loads(path.read_text(encoding='utf-8-sig'))
+    except (OSError, ValueError, RecursionError) as exc:
+        raise ValueError('Imeshindikana kusoma matokeo ya Whisper. Jaribu tena au tumia LRC.' if sw else
+                         'Cannot read Whisper output. Retry or choose a timed LRC file.') from exc
+    segments = data.get('segments') if isinstance(data, dict) else None
+    if not isinstance(segments, list) or not segments:
+        raise ValueError('Whisper haikutoa vipande vya maneno. Kagua sauti au tumia LRC.' if sw else
+                         'Whisper returned no usable segments. Check vocals or choose a timed LRC file.')
+    rows = []
+    for number, segment in enumerate(segments, 1):
+        try:
+            start, stop, text = segment['start'], segment['end'], segment['text']
+            if not isinstance(text, str) or not text.strip():
+                raise ValueError
+            if not all(type(t) in (int, float) and math.isfinite(t*30) for t in (start, stop)):
+                raise ValueError
+            if not 0 <= start < stop:
+                raise ValueError
+        except (KeyError, TypeError, ValueError, OverflowError) as exc:
+            raise ValueError(f'Kipande cha Whisper namba {number} kina muda au maandishi yasiyofaa. Tumia LRC.' if sw else
+                             f'Invalid timing or text in Whisper segment {number}. Retry or choose a timed LRC file.') from exc
+        rows.append((start, stop, text))
+    return rows
+
 
 def plan(rows,offset,end,grid,energy,sw=False):
     rows=sorted(rows,key=lambda r:r[0])
     cleaned=[]
     for i,(start,stop,text) in enumerate(rows):
         a=1+round(start*30)-offset
-        next_time=rows[i+1][0] if i+1<len(rows) else start+8
+        next_time=rows[i+1][0] if i+1<len(rows) else (stop if stop is not None else start+8)
         b=1+round(min(next_time,stop if stop is not None else start+9)*30)-offset
         words=re.findall(r"[^\W\d_]+",text.lower())
         if not words or a>end or b<=max(1,a):continue
