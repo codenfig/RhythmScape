@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.97 Commercial Beta
+# RhythmScape Studio 1.1.98 Commercial Beta
 
-[Download RhythmScape Full 1.1.97 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.97.zip)
+[Download RhythmScape Full 1.1.98 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.98.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -391,3 +391,5 @@ Change location previews the second concert’s total duration at 30 fps and up 
 For themes with multiple ranges, use Previous range and Next range to jump between start frames on the original master. Navigation wraps at either end. The four-row list follows the playhead and marks the active range. Create the location edit to see the second concert.
 
 Choose Preview nearest switch in Change location to render up to two seconds around the location change closest to the master playhead. A return counts as a switch. The preview MP4 stays on disk. Blender removes the temporary edit and leaves the master selected. Use Create location edit to keep the new timeline.
+
+The Switch label shows the closest change and the inclusive preview frame range. Equal distances select the earlier change. The intro boundary itself is excluded, although the preview can include intro footage. Near the end the preview stops at the final master frame.

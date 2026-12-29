@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,97), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,98), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -39,6 +39,13 @@ def draw_ranges(layout, spans, sw, current=None):
                      icon='PLAY' if active else 'NONE')
 
 
+def draw_transition(layout, scene, spans, sw):
+    from .locations import transition_bounds
+    frame, first, last = transition_bounds(scene, spans, sw)
+    layout.label(text=(f"Badiliko {frame} · Hakiki {first}–{last}" if sw else
+                       f"Switch {frame} · Preview {first}–{last}"))
+
+
 def draw_location_timing(layout, scene, opts, sw):
     from .locations import theme_schedule
     try:
@@ -65,6 +72,7 @@ def draw_location_timing(layout, scene, opts, sw):
     layout.label(text=(f"Vipande {count} · Fremu ya kwanza {first}" if sw else
                        f"Shots {count} · First frame {first}"))
     draw_ranges(layout,spans,sw,scene.frame_current)
+    draw_transition(layout,scene,spans,sw)
     if len(spans)>1:
         row=layout.row(align=True)
         row.operator(JumpLocation.bl_idname,text="Iliyopita" if sw else "Previous range",icon="PREV_KEYFRAME").previous=True
@@ -584,6 +592,7 @@ class Panel(bpy.types.Panel):
                     try:
                         span = manual_range(concert_strip(s,sw),o.cut_frame,o.return_frame,sw)
                         draw_ranges(loc,[span],sw)
+                        draw_transition(loc,s,[span],sw)
                     except ValueError as exc:
                         loc.label(text=str(exc),icon='INFO')
                         ready=False

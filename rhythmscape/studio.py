@@ -392,6 +392,14 @@ def _render_preview(draft, sw):
             handlers.remove(report)
 
 
+def preview_bounds(source, frame, around=False):
+    """Inclusive master frames for the preview panel and the renderer."""
+    start=max(source.frame_start,min(frame,source.frame_end))
+    if around:
+        start=max(source.frame_start,start-30)
+    return start,min(source.frame_end,start+59)
+
+
 def preview(source, sw=False, *, notices=None, around=False):
     message = progress.wait_message(sw)
     if message:
@@ -410,12 +418,10 @@ def preview(source, sw=False, *, notices=None, around=False):
         if 'rs_id' in draft:
             del draft['rs_id']
         editor=draft.sequence_editor
-        start=max(source.frame_start,min(source.frame_current,source.frame_end))
-        if around:
-            start=max(source.frame_start,start-30)
+        start,last=preview_bounds(source,source.frame_current,around)
         draft.use_preview_range=False
         draft.frame_start=start
-        draft.frame_end=min(source.frame_end,start+59)
+        draft.frame_end=last
         draft.frame_step=1
         check_movies(source, sw, start=start, stop=draft.frame_end+1)
         # Scene strips have an exclusive end. A return cut can reuse the

@@ -80,6 +80,16 @@ with tempfile.TemporaryDirectory() as folder:
     assert count==3 and spans==[(11,71),(101,131)],spans
     rs.draw_ranges(Preview(),spans,False)
     assert '90 frames · 3.00 seconds' in labels
+    shifted.frame_set(1)
+    assert locations.transition_bounds(shifted,spans)==(71,41,100)
+    shifted.frame_set(86)
+    assert locations.transition_bounds(shifted,spans)==(71,41,100)
+    shifted.frame_set(87)
+    assert locations.transition_bounds(shifted,spans)==(101,71,130)
+    for sw in (False,True):
+        rs.draw_transition(Preview(),shifted,[(12,131)],sw)
+        assert ('Hakiki 1–60' if sw else 'Preview 1–60') in labels[-1]
+    assert locations.nearest_switch(86,[101,71])==71
     checked=locations.assemble(shifted,themes={'Rain':b.name},follow=True)
     actual=sorted((x.frame_final_start,x.frame_final_end) for x in locations.strips(checked)
                   if x.type=='SCENE' and x.scene==b)
@@ -132,6 +142,7 @@ with tempfile.TemporaryDirectory() as folder:
     opts.return_frame=116
     opts.ui_language='EN'
     master.frame_set(110)
+    assert locations.transition_bounds(master,[(111,116)])==(111,81,120)
     before=set(bpy.data.scenes)
     assert bpy.ops.rhythmscape.preview(location_switch=True)=={'FINISHED'}
     assert set(bpy.data.scenes)==before and bpy.context.scene==master and master.frame_current==110

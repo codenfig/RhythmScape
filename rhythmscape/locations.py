@@ -114,13 +114,27 @@ def selected_edit(master, opts, sw=False):
     return assemble(master, cuts=cuts, sw=sw)
 
 
+def nearest_switch(current, boundaries):
+    """An exact tie goes to the earlier transition."""
+    return min(boundaries, key=lambda frame:(abs(frame-current),frame))
+
+
+def transition_bounds(master, spans, sw=False):
+    from .studio import preview_bounds
+    start = concert_strip(master,sw).frame_final_start
+    # Neither the intro boundary nor the exclusive end is a concert switch.
+    cuts = (f for pair in spans for f in pair if start < f <= master.frame_end)
+    frame = nearest_switch(master.frame_current, cuts)
+    return frame, *preview_bounds(master,frame,around=True)
+
+
 def preview_transition(master, opts, sw=False, notices=None):
     """Render around the nearest actual switch without retaining the edit."""
     from . import studio
     edit = selected_edit(master, opts, sw)
     try:
         starts = sorted(s.frame_final_start for s in strips(edit) if s.type=='SCENE')
-        frame = min(starts[1:], key=lambda f:abs(f-master.frame_current))
+        frame = nearest_switch(master.frame_current, starts[1:])
         edit.frame_set(frame)
         return studio.preview(edit, sw, notices=notices, around=True)
     finally:

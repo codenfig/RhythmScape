@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.98 Commercial Beta
+
+- Show the nearest switch and inclusive preview boundaries in both languages. Use the same frame calculation for rendering and the panel. Resolve equal distances to the earlier location change.
+
 ## 1.1.97 Commercial Beta
 
 - Preview the closest actual location change or return before keeping an edit. Share manual and Story selection with final assembly and clean up the temporary scene on success or failure.
