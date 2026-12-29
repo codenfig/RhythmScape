@@ -246,7 +246,7 @@ def _publish():
             movie.parent.rmdir()
         except OSError:
             pass
-    delivery.record_export(_job['opts'], out, _job['sw'])
+    delivery.record_export(_job['opts'], out, _job['sw'], _job['stamp'])
 
 
 def _ready():

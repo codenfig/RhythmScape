@@ -54,6 +54,24 @@ with tempfile.TemporaryDirectory() as folder:
     with patch.object(rs.studio,'bpy',SimpleNamespace(ops=SimpleNamespace(wm=SimpleNamespace(path_open=launch)))):
         assert rs.studio.PreviewFolder.execute(button,ctx)=={'FINISHED'}
         assert launches==[str(out.parent)]
+        original=out.rename(root/'moved.mp4')
+        reports=[]
+        button.report=lambda level,msg:reports.append((level,msg))
+        for lang,absent,changed in [('SW','haipatikani','imebadilika'),('EN','unavailable','changed')]:
+            opts.ui_language=lang
+            assert rs.studio.CopyPreviewPath.execute(button,ctx)=={'FINISHED'}
+            assert reports[-1][0]=={'WARNING'} and absent in reports[-1][1]
+            assert manager.clipboard==str(out)
+            shutil.copy2(original,out)
+            for action in (rs.studio.CopyPreviewPath,rs.studio.PreviewFolder):
+                assert action.execute(button,ctx)=={'FINISHED'}
+                assert reports[-1][0]=={'WARNING'} and changed in reports[-1][1]
+            out.unlink()
+            out.symlink_to(original)
+            assert changed in rs.delivery.export_warning(opts,lang=='SW')
+            out.unlink()
+        original.rename(out)
+        assert not rs.delivery.export_warning(opts)
     print('PASS direct Blender video and audio')
     # Reopen a moved project and render from its packed sound.
     original_folder=root/'original project'
@@ -67,7 +85,7 @@ with tempfile.TemporaryDirectory() as folder:
     r=s.render
     seq=rs.strips(s.sequence_editor)
     opts=bpy.context.window_manager.rhythmscape
-    assert not opts.last_export and not opts.last_preview
+    assert not opts.last_export and not opts.last_preview and not opts.last_export_stamp
     s.frame_set(1)
     preview=rs.studio.preview(s)
     assert preview.parent==moved and preview.stat().st_size

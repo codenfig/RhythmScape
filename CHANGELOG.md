@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.107 Commercial Beta
+
+- Retain verified publication metadata for direct, recovered and assembled MP4s. Warn in English and Swahili about missing or replaced output when using shortcuts. Preserve access to the historical path.
+
 ## 1.1.106 Commercial Beta
 
 - Keep a separate last verified MP4 path for direct renders, numbered recoveries and assembled exports. Add bilingual folder and copy controls and reset both preview and export shortcuts on project load.

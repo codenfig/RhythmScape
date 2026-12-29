@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.107 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Verified bilingual moved, same-size replacement, symlink and restored MP4 handling with simulated desktop controls. Next test in-place edits and inaccessible drives and review last-export status when verification metadata is unavailable. Physical Intel Mac, Blender 4.5 EEVEE, live sidebar, native clipboard and launcher, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
+
 1.1.106 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Additional direct test passed with simulated folder launch and clipboard plus real project reload. Verified final paths for assembly, direct and numbered recovery, retained prior success on failed retry. Next distinguish moved or replaced MP4s from verified originals on shortcut use and test bilingual failures. Physical Intel Mac, Blender 4.5 EEVEE, live sidebar, native clipboard and launcher, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
 
 1.1.105 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Tested bilingual launch cancellation and errors, Unicode offline paths, unavailable clipboard and empty history with simulated OS interfaces. Next audit final MP4 result visibility and provide equivalent recovery shortcuts for verified exports. Physical Intel Mac, Blender 4.5 EEVEE, live sidebar, native clipboard and folder launch, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.

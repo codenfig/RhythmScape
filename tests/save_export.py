@@ -163,6 +163,7 @@ with tempfile.TemporaryDirectory() as folder:
             assert time.monotonic()<deadline
             time.sleep(.02)
     recovered=root/'relative-recovered-006.mp4'
+    assert not rs.delivery.export_warning(opts)
     assert opts.last_export==str(recovered)
     assert recovered.read_bytes()==payload and str(recovered) in opts.result
     assert race.read_bytes()==b'late writer' and not Path(late['rs_output']).exists()

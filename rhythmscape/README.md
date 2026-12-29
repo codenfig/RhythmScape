@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.106 Commercial Beta
+# RhythmScape Studio 1.1.107 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -410,3 +410,5 @@ A failed preview keeps the previous successful folder shortcut. Opening another 
 Use Copy preview path (Nakili njia ya hakiki) to copy the full filename of the last successful preview. It works from the saved path even when the drive is disconnected. A failed folder launch leaves your clipboard untouched.
 
 Last verified MP4 shows the most recent confirmed direct export, assembled video or numbered recovery. Open MP4 folder and Copy MP4 path use that published filename independently of preview results. Failed exports keep the previous shortcut. Loading a project clears both shortcuts.
+
+MP4 shortcuts compare the file identity, size and modification time with the verified export. If the file has moved or changed, Copy MP4 path still copies the recorded path and shows a warning. This quick metadata check does not decode the movie again or detect every possible content change.

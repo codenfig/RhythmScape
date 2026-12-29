@@ -612,7 +612,7 @@ def clear_preview_history(*args):
         opts = manager.rhythmscape
         if any(path and path in opts.result for path in (opts.last_preview, opts.last_export)):
             opts.result = ''
-        opts.last_preview = opts.last_export = ''
+        opts.last_preview = opts.last_export = opts.last_export_stamp = ''
 
 
 def open_preview_folder(filename, sw=False, *, exported=False):
@@ -665,7 +665,10 @@ class CopyPreviewPath(bpy.types.Operator):
             self.report({'WARNING'}, ('Imeshindikana kunakili. ' if sw else 'Could not copy. ')+filename)
             return {'CANCELLED'}
         if exported:
-            self.report({'INFO'}, 'Njia ya MP4 imenakiliwa.' if sw else 'MP4 path copied.')
+            from .delivery import export_warning
+            warning = export_warning(opts, sw)
+            message = 'Njia ya MP4 imenakiliwa.' if sw else 'MP4 path copied.'
+            self.report({'WARNING'} if warning else {'INFO'}, (message+' '+warning).strip())
         else:
             self.report({'INFO'}, 'Njia ya hakiki imenakiliwa.' if sw else 'Preview path copied.')
         return {'FINISHED'}
@@ -682,6 +685,9 @@ class PreviewFolder(bpy.types.Operator):
             exported = getattr(self,'exported',False)
             path = opts.last_export if exported else opts.last_preview
             warning = open_preview_folder(path, opts.ui_language=='SW', exported=exported)
+            if exported and not warning:
+                from .delivery import export_warning
+                warning = export_warning(opts, opts.ui_language=='SW')
         except (OSError, RuntimeError, ValueError) as exc:
             self.report({'WARNING'},str(exc))
             return {'CANCELLED'}

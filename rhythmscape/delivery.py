@@ -241,8 +241,27 @@ def publish_movie(movie, out, stamp):
         raise OSError('Destination disappeared or changed')
 
 
-def record_export(opts, out, sw):
+def export_identity(stamp):
+    return f'{stamp.st_dev}:{stamp.st_ino}:{stamp.st_size}:{stamp.st_mtime_ns}'
+
+
+def export_warning(opts, sw=False):
+    """Check the publication metadata only when a shortcut is invoked."""
+    path = Path(opts.last_export)
+    try:
+        current = path.lstat()
+    except OSError:
+        return ('MP4 haipatikani. Kagua diski au njia iliyohifadhiwa.' if sw else
+                'MP4 unavailable. Check the drive or saved path.')
+    if not stat.S_ISREG(current.st_mode) or export_identity(current) != opts.last_export_stamp:
+        return ('Faili imebadilika tangu ukaguzi. Kagua MP4 kabla ya kuitumia.' if sw else
+                'File changed since verification. Check the MP4 before using it.')
+    return ''
+
+
+def record_export(opts, out, sw, stamp=None):
     """Remember only confirmed publications, including numbered recoveries."""
+    opts.last_export_stamp = export_identity(stamp) if stamp is not None else ""
     opts.last_export = str(out)
     opts.result = ('Imehifadhiwa ' if sw else 'Saved ') + str(out)
 
@@ -420,6 +439,7 @@ def encode(scene, folder, out, sw=False):
             raise ValueError('MP4 haijathibitishwa. Fremu zimehifadhiwa. Angalia folda.' if sw else
                              'Cannot confirm MP4. Frames retained. Check the folder and hard link support. '+str(exc)) from exc
     confirm_output(out, stamp, sw, cached=True)
+    return stamp
 
 
 def destination_key(path):
@@ -514,9 +534,9 @@ class Delivery(progress.RequiresIdle, bpy.types.Operator):
             if self.finish:
                 if missing:
                     raise ValueError(f'Fremu {missing} hazipo au hazijakamilika. Endelea kuziunda kwanza.' if sw else f'{missing} frames missing or incomplete. Resume first.')
-                encode(s,folder,out,sw)
+                stamp = encode(s,folder,out,sw)
                 opts = ctx.window_manager.rhythmscape
-                record_export(opts, out, sw)
+                record_export(opts, out, sw, stamp)
                 self.report({'INFO'}, opts.result)
             elif missing:
                 self.report({'INFO'},f'Zimebaki fremu {missing}' if sw else f'{missing} frames remaining')

@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,106), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,107), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -138,6 +138,7 @@ class Settings(bpy.types.PropertyGroup):
     samples: EnumProperty(name="EEVEE samples",items=[(str(i),str(i),'') for i in (1,4,16,64)],default='4')
     output: StringProperty(name="MP4",subtype='FILE_PATH',default=os.path.expanduser("~/RhythmScape.mp4"))
     result: StringProperty()
+    last_export_stamp: StringProperty(options={'SKIP_SAVE','HIDDEN'})
     last_export: StringProperty(options={'SKIP_SAVE','HIDDEN'})
     last_preview: StringProperty(options={'SKIP_SAVE','HIDDEN'})
 
