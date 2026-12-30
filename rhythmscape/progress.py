@@ -124,9 +124,17 @@ def summary(scene, sw=False):
         samples = list(_state['intervals'])
         if 1 < n <= len(samples):
             samples = samples[1:]
-        seconds = sum(samples) / len(samples)
+        # Linear recency weights adapt to a scene cut without discarding
+        # the entire history for a single expensive frame.
+        weight = len(samples) * (len(samples) + 1) // 2
+        seconds = sum(i * duration for i, duration in enumerate(samples, 1)) / weight
         elapsed = max(0.0, monotonic() - _state['last_write'])
         remaining = seconds * (left - 1) + max(0.0, seconds - elapsed)
+        if left == 1 and elapsed >= seconds:
+            status = ('Fremu ya mwisho • muda uliopita' if sw else 'Final frame • elapsed')
+            minutes, secs = divmod(int(elapsed), 60)
+            status += f' {minutes//60}:{minutes%60:02d}:{secs:02d}'
+            return (total-left)/total, title, status
         status = eta(remaining, sw)
         if n == 1:
             status += ' • makadirio ya awali' if sw else ' • initial estimate'

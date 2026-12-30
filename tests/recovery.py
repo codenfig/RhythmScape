@@ -198,6 +198,34 @@ with tempfile.TemporaryDirectory() as tmp:
         record(4,502)
         assert d.progress.summary(s)[2].startswith('ETA 0:00:04')
         d.progress.cancelled(s)
+        # One slow startup, twelve cheap frames, then a heavier environment.
+        clock.return_value=600
+        d.progress.start(s,30)
+        record(1,700)
+        for frame in range(2,14):
+            record(frame,699+frame)
+        assert d.progress.summary(s)[2]=='ETA 0:00:17'
+        for frame in range(14,17):
+            record(frame,712+9*(frame-13))
+        assert d.progress.summary(s)[2]=='ETA 0:01:01'
+        for frame in range(17,26):
+            record(frame,712+9*(frame-13))
+        assert d.progress.summary(s)[2]=='ETA 0:00:45'
+        for frame in range(26,30):
+            record(frame,820+frame-25)
+        assert d.progress.summary(s)[2]=='ETA 0:00:05'
+        clock.return_value=889
+        assert d.progress.summary(s)[2]=='Final frame • elapsed 0:01:05'
+        assert d.progress.summary(s,True)[2]=='Fremu ya mwisho • muda uliopita 0:01:05'
+        record(30,890)
+        assert d.progress.summary(s)[0]==1
+        d.progress.finished(s)
+        assert 'assemble' in d.progress.summary(s)[2]
+        d.progress.start(s,2)
+        record(1,891)
+        clock.return_value=893
+        assert d.progress.summary(s)[2].startswith('Final frame')
+        d.progress.cancelled(s)
     # Simulate cancellation after one write, then actually render the other gaps.
     paths={i:cache/f'f{i:06d}.png' for i in range(1,31)}
     saved={i:path.read_bytes() for i,path in paths.items()}

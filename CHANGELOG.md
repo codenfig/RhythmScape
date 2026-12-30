@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.117 Commercial Beta
+
+- Weight recent frame times more heavily when scenes change. Show elapsed time for an overdue final frame in English and Swahili.
+
 ## 1.1.116 Commercial Beta
 
 - Estimate remaining render time from recent new frames. Label initial estimates and overdue frames in English and Swahili. Reset timing on resume.
