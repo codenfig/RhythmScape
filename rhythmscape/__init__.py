@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,117), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,118), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -655,7 +655,8 @@ class Panel(bpy.types.Panel):
             info=progress.summary(s,sw)
             if info:
                 box.progress(factor=info[0],text=info[1])
-                box.label(text=info[2])
+                for line in textwrap.wrap(info[2],width=max(18,int(ctx.region.width/8))):
+                    box.label(text=line)
             box.operator(delivery.Delivery.bl_idname,text=tr(delivery.Delivery.bl_label),icon='RENDER_ANIMATION')
             box.operator(delivery.Delivery.bl_idname,text=tr('Assemble MP4'),icon='FILE_MOVIE').finish=True
             if recovery:

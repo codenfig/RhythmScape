@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.117 Commercial Beta
+# RhythmScape Studio 1.1.118 Commercial Beta
 
-[Download RhythmScape Full 1.1.117 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.117.zip)
+[Download RhythmScape Full 1.1.118 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.118.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -431,3 +431,5 @@ If setup reports a long path, shorten the MP4 filename or move the output closer
 Resumable render ETA covers outstanding frames only. The first estimate includes startup. After the second new frame it uses up to 12 recent intervals, excluding startup. Resume starts a fresh estimate. A slow current frame can exceed the estimate. Assembly and verification take additional time.
 
 Recent frame times carry more weight when scene complexity changes. If the last pending frame exceeds its estimate, the panel shows elapsed time since the previous write until rendering finishes or stops.
+
+Before the first new frame is written, the resumable render panel shows the first missing frame number and elapsed time since this attempt began. Cached frames count toward progress. A single missing frame needs no ETA and the timer resets on resume.

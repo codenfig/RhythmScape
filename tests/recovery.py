@@ -182,6 +182,8 @@ with tempfile.TemporaryDirectory() as tmp:
             clock.return_value=when
             s.frame_set(frame)
             d.progress.written(s)
+        clock.return_value=59
+        assert d.progress.summary(s)[2]=='Waiting for frame 1 • elapsed 0:00:59'
         record(1,60)
         assert d.progress.summary(s)[2]=='ETA 0:04:00 • initial estimate'
         record(2,61)
@@ -226,6 +228,18 @@ with tempfile.TemporaryDirectory() as tmp:
         clock.return_value=893
         assert d.progress.summary(s)[2].startswith('Final frame')
         d.progress.cancelled(s)
+        d.progress.start(s,1,gaps={17})
+        record(3,900)
+        clock.return_value=4554
+        assert d.progress.summary(s)==(29/30,'29/30 frames','Waiting for frame 17 • elapsed 1:01:01')
+        assert d.progress.summary(s,True)[2]=='Inasubiri fremu 17 • muda uliopita 1:01:01'
+        d.progress.cancelled(s)
+        assert 'Stopped' in d.progress.summary(s)[2]
+        d.progress.start(s,1,gaps={17})
+        assert d.progress.summary(s)[2].endswith('0:00:00')
+        record(17,4560)
+        d.progress.finished(s)
+        assert d.progress.summary(s)[0]==1 and 'assemble' in d.progress.summary(s)[2]
     # Simulate cancellation after one write, then actually render the other gaps.
     paths={i:cache/f'f{i:06d}.png' for i in range(1,31)}
     saved={i:path.read_bytes() for i,path in paths.items()}

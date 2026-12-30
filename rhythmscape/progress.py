@@ -14,6 +14,7 @@ def _destination(scene):
 def start(scene, missing, folder=None, *, gaps=None):
     _state.clear()
     _state.update(owner=scene.session_uid, output=_destination(scene), job=scene['rs_id'], total=scene.frame_end, pending=missing, gaps=gaps,
+                  first_pending=min(gaps) if gaps else None,
                   folder=folder, sizes={}, written=set(), last_write=monotonic(), intervals=deque(maxlen=12), status='Rendering')
     if not bpy.app.background and not bpy.app.timers.is_registered(refresh):
         bpy.app.timers.register(refresh, first_interval=.5)
@@ -110,6 +111,12 @@ def eta(seconds, sw=False):
         seconds//3600,seconds//60%60,seconds%60)
 
 
+def elapsed_label(label, seconds, sw):
+    minutes, secs = divmod(int(max(0, seconds)), 60)
+    prefix = 'muda uliopita' if sw else 'elapsed'
+    return f'{label} • {prefix} {minutes//60}:{minutes%60:02d}:{secs:02d}'
+
+
 def summary(scene, sw=False):
     if not matches(scene):
         return None
@@ -118,7 +125,17 @@ def summary(scene, sw=False):
     total=_state['total']
     title=f'Fremu {total-left}/{total}' if sw else f'{total-left}/{total} frames'
     status=_state['status']
-    if status=='Rendering' and n and left:
+    if status=='Rendering' and not n and left:
+        elapsed = monotonic() - _state['last_write']
+        first = _state['first_pending']
+        if first is not None:
+            label = f'Inasubiri fremu {first}' if sw else f'Waiting for frame {first}'
+            status = elapsed_label(label, elapsed, sw)
+        elif elapsed >= 1:
+            status = elapsed_label('Inaunda fremu' if sw else 'Rendering', elapsed, sw)
+        elif sw:
+            status = 'Inaunda fremu'
+    elif status=='Rendering' and n and left:
         # First write includes shader compilation and startup. Retire it once
         # we have a complete frame-to-frame interval, even after a restart.
         samples = list(_state['intervals'])
@@ -131,9 +148,7 @@ def summary(scene, sw=False):
         elapsed = max(0.0, monotonic() - _state['last_write'])
         remaining = seconds * (left - 1) + max(0.0, seconds - elapsed)
         if left == 1 and elapsed >= seconds:
-            status = ('Fremu ya mwisho • muda uliopita' if sw else 'Final frame • elapsed')
-            minutes, secs = divmod(int(elapsed), 60)
-            status += f' {minutes//60}:{minutes%60:02d}:{secs:02d}'
+            status = elapsed_label('Fremu ya mwisho' if sw else 'Final frame', elapsed, sw)
             return (total-left)/total, title, status
         status = eta(remaining, sw)
         if n == 1:

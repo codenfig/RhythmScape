@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.118 Commercial Beta
+
+- Display the first missing frame and elapsed time before a new write, including single-frame recovery. Wrap long sidebar progress messages.
+
 ## 1.1.117 Commercial Beta
 
 - Weight recent frame times more heavily when scenes change. Show elapsed time for an overdue final frame in English and Swahili.
