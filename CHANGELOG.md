@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.128 Commercial Beta
+
+- Use jaw and lip activity within each portrait Story shot to select singer framing. Preserve wider silent shots and test alternate lead presets.
+
 ## 1.1.127 Commercial Beta
 
 - Center portrait Story vocal close-ups on the lead with a 40 mm lens. Test singer framing and return walks in GALA, SPORT and TRAIL outfits.

@@ -112,7 +112,7 @@ for shape,width,height in [('WIDE',640,360),('TALL',360,640),('SQUARE',480,480)]
             assert clip[:,3].min()>0
             uv=.5+.5*clip[:,:2]/clip[:,3:]
             if singing:
-                if shape=="TALL":assert cam.data.lens==40
+                if shape=="TALL":assert cam.data.lens==(27 if f<=60 else 40)
                 face_margin=min(face_margin,uv[ids].min(),1-uv[ids].max())
             else:
                 margin=min(margin,uv.min(),1-uv.max())

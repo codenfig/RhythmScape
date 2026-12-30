@@ -33,4 +33,47 @@ for world,character in [('FALLS','MIRA'),('GOLDEN','LUMI')]:
         margins.append([*uv.min(0),*(1-uv.max(0))])
     print(world,start,stop,'Margins',np.min(margins,0),'clipped',sum(min(row)<0 for row in margins),flush=True)
     assert len(margins)==60 and np.min(margins)>.05
+from rhythmscape import director
+plan=dict(shots=[(1,'Love','Verse'),(61,'Faith','Verse')])
+silent=director.camera(plan,120,[1.]*121,True,True)
+for cue,expected in [(59,[40,27]),(60,[27,40])]:
+    lips=np.zeros(120)
+    lips[cue]=-.3
+    rows=director.camera(plan,120,[1.]*121,True,True,vocal=True,articulation=(np.zeros(120),lips))
+    assert [row[-1] for row in rows]==expected
+    assert rows[expected.index(27)]==silent[expected.index(27)]
+for character in ('FINN','LUMI','CLASSIC'):
+    s=bpy.data.scenes.new(character)
+    bpy.context.window.scene=s
+    s['rs_shape']='TALL'
+    grid=list(range(1,121,15))
+    track=(np.r_[np.ones(60),np.zeros(60)],np.zeros(120))
+    rs.stage.build(s,grid,120,0,False,[1.]*121,[1.]*121,[1.]*len(grid),'STEP','FALLS',
+                   character=character,singer='LEAD',singing_track=track,
+                   story=dict(plan,sections=plan['shots']))
+    cam=s.camera
+    cam.data.sensor_fit='VERTICAL'
+    cam.data.sensor_height=25
+    actor=next(o for o in s.objects if o.name.startswith('Pop crew • 12'))
+    head=actor.vertex_groups['Head'].index
+    ids=[v.index for v in actor.data.vertices if any(g.group==head for g in v.groups)]
+    close=actor.data.shape_keys.key_blocks['Sing • close']
+    mouth=[i for i in ids if (close.data[i].co-actor.data.vertices[i].co).length>.0001]
+    assert mouth
+    widths=[]
+    for f in (1,15,30,45,60,61,75,90,105,120):
+        s.frame_set(f)
+        graph=bpy.context.evaluated_depsgraph_get()
+        obj=actor.evaluated_get(graph)
+        camera=cam.evaluated_get(graph)
+        assert camera.data.lens==(40 if f<=60 else 27)
+        m=np.array(camera.calc_matrix_camera(graph,x=360,y=640) @ camera.matrix_world.inverted() @ obj.matrix_world)
+        xyz=np.empty(len(obj.data.vertices)*3,dtype=np.float32)
+        obj.data.vertices.foreach_get('co',xyz)
+        clip=xyz.reshape(-1,3) @ m[:,:3].T + m[:,3]
+        assert clip[ids,3].min()>0
+        uv=.5+.5*clip[:,:2]/clip[:,3:]
+        assert min(uv[ids].min(),1-uv[ids].max())>.05, (character,f)
+        widths.append(np.ptp(uv[mouth,0]))
+    assert min(widths[:5])>max(widths[5:]),(character,widths)
 rs.unregister()

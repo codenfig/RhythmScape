@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.128 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Verified shot-local lip and jaw gating, head margins and projected mouth width for FINN, LUMI and CLASSIC. Next inspect mouth occlusion by hands or props during active vocals and test with evaluated geometry. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live sidebar, native clipboard and launcher, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
+
 1.1.127 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Tested portrait 40 mm vocal shots and sampled GALA landscape, TRAIL portrait and SPORT square return walks and singer transitions. Next check alternate character hair and lip visibility in portrait vocal shots and preserve non-vocal framing. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live sidebar, native clipboard and launcher, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
 
 1.1.126 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Fixed landscape Journey clipping and tested 450 fractional samples plus entry and exit holds across three formats. Next test wide and square return walks with alternate wardrobes and singer close-up transitions. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live sidebar, native clipboard and launcher, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.

@@ -201,7 +201,7 @@ def _motion_shots(plan):
     return shots
 
 
-def camera(plan,end,energy,close,portrait=False,*,vocal=False):
+def camera(plan,end,energy,close,portrait=False,*,vocal=False, articulation=None):
     travel=excursions(plan,end)
     rows=[]
     shots = _motion_shots(plan)
@@ -225,7 +225,13 @@ def camera(plan,end,energy,close,portrait=False,*,vocal=False):
                 shot=((side*4,-15,3.6),(-side*1.7,-10,2.3),(0,1,3.28),(0,1,1.52),30)
             elif close and (theme in ('Heartbreak','Love','Rain','Faith') or (not wide and j%3==1)):
                 shot=((side*.62,-5.8,1.56),(-side*.52,-5.43,1.44),(-.06,-3,1.28),(-.06,-3,1.35),39)
-                if portrait and vocal:
+                # Mouth arrays are zero-based, shot endpoints are inclusive.
+                active = portrait and vocal
+                if active and articulation is not None:
+                    jaw, lips = articulation
+                    active = any(jaw[i] >= .1 or abs(lips[i]) >= .09
+                                 for i in range(start-1, min(last, len(jaw), len(lips))))
+                if active:
                     # Center the singer for vertical lyrics and lip articulation.
                     shot=((side*.38,-6.35,1.62),(-side*.32,-6.08,1.55),
                           (0,-3,1.48),(0,-3,1.53),40)
