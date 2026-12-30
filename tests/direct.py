@@ -57,6 +57,12 @@ with tempfile.TemporaryDirectory() as folder:
             settings.ui_language='SW' if sw else 'EN'
             rs.studio.CheckSetup.execute(setup,context)
             assert reports[-1][0]=={'INFO'} and 'GiB' in settings.result
+            settings.output='//unsaved.mp4'
+            with patch.object(rs.delivery,'check_publication') as probe:
+                rs.studio.CheckSetup.execute(setup,context)
+                probe.assert_not_called()
+            assert reports[-1][0]=={'WARNING'} and ('Hifadhi' if sw else 'Save') in settings.result
+            settings.output=str(out)
             for code,word in [(errno.EACCES,'ruhusa' if sw else 'permissions'),
                               (errno.EROFS,'ruhusa' if sw else 'permissions'),
                               (errno.ENOSPC,'nafasi' if sw else 'quota'),
@@ -155,6 +161,19 @@ with tempfile.TemporaryDirectory() as folder:
     opts=bpy.context.window_manager.rhythmscape
     assert not opts.last_export and not opts.last_preview and not opts.last_export_stamp
     s.frame_set(1)
+    context.scene=s
+    with patch.object(rs.studio,'checks',return_value='FFmpeg'):
+        for sw in (False,True):
+            settings.ui_language='SW' if sw else 'EN'
+            for path in ('//local.mp4',str(moved/'local.mp4'),'//different.mp4'):
+                settings.output=path
+                rs.studio.CheckSetup.execute(setup,context)
+                assert str(moved/'local.mp4') in settings.result and str(original_folder) not in settings.result
+                if path=='//different.mp4':
+                    assert reports[-1][0]=={'WARNING'} and ('tofauti' if sw else 'different path') in settings.result
+                    assert str(moved/'different.mp4') in settings.result
+                else:assert reports[-1][0]=={'INFO'}
+                assert r.filepath==s['rs_output']=='//local.mp4'
     preview=rs.studio.preview(s)
     assert preview.parent==moved and preview.stat().st_size
     direct.start(s,opts)

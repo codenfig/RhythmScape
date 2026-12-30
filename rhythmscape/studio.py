@@ -130,12 +130,24 @@ class CheckSetup(progress.RequiresIdle, bpy.types.Operator):
         try:
             if not opts.output.strip():
                 raise ValueError('Chagua njia ya MP4.' if sw else 'Choose an MP4 path.')
-            folder = output_path(ctx.scene, opts.output, sw=sw).parent
+            selected = output_path(ctx.scene, opts.output, sw=sw)
+            folder = selected.parent
             check_publication(folder, sw)
             free = shutil.disk_usage(folder).free / (1024 ** 3)
             status = (f'Jaribio la folda limefaulu. Nafasi iliyobaki {free:.2f} GiB' if sw else
                       f'Output folder test passed. {free:.2f} GiB free')
-            level = {'INFO'}
+            status += '\n' + ('MP4 iliyochaguliwa • ' if sw else 'Selected MP4 • ') + str(selected)
+            if ctx.scene.get('rs_output'):
+                master = output_path(ctx.scene, sw=sw)
+                if os.path.realpath(master) != os.path.realpath(selected):
+                    warning = ('Mradi ulioundwa unatumia njia tofauti. Folda iliyochaguliwa pekee imekaguliwa.'
+                               if sw else 'Master uses a different path. Only the selected folder was tested.')
+                    status = warning + '\n' + status + '\n' + ('Njia ya mradi • ' if sw else 'Master MP4 • ') + str(master)
+                    level = {'WARNING'}
+                else:
+                    level = {'INFO'}
+            else:
+                level = {'INFO'}
         except ValueError as exc:
             status = str(exc)
         except OSError as exc:

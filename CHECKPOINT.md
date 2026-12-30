@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.113 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Verified unsaved path rejection, moved project resolution and bilingual selected versus master warnings. Next check setup for invalid MP4 extensions, directories and existing targets without overwriting files. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live sidebar, native clipboard and launcher, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
+
 1.1.112 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Tested setup free space and simulated quota, missing folder, permission and read-only failures in both languages. Next test setup paths for unsaved and relocated projects and distinguish selected output from a previously generated master destination. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live sidebar, native clipboard and launcher, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
 
 1.1.111 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Simulated unsupported hard links for direct and preview destinations in both languages. Next test quota and permission errors during preflight and publication and check setup diagnostics for destination support. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live sidebar, native clipboard and launcher, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.

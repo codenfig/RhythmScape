@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.113 Commercial Beta
+
+- Show the resolved MP4 selection in setup and warn in English and Swahili when the active master destination differs. Test unsaved paths and relocated Blender projects.
+
 ## 1.1.112 Commercial Beta
 
 - Check setup tests the selected MP4 folder and reports free GiB with dependency results. Explain missing folders, read-only drives, permissions and quota failures in English and Swahili.

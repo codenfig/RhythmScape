@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.112 Commercial Beta
+# RhythmScape Studio 1.1.113 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -422,3 +422,5 @@ If a preview changes during verification, retry in a stable local folder. Rhythm
 Before rendering a preview or direct MP4, RhythmScape tests hard link creation in a temporary folder. If the drive rejects it, choose a writable local output folder with hard link support. Verify the finished MP4 before copying it to your external drive.
 
 Use Check setup after selecting an MP4 path. It tests temporary file creation and hard links in the selected folder and reports available GiB alongside dependency checks. Free space is a snapshot. Long renders and cached frames may need more.
+
+Check setup shows the resolved MP4 selection and warns if the active master stores another destination. Only the selected folder is tested. Save your Blender project before choosing a // relative path. After moving a project, reopen it and check both paths before rendering. Setup leaves the master unchanged.
