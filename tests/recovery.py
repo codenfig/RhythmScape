@@ -175,6 +175,29 @@ with tempfile.TemporaryDirectory() as tmp:
         for path in tail:
             assert sum(c.args[0]==path for c in checks.call_args_list)==1
     assert all((p.stat().st_mtime_ns,p.read_bytes())==v for p,v in tail.items())
+    # Model a slow first write, redraws, skipped cached frames and a long pause.
+    with patch.object(d.progress,'monotonic',return_value=0) as clock:
+        d.progress.start(s,5,gaps={1,3,4,5,6})
+        def record(frame,when):
+            clock.return_value=when
+            s.frame_set(frame)
+            d.progress.written(s)
+        record(1,60)
+        assert d.progress.summary(s)[2]=='ETA 0:04:00 • initial estimate'
+        record(2,61)
+        record(1,62)
+        record(3,64)
+        assert d.progress.summary(s)[2]=='ETA 0:00:12'
+        clock.return_value=65
+        assert d.progress.summary(s,True)[2]=='Muda uliobaki 0:00:11'
+        clock.return_value=75
+        assert d.progress.summary(s)[2]=='ETA 0:00:08 • frame taking longer'
+        d.progress.cancelled(s)
+        clock.return_value=500
+        d.progress.start(s,3,gaps={4,5,6})
+        record(4,502)
+        assert d.progress.summary(s)[2].startswith('ETA 0:00:04')
+        d.progress.cancelled(s)
     # Simulate cancellation after one write, then actually render the other gaps.
     paths={i:cache/f'f{i:06d}.png' for i in range(1,31)}
     saved={i:path.read_bytes() for i,path in paths.items()}

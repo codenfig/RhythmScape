@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.116 Commercial Beta
+
+- Estimate remaining render time from recent new frames. Label initial estimates and overdue frames in English and Swahili. Reset timing on resume.
+
 ## 1.1.115 Commercial Beta
 
 - Give bilingual setup and generation guidance for overlong paths, inaccessible folders and circular symbolic links. Reject trailing separators and embedded nulls before path normalization.

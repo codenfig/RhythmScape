@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.115 Commercial Beta
+# RhythmScape Studio 1.1.116 Commercial Beta
 
-[Download RhythmScape Full 1.1.115 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.115.zip)
+[Download RhythmScape Full 1.1.116 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.116.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -427,3 +427,5 @@ Check setup shows the resolved MP4 selection and warns if the active master stor
 Select an unused .mp4 filename in an existing folder. Check setup warns about occupied names, including directories and broken symbolic links, before probing the folder. A successful check does not reserve the name.
 
 If setup reports a long path, shorten the MP4 filename or move the output closer to the drive root. Select a writable folder without circular symbolic links and include the filename without a trailing slash.
+
+Resumable render ETA covers outstanding frames only. The first estimate includes startup. After the second new frame it uses up to 12 recent intervals, excluding startup. Resume starts a fresh estimate. A slow current frame can exceed the estimate. Assembly and verification take additional time.

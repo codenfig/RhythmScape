@@ -1,5 +1,6 @@
 """In-memory progress for one resumable animation render."""
 from time import monotonic
+from collections import deque
 import shutil
 import bpy
 
@@ -13,7 +14,7 @@ def _destination(scene):
 def start(scene, missing, folder=None, *, gaps=None):
     _state.clear()
     _state.update(owner=scene.session_uid, output=_destination(scene), job=scene['rs_id'], total=scene.frame_end, pending=missing, gaps=gaps,
-                  folder=folder, sizes={}, written=set(), since=monotonic(), status='Rendering')
+                  folder=folder, sizes={}, written=set(), last_write=monotonic(), intervals=deque(maxlen=12), status='Rendering')
     if not bpy.app.background and not bpy.app.timers.is_registered(refresh):
         bpy.app.timers.register(refresh, first_interval=.5)
 
@@ -69,6 +70,9 @@ def written(scene,*args):
                 return
         if gaps is not None:
             gaps.discard(frame)
+        now = monotonic()
+        _state['intervals'].append(max(0.0, now - _state['last_write']))
+        _state['last_write'] = now
         _state['written'].add(frame)
 
 
@@ -115,7 +119,19 @@ def summary(scene, sw=False):
     title=f'Fremu {total-left}/{total}' if sw else f'{total-left}/{total} frames'
     status=_state['status']
     if status=='Rendering' and n and left:
-        status=eta((monotonic()-_state['since'])*left/n,sw)
+        # First write includes shader compilation and startup. Retire it once
+        # we have a complete frame-to-frame interval, even after a restart.
+        samples = list(_state['intervals'])
+        if 1 < n <= len(samples):
+            samples = samples[1:]
+        seconds = sum(samples) / len(samples)
+        elapsed = max(0.0, monotonic() - _state['last_write'])
+        remaining = seconds * (left - 1) + max(0.0, seconds - elapsed)
+        status = eta(remaining, sw)
+        if n == 1:
+            status += ' • makadirio ya awali' if sw else ' • initial estimate'
+        elif elapsed > seconds:
+            status += ' • fremu imechukua muda zaidi' if sw else ' • frame taking longer'
     elif sw:
         status={'Rendering':'Inaunda fremu',
                 'Low space • free space and resume':'Nafasi haitoshi • ongeza nafasi kisha endelea',
