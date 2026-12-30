@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.123 Commercial Beta
+
+- Connect paired Journey shots within the eight-step trail. Check baked wildlife foot contact across two walking cycles in STAG and CRATER.
+
 ## 1.1.122 Commercial Beta
 
 - Share walking and camera routes across consecutive Journey cues. Recognize selected Swahili commands and preserve following affirmative actions.

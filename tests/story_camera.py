@@ -15,6 +15,9 @@ for lyric,expected in [('kimbieni','Journey'),('chezani','Party'),('msiache kuki
                        ('usitembee mtoni, cheza','Party'),('usikimbie','Verse')]:
     assert director.plan([(0,3,lyric)],0,90,grid,[])['theme']==expected,lyric
 continuous=director.excursions(dict(shots=shots),390)
+assert continuous[150][0]==continuous[151][0]
+assert all(-5.63<=value[0]<=-1.94 for value in continuous.values())
+assert all(continuous[f][0]<=continuous[f-1][0] for f in range(2,301))
 shots.insert(1,(76,'Journey','Refrain'))
 shots.insert(2,(226,'Journey','Refrain'))
 assert director.excursions(dict(shots=shots),390)==continuous

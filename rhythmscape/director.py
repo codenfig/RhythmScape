@@ -244,14 +244,20 @@ def excursions(plan,end):
         if theme!='Journey':
             continue
         stop=shots[i+1][0]-1 if i+1<len(shots) else end
+        # Pair consecutive camera shots on the same eight-step stage.
+        # The second shot starts where the performer and bird stopped.
+        offset = 0
         while start<=stop:
             length=stop-start+1
             duration=length if length<=195 else length//((length+194)//195)
             steps=max(2,min(8,round(duration*.75/14)))
+            if offset or length > duration:
+                steps = min(4, steps)
             walking=max(1,int(duration*.76))
             for k in range(duration):
                 phase=steps*min(1,k/walking)
                 look=max(0,(k-walking)/max(1,duration-1-walking))
-                travel[start+k]=(-1.94-.46*phase,phase,look,steps)
+                travel[start+k]=(-1.94-.46*(offset+phase),phase,look,steps)
+            offset = 0 if offset else steps
             start+=duration
     return travel

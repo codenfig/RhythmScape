@@ -29,6 +29,26 @@ with tempfile.TemporaryDirectory() as folder:
         concert=locations.strips(master)['Live festival'].scene
         scenes.append((master,concert))
         assert concert.render.engine=='BLENDER_EEVEE_NEXT'
+        # Evaluate baked root and hoof curves together across two gait cycles.
+        feet=[o for o in concert.objects if ' • Foot ' in o.name and o.parent and 'crossing' in o.parent.name]
+        assert feet and len(feet)%4==0,world
+        for foot in feet:
+            animal=foot.parent
+            def curve(node,axis):
+                return node.animation_data.action.fcurves.find('location',index=axis)
+            root_x=curve(animal,0)
+            local_x,local_z=curve(foot,0),curve(foot,2)
+            planted=[]
+            previous=None
+            for frame in range(1,101):
+                height=local_z.evaluate(frame)*animal.scale.z
+                assert height>=-1e-6
+                x=root_x.evaluate(frame)+local_x.evaluate(frame)*animal.scale.x
+                if height<1e-9:
+                    if previous is not None:planted.append(abs(x-previous))
+                    previous=x
+                else:previous=None
+            assert len(planted)>=45 and max(planted)<1e-5,(foot.name,len(planted),max(planted,default=0))
         # CPU-only cut test. Keep the generated camera and timing.
         concert.render.engine='CYCLES'
         concert.cycles.samples=1
