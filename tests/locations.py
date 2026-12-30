@@ -50,6 +50,16 @@ with tempfile.TemporaryDirectory() as folder:
                            ('not only rain','Rain'),('hakuna mvua','Verse'),
                            ('no rain, then rain','Rain'),('not alone, pamoja','Unity')]:
         assert director.plan([(0,4,lyric)],0,120,beats,[])['theme']==expected,lyric
+    for lyric,expected in [('msituni','Journey'),('mtoni','Journey'),('milimani','Journey'),
+                           ('moyoni','Love'),('huzuni','Heartbreak'),('si mvuani, njiani','Journey'),
+                           ("don't you cry, pamoja",'Unity'),('won’t you ever dance','Verse'),
+                           ("I don't feel lonely, juani",'Dawn'),("don't you worry, dance",'Party')]:
+        assert director.plan([(0,4,lyric)],0,120,beats,[])['theme']==expected,lyric
+    repeated=Path(folder)/'repeated.lrc'
+    repeated.write_text('[00:00.00][00:04.10]si mvuani, njiani\n[00:02.10]moyoni\n',encoding='utf8')
+    repeat=director.plan(director.timed(repeated),0,180,list(range(1,181,15)),[])
+    assert repeat['sections']==[(1,'Journey','Refrain'),(64,'Love','Verse'),(124,'Journey','Refrain')],repeat
+    assert [shot[0] for shot in repeat['shots']]==[1,61,121],repeat
     guide=Path(folder)/'story.lrc'
     guide.write_text('[offset:+500]\n[00:00.50]mvua\n[00:02.61]no rain, safari\n')
     story=director.plan(director.timed(guide),0,120,beats,[])

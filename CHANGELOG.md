@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.120 Commercial Beta
+
+- Recognize eleven Swahili locative forms and short English negations with pronouns in Story mode. Test repeated mixed-language refrain timestamps independently from camera beats.
+
 ## 1.1.119 Commercial Beta
 
 - Ignore directly negated English and Swahili Story keywords. Test mixed-language timed location changes and manual overrides while preserving lyric timing.

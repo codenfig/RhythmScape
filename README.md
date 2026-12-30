@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.119 Commercial Beta
+# RhythmScape Studio 1.1.120 Commercial Beta
 
-[Download RhythmScape Full 1.1.119 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.119.zip)
+[Download RhythmScape Full 1.1.120 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.120.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -435,3 +435,5 @@ Recent frame times carry more weight when scene complexity changes. If the last 
 Before the first new frame is written, the resumable render panel shows the first missing frame number and elapsed time since this attempt began. Cached frames count toward progress. A single missing frame needs no ETA and the timer resets on resume.
 
 Story uses keyword rules for timed lyrics. In “no rain, safari” the Journey cue remains active. In “bila mvua, morning” Dawn remains active. This handles simple nearby negation and can miss idioms or longer clauses. Lyric timing stays unchanged. Use a manual location cut to override a Story cut at the same frame.
+
+Story recognizes Swahili forms such as msituni, mtoni and milimani as Journey cues. It can skip pronouns in short negative phrases such as “don’t you cry”. These rules affect theme selection only. Repeated timed lines retain their lyric timestamps while camera cuts can align to nearby beats.

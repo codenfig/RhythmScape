@@ -89,6 +89,15 @@ def transcript(path, sw=False):
     return rows
 
 
+# Explicit forms avoid stripping -ni from unrelated words such as huzuni.
+_LOCATIVES = {
+    'msituni': 'msitu', 'misituni': 'msitu', 'mtoni': 'mto',
+    'mlimani': 'mlima', 'milimani': 'mlima', 'darajani': 'daraja',
+    'barabarani': 'barabara', 'njiani': 'njia', 'safarini': 'safari',
+    'mvuani': 'mvua', 'juani': 'jua', 'moyoni': 'moyo',
+}
+
+
 def story_terms(text):
     """Exclude a directly negated cue without altering timing or refrain text."""
     tokens = re.findall(r"[^\W\d_]+(?:'[^\W\d_]+)?|[,;:.!?—]", text.casefold().replace("’", "'"))
@@ -101,10 +110,15 @@ def story_terms(text):
         if skip and token in ('only', 'tu'):
             skip = False
             continue
+        if skip and token in ('i', 'we', 'you', 'he', 'she', 'they', 'it',
+                              'my', 'your', 'our', 'their', 'his', 'her',
+                              'ever', 'really', 'feel', 'feeling', 'be', 'want'):
+            continue
         if skip and token in ('a', 'the', 'any', 'more', 'longer', 'in', 'to', 'kwa', 'ya', 'na', 'tena'):
             continue
         if not skip:
-            terms.update(re.findall(r"[^\W\d_]+", token))
+            for word in re.findall(r"[^\W\d_]+", token):
+                terms.add(_LOCATIVES.get(word, word))
         skip = False
     return terms
 
