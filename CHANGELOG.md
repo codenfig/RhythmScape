@@ -1,5 +1,10 @@
 # RhythmScape Studio
 
+## 1.1.130 Commercial Beta
+
+- Build wardrobe motion from the rest mesh so moving sleeves and fabric never replay a facial pose.
+- Preserve the lip contour and close the teeth, tongue and interior bands at full jaw closure. Test Mira with Rigify, group vocals, hair motion and camera rays to mouth surfaces.
+
 ## 1.1.129 Commercial Beta
 
 - Lower high claps near active mouth cues and increase portrait vocal headroom. Check 540 mouth sight lines during animated claps for Finn, Lumi and Classic.

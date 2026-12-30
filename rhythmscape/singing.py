@@ -153,10 +153,15 @@ def bake(mesh,indices,track,anim):
     close=mesh.shape_key_add(name='Sing • close',from_mix=False)
     round_key=mesh.shape_key_add(name='Sing • round',from_mix=False)
     round_key.slider_min=-1
+    # The lip, teeth, mouth interior and tongue share a curved outline.
+    # At full closure retain the lip band and fold the other bands to its edge.
+    depth=max((-.103+.031*(close.data[i].co.x/.083)**2-close.data[i].co.z
+               for i in indices),default=0.)
     for i in indices:
         v=close.data[i].co
         top=-.103+.031*(v.x/.083)**2
-        dz=(top-v.z)*.89
+        edge=.09*depth*max(0.,1-(v.x/.083)**2)**.75
+        dz=max(0.,top-v.z-edge)
         v.z+=dz
         v.y-=dz*.42
         v=round_key.data[i].co

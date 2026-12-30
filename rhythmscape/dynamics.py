@@ -78,7 +78,7 @@ def clothing(mesh, parts, times, samples, idx, dress, wind, strength, anim):
     lateral=12*inertia(hip,2.05)+.35*gust
     vertical=10*inertia(lift,2.55)+.15*gust
     def bake(label,values,displace):
-        key=mesh.shape_key_add(name=label)
+        key=mesh.shape_key_add(name=label,from_mix=False)
         key.slider_min=-1
         for name,indices in parts.items():
             for i in indices:

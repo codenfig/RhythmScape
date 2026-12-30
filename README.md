@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.129 Commercial Beta
+# RhythmScape Studio 1.1.130 Commercial Beta
 
-[Download RhythmScape Full 1.1.129 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.129.zip)
+[Download RhythmScape Full 1.1.130 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.130.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -453,3 +453,5 @@ For vertical Story videos, enable spotlight and a singing track to frame the lea
 Portrait Story close-ups use the singing track’s jaw and lip cues within each shot. Shots without active articulation keep the wider composition. This rule uses animation cues and does not detect vocals directly from the mix.
 
 During active mouth cues, singers ease high claps down toward chest level. Portrait vocal close-ups keep the 40 mm lens with extra room for hair and movement. Preview custom outfits and props for obstructions.
+
+Newly generated singing characters close the visible lip band over the teeth and tongue at full closure. Existing animation keys remain unchanged in saved projects.

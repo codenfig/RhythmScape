@@ -88,4 +88,51 @@ for character in ('FINN','LUMI','CLASSIC'):
         widths.append(np.ptp(uv[mouth,0]))
     assert not blocked,(character,blocked[:8])
     assert min(widths[:60])>max(widths[60:]),(character,widths)
+import addon_utils
+addon_utils.enable('rigify',default_set=True)
+s=bpy.data.scenes.new('Mira group')
+bpy.context.window.scene=s
+s['rs_shape']='TALL'
+s['rs_rigify']=True
+s['rs_outfit']='GALA'
+grid=list(range(1,91,15))
+track=(np.r_[np.ones(75)*.55,np.zeros(15)],np.repeat([-.5,-1.,1.],30))
+plan=dict(shots=[(1,'Love','Verse')])
+rs.stage.build(s,grid,90,0,False,[1.]*91,[1.]*91,[1.]*6,'CLAP','FALLS',character='MIRA',singer='GROUP',singing_track=track,companion=True,story=dict(plan,sections=plan['shots']))
+cam=s.camera
+cam.data.sensor_fit='VERTICAL'
+cam.data.sensor_height=25
+actor=next(o for o in s.objects if o.name.startswith('Pop crew • 12'))
+keys=actor.data.shape_keys.key_blocks
+singers=[o.name for o in s.objects if o.type=='MESH' and o.data.shape_keys and 'Sing • round' in o.data.shape_keys.key_blocks]
+assert len(singers)==8 and s['rs_rigify']
+mouth={i for i,v in enumerate(keys['Sing • round'].data) if abs(v.co.y-actor.data.vertices[i].co.y)>.001}
+faces=[p.index for p in actor.data.polygons if all(i in mouth for i in p.vertices)]
+assert len(faces)==64
+sway=[]
+blocked=[]
+for f in range(1,91):
+    s.frame_set(f)
+    graph=bpy.context.evaluated_depsgraph_get()
+    obj=actor.evaluated_get(graph)
+    sway.append(keys['Locks • sway'].value)
+    if f>75:
+        # Measure the actual separation of opposing edges. Polygon area
+        # is numerically unstable on collapsed quads after rig transforms.
+        assert keys['Sing • close'].value>.999
+        for i,idx in enumerate(faces):
+            if i%4:
+                a,b,c,d=(obj.data.vertices[v].co for v in obj.data.polygons[idx].vertices)
+                gap=max((a-b).length,(c-d).length)
+                assert gap<1e-5,(f,idx,gap)
+        assert obj.data.polygons[faces[32]].area>1e-6
+    origin=cam.evaluated_get(graph).matrix_world.translation
+    for idx in (faces[4:-4] if f<=75 else faces[4:-4:4]):
+        ray=obj.matrix_world @ obj.data.polygons[idx].center-origin
+        hit,pt,normal,face,source,_=s.ray_cast(graph,origin,ray.normalized(),distance=ray.length+.01)
+        if not hit or source!=actor or face not in faces:
+            blocked.append((f,idx,face,source.name if source else 'miss'))
+assert not blocked,blocked[:5]
+assert max(sway)>min(sway)
+
 rs.unregister()
