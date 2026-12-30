@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.124 Commercial Beta
+
+- Replace long Journey trail resets with camera-facing backsteps. Extend camera coverage to 690 frames and check planted feet in SAVANNA, STAG and CRATER.
+
 ## 1.1.123 Commercial Beta
 
 - Connect paired Journey shots within the eight-step trail. Check baked wildlife foot contact across two walking cycles in STAG and CRATER.

@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.123 Commercial Beta
+# RhythmScape Studio 1.1.124 Commercial Beta
 
-[Download RhythmScape Full 1.1.123 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.123.zip)
+[Download RhythmScape Full 1.1.124 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.124.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -442,4 +442,4 @@ Story distinguishes “stop dancing” from “don’t stop dancing” for a lim
 
 Adjacent Journey cues share a walking route and camera path while keeping separate lyric events. Long routes still use multiple shots. Story recognizes selected Swahili commands including kimbieni, chezani and msiache kukimbia.
 
-Long Journey sequences share an eight-step trail across pairs of camera shots. The second shot continues from the first lookout. Longer sequences reuse the trail at the next pair. Pip follows in flight.
+Long Journey sequences share an eight-step trail across pairs of camera shots. The second shot continues from the first lookout. Longer sequences backstep along the trail while facing the camera, then advance again. Pip follows in flight.

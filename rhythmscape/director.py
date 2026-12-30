@@ -237,7 +237,7 @@ def camera(plan,end,energy,close,portrait=False):
 
 
 def excursions(plan,end):
-    """Map adventure frames to distance, stride phase and lookout progress."""
+    """Map adventure frames to distance, phase, lookout progress and signed step count."""
     travel={}
     shots = _motion_shots(plan)
     for i,(start,theme,_) in enumerate(shots):
@@ -247,6 +247,7 @@ def excursions(plan,end):
         # Pair consecutive camera shots on the same eight-step stage.
         # The second shot starts where the performer and bird stopped.
         offset = 0
+        direction = 1
         while start<=stop:
             length=stop-start+1
             duration=length if length<=195 else length//((length+194)//195)
@@ -257,7 +258,9 @@ def excursions(plan,end):
             for k in range(duration):
                 phase=steps*min(1,k/walking)
                 look=max(0,(k-walking)/max(1,duration-1-walking))
-                travel[start+k]=(-1.94-.46*(offset+phase),phase,look,steps)
-            offset = 0 if offset else steps
+                travel[start+k]=(-1.94-.46*(offset+direction*phase),phase,look,direction*steps)
+            offset += direction*steps
+            if offset in (0, 8):
+                direction = -direction
             start+=duration
     return travel

@@ -22,16 +22,16 @@ with tempfile.TemporaryDirectory() as folder:
         audio_file.setparams((1,2,48000,0,'NONE',''))
         audio_file.writeframes(signal.tobytes())
     scenes=[]
-    for world,color in [('STAG',(1,0,0,1)),('CRATER',(0,0,1,1))]:
+    for world,color in [('SAVANNA',(0,1,0,1)),('STAG',(1,0,0,1)),('CRATER',(0,0,1,1))]:
         opts.world=world
         opts.output='//'+world+'.mp4'
         master=rs.generate(bpy.context,opts,str(song),120,120,list(range(1,121,15)),[.8]*121,[.6]*121,[.7]*8)
         concert=locations.strips(master)['Live festival'].scene
-        scenes.append((master,concert))
+        if world!='SAVANNA':scenes.append((master,concert))
         assert concert.render.engine=='BLENDER_EEVEE_NEXT'
         # Evaluate baked root and hoof curves together across two gait cycles.
         feet=[o for o in concert.objects if ' • Foot ' in o.name and o.parent and 'crossing' in o.parent.name]
-        assert feet and len(feet)%4==0,world
+        assert len(feet)==(8 if world=='STAG' else 12),world
         for foot in feet:
             animal=foot.parent
             def curve(node,axis):

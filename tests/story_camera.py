@@ -24,7 +24,12 @@ assert director.excursions(dict(shots=shots),390)==continuous
 for frame in (76,226):
     assert abs(continuous[frame][0]-continuous[frame-1][0])<.06
 assert [r[0] for r in director.camera(dict(shots=shots),390,[1.]*391,True,True)]==[1,151,301]
-rs.stage.build(s,grid,390,0,False,[1.]*391,[1.]*391,[1.]*len(grid),'STEP','FALLS',
+shots[-1]=(601,'Love','Verse')
+grid=list(range(1,691,15))
+extended=director.excursions(dict(shots=shots),690)
+assert all(abs(extended[f][0]-extended[f-1][0])<.06 for f in range(2,601))
+assert extended[600][0]==extended[1][0] and extended[301][3]<0
+rs.stage.build(s,grid,690,0,False,[1.]*691,[1.]*691,[1.]*len(grid),'STEP','FALLS',
                character='MIRA',companion=True,story=dict(shots=shots,sections=shots))
 s.render.resolution_x,s.render.resolution_y=360,640
 cam=s.camera
@@ -33,7 +38,7 @@ cam.data.sensor_height=25
 lead=s.objects['Pop crew • 12']
 pip=[o for o in s.objects if o.name.startswith('Pip •')]
 assert len(pip)==4
-for start,stop in [(1,151),(151,301),(301,391)]:
+for start,stop in [(1,151),(151,301),(301,451),(451,601),(601,691)]:
     margins=[]
     for f in range(start,stop):
         s.frame_set(f)

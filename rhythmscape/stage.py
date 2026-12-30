@@ -810,8 +810,10 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        roll+=physics*.56*(body-roll)
       trek=travel.get(f) if hiking else None
       if trek:
-       _,phase_walk,look,steps=trek
-       swing=sin(pi*phase_walk)
+       _,phase_walk,look,signed_steps=trek
+       direction=1 if signed_steps>0 else -1
+       steps=abs(signed_steps)
+       swing=direction*sin(pi*phase_walk)
        hips=V((.027*swing,.006,.853+.035*swing*swing))
        roll=.04*swing
       pose('Chest',hips,Matrix.Rotation(roll,3,'Y').to_quaternion())
@@ -841,10 +843,10 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         before=max(0,n-1)
         contact=before+(n+1-before)*q*q*(3-2*q) if moving else n
         if look and not moving:contact=n+min(1,look*3)**2*(3-2*min(1,look*3))
-        ankle=V((h*.114,(phase_walk-contact)*.46/size,.096+(.12*sin(pi*q)**2 if moving else .09*sin(pi*min(1,look*3))**2)))
+        ankle=V((h*.114,direction*(phase_walk-contact)*.46/size,.096+(.12*sin(pi*q)**2 if moving else .09*sin(pi*min(1,look*3))**2)))
        foot_rot=None
        if trek and articulated:
-        pitch=stride.pitch(moving,q,n,steps,look)
+        pitch=direction*stride.pitch(moving,q,n,steps,look)
         clearance,shift=stride.support(sole_profile,pitch)
         ankle.z+=clearance-.096
         ankle.y+=shift
