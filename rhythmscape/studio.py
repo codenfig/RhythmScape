@@ -123,8 +123,25 @@ class CheckSetup(progress.RequiresIdle, bpy.types.Operator):
 
     def execute(self,ctx):
         opts=ctx.window_manager.rhythmscape
-        opts.result=checks(opts.ui_language=='SW')
-        self.report({'INFO'},opts.result)
+        from .delivery import output_path, check_publication, publication_error
+        sw = opts.ui_language == 'SW'
+        dependencies = checks(sw)
+        level = {'WARNING'}
+        try:
+            if not opts.output.strip():
+                raise ValueError('Chagua njia ya MP4.' if sw else 'Choose an MP4 path.')
+            folder = output_path(ctx.scene, opts.output, sw=sw).parent
+            check_publication(folder, sw)
+            free = shutil.disk_usage(folder).free / (1024 ** 3)
+            status = (f'Jaribio la folda limefaulu. Nafasi iliyobaki {free:.2f} GiB' if sw else
+                      f'Output folder test passed. {free:.2f} GiB free')
+            level = {'INFO'}
+        except ValueError as exc:
+            status = str(exc)
+        except OSError as exc:
+            status = publication_error(exc, sw)
+        opts.result = status + ' • ' + dependencies
+        self.report(level, opts.result)
         return {'FINISHED'}
 
 

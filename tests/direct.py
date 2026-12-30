@@ -48,6 +48,27 @@ with tempfile.TemporaryDirectory() as folder:
                 except ValueError as exc:assert word in str(exc),exc
                 else:raise AssertionError('Unsupported destination accepted')
             assert not direct.busy() and r.filepath==str(out) and set(root.iterdir())==before
+    reports=[]
+    setup=SimpleNamespace(report=lambda level,msg: reports.append((level,msg)))
+    settings=SimpleNamespace(output=str(out))
+    context=SimpleNamespace(scene=s,window_manager=SimpleNamespace(rhythmscape=settings))
+    with patch.object(rs.studio,'checks',return_value='FFmpeg'):
+        for sw in (False,True):
+            settings.ui_language='SW' if sw else 'EN'
+            rs.studio.CheckSetup.execute(setup,context)
+            assert reports[-1][0]=={'INFO'} and 'GiB' in settings.result
+            for code,word in [(errno.EACCES,'ruhusa' if sw else 'permissions'),
+                              (errno.EROFS,'ruhusa' if sw else 'permissions'),
+                              (errno.ENOSPC,'nafasi' if sw else 'quota'),
+                              (getattr(errno,'EDQUOT',errno.ENOSPC),'nafasi' if sw else 'quota'),
+                              (errno.ENOENT,'iliyopo' if sw else 'existing')]:
+                with patch.object(rs.delivery.os,'link',side_effect=OSError(code,'test')):
+                    rs.studio.CheckSetup.execute(setup,context)
+                    assert reports[-1][0]=={'WARNING'} and word in settings.result and 'FFmpeg' in settings.result
+                    try:rs.studio.publish_preview(wav,out,1,sw)
+                    except ValueError as exc:assert word in str(exc),exc
+                    else:raise AssertionError('Failed publication reported success')
+                assert set(root.iterdir())==before
     direct.start(s,opts)
     assert out.stat().st_size and not direct.busy() and r.filepath==str(out)
     assert opts.result.startswith('Saved ')

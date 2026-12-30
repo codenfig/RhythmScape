@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.111 Commercial Beta
+# RhythmScape Studio 1.1.112 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -420,3 +420,5 @@ Copy preview path keeps the historical location available even when the drive is
 If a preview changes during verification, retry in a stable local folder. RhythmScape compares identity, size and modification time before publishing a numbered draft. Normal cancellation discards temporary renders and keeps earlier drafts. A process crash may leave temporary files.
 
 Before rendering a preview or direct MP4, RhythmScape tests hard link creation in a temporary folder. If the drive rejects it, choose a writable local output folder with hard link support. Verify the finished MP4 before copying it to your external drive.
+
+Use Check setup after selecting an MP4 path. It tests temporary file creation and hard links in the selected folder and reports available GiB alongside dependency checks. Free space is a snapshot. Long renders and cached frames may need more.

@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.112 Commercial Beta
+
+- Check setup tests the selected MP4 folder and reports free GiB with dependency results. Explain missing folders, read-only drives, permissions and quota failures in English and Swahili.
+
 ## 1.1.111 Commercial Beta
 
 - Check hard link support before rendering direct exports or previews. Give English and Swahili guidance on choosing a local destination.

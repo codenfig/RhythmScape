@@ -234,6 +234,12 @@ def matches_movie(path, stamp):
 
 
 def publication_error(exc, sw):
+    if isinstance(exc, (FileNotFoundError, NotADirectoryError)):
+        return ('Unganisha diski au chagua folda iliyopo.' if sw else
+                'Reconnect the drive or choose an existing output folder.')
+    if isinstance(exc, PermissionError) or exc.errno == errno.EROFS:
+        return ('Kagua ruhusa au chagua folda inayoruhusu kuandika.' if sw else
+                'Check write permissions or choose a writable output folder.')
     if storage_error(exc, sw):
         return ('Ongeza nafasi kwenye diski ya video.' if sw else
                 'Free space on the output drive or check your quota.')
