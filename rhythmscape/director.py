@@ -98,6 +98,13 @@ _LOCATIVES = {
 }
 
 
+_COMMANDS = {
+    'tembeeni': 'tembea', 'tutembee': 'tembea', 'kimbia': 'run',
+    'kimbieni': 'run', 'tukimbie': 'run', 'kukimbia': 'run',
+    'chezani': 'cheza', 'tuchezeni': 'cheza', 'kulia': 'cry',
+}
+
+
 def story_terms(text):
     """Exclude a directly negated cue without altering timing or refrain text."""
     tokens = re.findall(r"[^\W\d_]+(?:'[^\W\d_]+)?|[,;:.!?—]", text.casefold().replace("’", "'"))
@@ -106,12 +113,16 @@ def story_terms(text):
     for index, token in enumerate(tokens):
         # Only invert immediately following activities. A stop on a road
         # or a pause to dance still describes the setting or action.
-        if token in ('stop', 'quit', 'acha') and index + 1 < len(tokens):
+        if token in ('stop', 'quit', 'acha', 'acheni', 'usiache', 'msiache') and index + 1 < len(tokens):
             if tokens[index + 1] in ('dancing', 'walking', 'running', 'exploring',
                                      'hiking', 'travelling', 'traveling', 'crying',
-                                     'playing', 'kucheza', 'kutembea'):
-                skip = not skip
+                                     'playing', 'kucheza', 'kutembea', 'kukimbia', 'kulia'):
+                skip = token not in ('usiache', 'msiache') and not skip
                 continue
+        if token in ('usitembee', 'msitembee', 'usikimbie', 'msikimbie',
+                     'usicheze', 'msicheze', 'usilie', 'msilie'):
+            skip = index + 1 < len(tokens) and tokens[index + 1] in _LOCATIVES
+            continue
         if token in ('not', 'no', 'never', 'without', 'si', 'sio', 'siyo', 'bila', 'hakuna') or token.endswith("n't"):
             skip = True
             continue
@@ -126,7 +137,7 @@ def story_terms(text):
             continue
         if not skip:
             for word in re.findall(r"[^\W\d_]+", token):
-                terms.add(_LOCATIVES.get(word, word))
+                terms.add(_COMMANDS.get(word, _LOCATIVES.get(word, word)))
         skip = False
     return terms
 
@@ -180,11 +191,22 @@ def plan(rows,offset,end,grid,energy,sw=False):
         shots.append((1 if not shots else cut,k,label))
     return dict(theme=dominant,sections=sections,shots=shots)
 
+def _motion_shots(plan):
+    # Keep lyric events intact but avoid restarting the trail at each refrain.
+    shots = []
+    for shot in plan['shots']:
+        if shot[1] == 'Journey' and shots and shots[-1][1] == 'Journey':
+            continue
+        shots.append(shot)
+    return shots
+
+
 def camera(plan,end,energy,close,portrait=False):
     travel=excursions(plan,end)
     rows=[]
-    for i,(start,theme,label) in enumerate(plan['shots']):
-        stop=plan['shots'][i+1][0]-1 if i+1<len(plan['shots']) else end
+    shots = _motion_shots(plan)
+    for i,(start,theme,label) in enumerate(shots):
+        stop=shots[i+1][0]-1 if i+1<len(shots) else end
         while start<=stop:
             last=start+209 if stop-start>270 else stop
             j=len(rows);side=1 if j%2 else -1
@@ -217,10 +239,11 @@ def camera(plan,end,energy,close,portrait=False):
 def excursions(plan,end):
     """Map adventure frames to distance, stride phase and lookout progress."""
     travel={}
-    for i,(start,theme,_) in enumerate(plan['shots']):
+    shots = _motion_shots(plan)
+    for i,(start,theme,_) in enumerate(shots):
         if theme!='Journey':
             continue
-        stop=plan['shots'][i+1][0]-1 if i+1<len(plan['shots']) else end
+        stop=shots[i+1][0]-1 if i+1<len(shots) else end
         while start<=stop:
             length=stop-start+1
             duration=length if length<=195 else length//((length+194)//195)

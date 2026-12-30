@@ -9,6 +9,18 @@ s['rs_shape']='TALL'
 s['rs_outfit']='TRAIL'
 grid=list(range(1,391,15))
 shots=[(1,'Journey','Verse'),(301,'Love','Verse')]
+from rhythmscape import director
+for lyric,expected in [('kimbieni','Journey'),('chezani','Party'),('msiache kukimbia','Journey'),
+                       ('acheni kukimbia, chezani','Party'),('usilie, tucheze','Party'),('usilie tucheze','Party'),
+                       ('usitembee mtoni, cheza','Party'),('usikimbie','Verse')]:
+    assert director.plan([(0,3,lyric)],0,90,grid,[])['theme']==expected,lyric
+continuous=director.excursions(dict(shots=shots),390)
+shots.insert(1,(76,'Journey','Refrain'))
+shots.insert(2,(226,'Journey','Refrain'))
+assert director.excursions(dict(shots=shots),390)==continuous
+for frame in (76,226):
+    assert abs(continuous[frame][0]-continuous[frame-1][0])<.06
+assert [r[0] for r in director.camera(dict(shots=shots),390,[1.]*391,True,True)]==[1,151,301]
 rs.stage.build(s,grid,390,0,False,[1.]*391,[1.]*391,[1.]*len(grid),'STEP','FALLS',
                character='MIRA',companion=True,story=dict(shots=shots,sections=shots))
 s.render.resolution_x,s.render.resolution_y=360,640

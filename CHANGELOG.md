@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.122 Commercial Beta
+
+- Share walking and camera routes across consecutive Journey cues. Recognize selected Swahili commands and preserve following affirmative actions.
+
 ## 1.1.121 Commercial Beta
 
 - Distinguish stop and continue cues for selected activities. Keep adjacent identical refrain events while spacing camera cuts.
