@@ -54,7 +54,8 @@ def concert_strip(master, sw=False):
 def story_frames(master, start, stop, sw=False):
     """Use the same master frame boundaries for preview and assembly."""
     try:
-        rows = json.loads(master['storyboard'])['shots']
+        story = json.loads(master['storyboard'])
+        rows = story['location_sections'] if 'location_sections' in story else story['shots']
         if not isinstance(rows, list) or not rows:
             raise ValueError
         frames = {}

@@ -89,6 +89,19 @@ with tempfile.TemporaryDirectory() as folder:
     adjacent=director.plan(director.timed(repeated),0,150,list(range(1,151,15)),[])
     assert adjacent['sections']==[(f,'Party','Refrain') for f in (1,31,94)],adjacent
     assert [shot[0] for shot in adjacent['shots']]==[1,91],adjacent
+    # A 45-frame break is shorter than the camera's minimum shot spacing.
+    pause=director.plan([(0,1,'mvua'),(2.5,4,'safari')],0,120,beats,[])
+    master['storyboard']=json.dumps(pause)
+    assert locations.theme_schedule(master)=={'Rain':(1,[(1,31)]),'Instrumental':(1,[(31,76)]),'Journey':(1,[(76,121)])}
+    for overrides,expected in [({},31),({31:a.name,41:b.name},41)]:
+        edit=locations.assemble(master,themes={'Instrumental':b.name},cuts=overrides,follow=True)
+        strips=locations.strips(edit)
+        assert strips['Location 2'].scene==b and strips['Location 2'].frame_final_start==expected
+        assert strips['Location 3'].scene==a and strips['Location 3'].frame_final_start==76
+        bpy.data.scenes.remove(edit)
+    tail=director.plan([(0,2.5,'rain')],0,120,beats,[])
+    assert tail['location_sections'][-1]==(76,'Instrumental','Break')
+    assert 'location_sections' not in director.plan([(0,2.5,'rain')],0,119,beats,[])
     guide=Path(folder)/'story.lrc'
     guide.write_text('[offset:+500]\n[00:00.50]mvua\n[00:02.61]no rain, safari\n')
     story=director.plan(director.timed(guide),0,120,beats,[])

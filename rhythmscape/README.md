@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.132 Commercial Beta
+# RhythmScape Studio 1.1.133 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -456,3 +456,9 @@ Portrait Story close-ups use the singing track’s jaw and lip cues within each 
 During active mouth cues, singers ease high claps down toward chest level. Portrait vocal close-ups keep the 40 mm lens with extra room for hair and movement. Preview custom outfits and props for obstructions.
 
 Newly generated singing characters close the visible lip band over the teeth and tongue at full closure. Existing animation keys remain unchanged in saved projects.
+
+### Instrumental locations / Mandhari ya ala
+
+For new Story projects with gaps of at least 1.5 seconds in the timed lyrics, location changes follow section boundaries. Choose Instrumental to change scenes during the gap. Camera timing stays independent. Rebuild an older Story to use this timing.
+
+Katika miradi mipya ya Story yenye mapumziko ya angalau sekunde 1.5 kati ya maneno yaliyowekewa muda, chagua Ala ili kubadili mandhari wakati wa mapumziko. Unda upya mradi wa zamani ili kutumia mpangilio huu.

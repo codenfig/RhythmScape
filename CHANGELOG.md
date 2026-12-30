@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.133 Commercial Beta
+
+- Use section timing for location switches in new Story plans with instrumental breaks. Include exactly 45 trailing frames. Preserve camera timing, manual overrides and saved plans.
+
 ## 1.1.132 Commercial Beta
 
 - Preserve Rhubarb A and X closures and silent gaps between vowels, even for a single frame. Use the same decimal timestamp rounding as LRC for consistent trims.

@@ -180,7 +180,7 @@ def plan(rows,offset,end,grid,energy,sw=False):
             repeat=chorus and previous==text)
         previous=text
         cursor=b
-    if end-cursor>=45:add(cursor,'Instrumental','Break')
+    if end+1-cursor>=45:add(cursor,'Instrumental','Break')
     sections[0]=(1,*sections[0][1:])
     # Keep action timing exact. Snap camera cuts only when a beat is nearby.
     shots=[]
@@ -189,7 +189,12 @@ def plan(rows,offset,end,grid,energy,sw=False):
         if abs(cut-f)>6:cut=f
         if shots and (cut-shots[-1][0]<55 or end-cut<30):continue
         shots.append((1 if not shots else cut,k,label))
-    return dict(theme=dominant,sections=sections,shots=shots)
+    result=dict(theme=dominant,sections=sections,shots=shots)
+    # A camera can hold through a break, but the chosen location must return
+    # when the next lyric starts. Keep legacy shot timing for continuous songs.
+    if any(theme=='Instrumental' for _,theme,_ in sections):
+        result['location_sections']=sections
+    return result
 
 def _motion_shots(plan):
     # Keep lyric events intact but avoid restarting the trail at each refrain.

@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.133 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Verified 45-frame lyric gaps, 44-frame cutoff and manual location overrides. Next test repeated breaks after intro trimming and confirm decoded preview frame colors and audio at returns. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.132 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Rhubarb one-frame A, X and gaps passed trim equivalence and decimal boundary tests. Next compare silent intervals with semantic scene changes and manual location overrides in a multi-environment video. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.131 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Checked eight singers with TRAIL, GALA and SPORT lead outfits, silent intervals and LRC consonant closures. Next test Rhubarb A and X boundaries between vowels with trim and compare cue timing. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
