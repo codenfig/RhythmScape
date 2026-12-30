@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.114 Commercial Beta
+# RhythmScape Studio 1.1.115 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -426,3 +426,5 @@ Use Check setup after selecting an MP4 path. It tests temporary file creation an
 Check setup shows the resolved MP4 selection and warns if the active master stores another destination. Only the selected folder is tested. Save your Blender project before choosing a // relative path. After moving a project, reopen it and check both paths before rendering. Setup leaves the master unchanged.
 
 Select an unused .mp4 filename in an existing folder. Check setup warns about occupied names, including directories and broken symbolic links, before probing the folder. A successful check does not reserve the name.
+
+If setup reports a long path, shorten the MP4 filename or move the output closer to the drive root. Select a writable folder without circular symbolic links and include the filename without a trailing slash.

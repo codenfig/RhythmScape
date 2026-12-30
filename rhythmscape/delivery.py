@@ -21,6 +21,8 @@ def check_destination(out, sw=False):
         current = out.lstat()
     except FileNotFoundError:
         current = None
+    except OSError as exc:
+        raise ValueError(publication_error(exc, sw)) from exc
     if current and stat.S_ISDIR(current.st_mode):
         raise ValueError('Umechagua folda. Weka jina la faili la .mp4.' if sw else
                          'Folder selected. Enter an .mp4 filename.')
@@ -38,14 +40,22 @@ def check_destination(out, sw=False):
 def validate_output(path, sw=False):
     out = Path(path)
     check_destination(out, sw)
-    with tempfile.TemporaryFile(dir=out.parent):
-        pass
+    try:
+        with tempfile.TemporaryFile(dir=out.parent):
+            pass
+    except OSError as exc:
+        raise ValueError(publication_error(exc, sw)) from exc
     return out
 
 
 def output_path(scene, path=None, *, sw=None):
     # Resolve Blender's // prefix against the owning project before comparing paths.
     value = scene['rs_output'] if path is None else path
+    # Reject malformed selections before Blender or abspath can normalize them.
+    if sw is not None and (not value.strip() or '\x00' in value or
+                           value.endswith((os.sep, os.altsep or os.sep))):
+        raise ValueError('Weka njia kamili yenye jina la faili la MP4.' if sw else
+                         'Enter an output path including an MP4 filename.')
     library = getattr(scene, 'library', None)
     # UI comparisons can run before the first save. Writes need a real base.
     if sw is not None and value.startswith('//') and not library and not bpy.data.filepath:
@@ -251,6 +261,12 @@ def matches_movie(path, stamp):
 
 
 def publication_error(exc, sw):
+    if exc.errno == errno.ENAMETOOLONG or getattr(exc, 'winerror', None) == 206:
+        return ('Fupisha jina la MP4 au njia ya folda.' if sw else
+                'Shorten the MP4 filename or folder path.')
+    if exc.errno == errno.ELOOP:
+        return ('Chagua folda bila mzunguko wa viungo.' if sw else
+                'Choose a folder without a symbolic link loop.')
     if isinstance(exc, (FileNotFoundError, NotADirectoryError)):
         return ('Unganisha diski au chagua folda iliyopo.' if sw else
                 'Reconnect the drive or choose an existing output folder.')

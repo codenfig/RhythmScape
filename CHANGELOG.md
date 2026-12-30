@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.115 Commercial Beta
+
+- Give bilingual setup and generation guidance for overlong paths, inaccessible folders and circular symbolic links. Reject trailing separators and embedded nulls before path normalization.
+
 ## 1.1.114 Commercial Beta
 
 - Check setup and export share MP4 destination checks. Identify directories, invalid extensions and occupied names including dangling symbolic links in English and Swahili.

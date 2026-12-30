@@ -74,6 +74,27 @@ with tempfile.TemporaryDirectory() as folder:
                         probe.assert_not_called()
                     assert reports[-1][0]=={'WARNING'} and (kis if sw else en) in settings.result
                     assert 'FFmpeg' in settings.result
+                loop=base/'loop'
+                loop.symlink_to(loop)
+                for raw,en,kis in [(str(occupied/'clip.mp4'),'existing','iliyopo'),
+                                   (str(loop/'clip.mp4'),'loop','mzunguko'),
+                                   (str(base/('a'*300+'.mp4')),'Shorten','Fupisha'),
+                                   (str(base/'clip.mp4')+'/', 'filename','jina'),
+                                   ('bad\x00path.mp4','filename','jina')]:
+                    settings.output=raw
+                    rs.studio.CheckSetup.execute(setup,context)
+                    assert reports[-1][0]=={'WARNING'} and (kis if sw else en) in settings.result,settings.result
+                    try:rs.delivery.validate_output(rs.delivery.output_path(None,raw,sw=sw),sw)
+                    except ValueError as exc:assert str(exc) in settings.result
+                    else:raise AssertionError('Generation accepted invalid path')
+                settings.output=str(base/'denied.mp4')
+                with patch.object(Path,'lstat',side_effect=PermissionError('denied')):
+                    rs.studio.CheckSetup.execute(setup,context)
+                    assert ('ruhusa' if sw else 'permissions') in settings.result
+                with patch.object(tempfile,'TemporaryFile',side_effect=PermissionError('denied')):
+                    try:rs.delivery.validate_output(settings.output,sw)
+                    except ValueError as exc:assert str(exc) in settings.result
+                    else:raise AssertionError('Ignored denied write')
                 assert occupied.read_bytes()==b'original' and broken.is_symlink() and directory.is_dir()
                 rs.delivery.validate_output(base/'Kijiji.MP4',sw)
             settings.output='//unsaved.mp4'
