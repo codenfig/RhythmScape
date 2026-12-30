@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.130 Commercial Beta
+# RhythmScape Studio 1.1.131 Commercial Beta
 
-[Download RhythmScape Full 1.1.130 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.130.zip)
+[Download RhythmScape Full 1.1.131 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.131.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 

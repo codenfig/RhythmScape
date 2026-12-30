@@ -29,6 +29,10 @@ with tempfile.TemporaryDirectory() as folder:
             else:
                 assert trimmed[0,0]>.2 and trimmed[1,18]>.8
                 assert not trimmed[:,32:].any()
+    for consonant in 'bmp':
+        lrc.write_text('[00:00]a'+consonant+'u',encoding='utf8')
+        sample=np.asarray(cues(str(audio),lrc,90,0))
+        assert sample[0,5]>0 and sample[0,14]>0 and not sample[:,7:14].any(),sample[:,:21]
     print('PASS audio center, short and long guides, LRC and Rhubarb offsets')
 
 from rhythmscape import singing, director

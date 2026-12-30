@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.131 Commercial Beta
+
+- Keep lips closed through LRC b, m, p and word gaps even beside rounded vowels. Check eight voices across TRAIL, GALA and SPORT with a silent interval.
+
 ## 1.1.130 Commercial Beta
 
 - Build wardrobe motion from the rest mesh so moving sleeves and fabric never replay a facial pose.

@@ -1,4 +1,5 @@
 import sys,os,bpy
+import numpy as np
 from types import SimpleNamespace
 sys.path.insert(0,os.getcwd())
 import rhythmscape as rs
@@ -33,7 +34,24 @@ for name in ['TRAIL','GALA','SPORT']:
   s['rs_fabric']=tuple(o.fabric_color)
   s['rs_trim']=tuple(o.trim_color)
  grid=list(range(1,181,15))
- rs.stage.build(s,grid,180,0,False,world='STAG',character='FINN')
+ jaw=np.zeros(180)
+ jaw[:60]=.65
+ jaw[120:]=.8
+ rs.stage.build(s,grid,180,0,False,world='STAG',character='FINN',singer='GROUP',singing_track=(jaw,jaw*.5))
+ cast=[obj.data.shape_keys.key_blocks for obj in s.objects if obj.type=='MESH' and obj.data.shape_keys and 'Sing • close' in obj.data.shape_keys.key_blocks]
+ assert len(cast)==8
+ for keys in cast:
+  rest=keys[0].data
+  mouth=[i for i,v in enumerate(keys['Sing • round'].data) if abs(v.co.y-rest[i].co.y)>.001]
+  assert mouth
+  for key in keys:
+   if key.name.startswith(('Fabric drift','Hem lift','Sleeve','Locks •')):
+    assert all((key.data[i].co-rest[i].co).length<1e-6 for i in mouth),(name,key.name)
+ for frame in (1,60,61,90,120,121,180):
+  s.frame_set(frame)
+  for keys in cast:
+   assert abs(keys['Sing • close'].value-(1-jaw[frame-1]))<.001
+   assert abs(keys['Sing • round'].value-jaw[frame-1]*.5)<.001
  lead=next(obj for obj in s.objects if obj.get('outfit')==name)
  if name=='SPORT':
   for label,color in [('Lead fabric',o.fabric_color),('Lead trim',o.trim_color)]:

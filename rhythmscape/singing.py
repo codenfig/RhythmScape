@@ -97,6 +97,7 @@ def timed(path,end,sw=False):
     cues=sorted(by_frame.items())
     if not any(by_frame.values()):
         raise ValueError('Tumia [mm:ss.xx] kabla ya kila mstari wa LRC.' if sw else 'Use timed LRC lyrics with [mm:ss.xx] before each line')
+    has_units=False
     jaw=np.zeros(end+1)
     lips=np.zeros(end+1)
     for i,(f,text) in enumerate(cues):
@@ -107,9 +108,10 @@ def timed(path,end,sw=False):
         stop=min(stop,f+max(21,len(units)*7))
         for frame in range(max(1,f),stop):
             unit=units[int((frame-f)*len(units)/(stop-f))][0]
-            jaw[frame]=.04 if unit in 'bmp ' else 1 if unit=='a' else .73 if unit in 'oeu' else .49 if unit=='i' else .34
+            has_units=True
+            jaw[frame]=0 if unit in 'bmp' or unit.isspace() else 1 if unit=='a' else .73 if unit in 'oeu' else .49 if unit=='i' else .34
             lips[frame]=.93 if unit in 'ou' else -.43 if unit in 'ie' else 0
-    if not jaw.any():
+    if not has_units:
         raise ValueError('Hakuna maneno ya LRC katika sehemu iliyochaguliwa. Kagua muda wa maneno na utangulizi.' if sw else
                          'No LRC words in the selected clip. Check timestamps and intro trim.')
     return jaw,lips
@@ -145,7 +147,12 @@ def cues(path,lyrics,end,offset,sw=False):
         voice=opening*(.36+.64*voice)
     def smooth(v):
         return np.convolve(v,[.2,.6,.2],'same')[offset+1:]
-    return smooth(voice),smooth(rounding)
+    jaw,lips=smooth(voice),smooth(rounding)
+    if lyrics:
+        # Keep smoothing from bleeding adjacent vowels into closed consonants.
+        closed=opening[offset+1:]==0
+        jaw[closed]=lips[closed]=0
+    return jaw,lips
 
 
 def bake(mesh,indices,track,anim):
