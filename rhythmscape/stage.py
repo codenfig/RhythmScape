@@ -11,6 +11,9 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      cuts=[r[0] for r in sections]
     travel=director.excursions(story,end) if story else {}
     route=sorted({k for f in travel for k in (f-1,f,f+1) if 1<=k<=end})
+    # Hold the old shot through subframes instead of sliding the performer
+    # across the stage between the final lookout and the performance cut.
+    trail_cuts={f for f in route if 1<=f<end and (f in travel)!=(f+1 in travel)}
     articulated=s.get('rs_rigify',False)
     physics=s.get("rs_dynamics",1)
     wind_scale=s.get("rs_wind",1)
@@ -82,7 +85,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      col=d.collections.new(n);s.collection.children.link(col)
     def obj(n,data=None):
      ob=d.objects.new(n,data);col.objects.link(ob);return ob
-    def anim(o,path,index,frames,values,cycle=False):
+    def anim(o,path,index,frames,values,cycle=False,holds=()):
      if not o.animation_data:o.animation_data_create()
      ad=o.animation_data
      if not ad.action:
@@ -95,12 +98,13 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      fc=ad.action.fcurves.new(path,index=index)
      fc.keyframe_points.add(len(frames))
      fc.keyframe_points.foreach_set('co',[v for pair in zip(frames,values) for v in pair])
-     for p in fc.keyframe_points:p.interpolation='LINEAR'
+     for p,f in zip(fc.keyframe_points,frames):
+      p.interpolation='CONSTANT' if f in holds else 'LINEAR'
      fc.update()
      if cycle:fc.modifiers.new('CYCLES')
-    def motion(o,path,data,cycle=False):
+    def motion(o,path,data,cycle=False,holds=()):
      frames=list(data)
-     for axis in range(len(data[frames[0]])):anim(o,path,axis,frames,[data[f][axis] for f in frames],cycle)
+     for axis in range(len(data[frames[0]])):anim(o,path,axis,frames,[data[f][axis] for f in frames],cycle,holds)
     def rgb(c):return tuple((int(c[i:i+2],16)/255)**2.2 for i in [0,2,4])+(1,)
     def mat(n,c,k=0):
      m=d.materials.new(n);m.diffuse_color=rgb(c);m.use_nodes=True
@@ -756,8 +760,8 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      if hiking:
       times=sorted(set(times).union(route))
       ys=[travel[f][0] if f in travel else y for f in route]
-      anim(root,'location',1,route,ys)
-      anim(ground,'location',1,route,[v-y for v in ys])
+      anim(root,'location',1,route,ys,holds=trail_cuts)
+      anim(ground,'location',1,route,[v-y for v in ys],holds=trail_cuts)
      knee_drive=[]
      samples={name:[] for name in names}
      body=velocity=0.
@@ -994,7 +998,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        y=travel[f][0] if f in travel else -3.01
        path[f]=(.69+.09*cos(f*1.6/30),y-.23+.09*sin(f*1.6/30),1.58+.16*sin(f/15)+.06*energy[f]*cos(tau*rhythm(f)))
       path=dict(sorted(path.items()))
-     motion(bird,'location',path);motion(head,'rotation_euler',gaze);motion(bird,'rotation_euler',bird_bank)
+     motion(bird,'location',path,holds=trail_cuts);motion(head,'rotation_euler',gaze);motion(bird,'rotation_euler',bird_bank)
     group('06 • Chorus')
     for i in range(spectators):
      a=pi*(i-1)/10

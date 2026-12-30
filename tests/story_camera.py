@@ -5,6 +5,9 @@ import rhythmscape as rs
 rs.register()
 s=bpy.data.scenes.new('Story')
 bpy.context.window.scene=s
+import addon_utils
+addon_utils.enable('rigify',default_set=True)
+s['rs_rigify']=True
 s['rs_shape']='TALL'
 s['rs_outfit']='TRAIL'
 grid=list(range(1,391,15))
@@ -38,6 +41,13 @@ cam.data.sensor_height=25
 lead=s.objects['Pop crew • 12']
 pip=[o for o in s.objects if o.name.startswith('Pip •')]
 assert len(pip)==4
+root=s.objects['dance • 12']
+curve=root.animation_data.action.fcurves.find('location',index=1)
+assert curve.evaluate(600.75)==curve.evaluate(600)
+assert abs(curve.evaluate(601)+3.01)<.001
+groups={lead.vertex_groups['Shoe'+str(h)].index for h in (-1,1)}
+sole_ids=[v.index for v in lead.data.vertices if any(g.group in groups for g in v.groups)]
+assert sole_ids
 for start,stop in [(1,151),(151,301),(301,451),(451,601),(601,691)]:
     margins=[]
     for f in range(start,stop):
@@ -51,6 +61,9 @@ for start,stop in [(1,151),(151,301),(301,451),(451,601),(601,691)]:
             xyz=np.empty(len(obj.data.vertices)*3,dtype=np.float32)
             obj.data.vertices.foreach_get('co',xyz)
             m=np.array(view @ obj.matrix_world)
+            if actor==lead and 301<=f<=600:
+                floor=(xyz.reshape(-1,3)[sole_ids] @ np.array(obj.matrix_world)[2,:3]).min()+obj.matrix_world[2][3]
+                assert abs(floor)<.003,(f,floor)
             clip=xyz.reshape(-1,3) @ m[:,:3].T + m[:,3]
             assert clip[:,3].min()>0
             uv=.5+.5*clip[:,:2]/clip[:,3:]

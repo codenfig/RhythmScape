@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.125 Commercial Beta
+
+- Hold Journey positions across subframes until the performance cut. Check articulated sole contact throughout the return walk.
+
 ## 1.1.124 Commercial Beta
 
 - Replace long Journey trail resets with camera-facing backsteps. Extend camera coverage to 690 frames and check planted feet in SAVANNA, STAG and CRATER.

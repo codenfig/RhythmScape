@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.124 Commercial Beta
+# RhythmScape Studio 1.1.125 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -444,3 +444,5 @@ Story distinguishes “stop dancing” from “don’t stop dancing” for a lim
 Adjacent Journey cues share a walking route and camera path while keeping separate lyric events. Long routes still use multiple shots. Story recognizes selected Swahili commands including kimbieni, chezani and msiache kukimbia.
 
 Long Journey sequences share an eight-step trail across pairs of camera shots. The second shot continues from the first lookout. Longer sequences backstep along the trail while facing the camera, then advance again. Pip follows in flight.
+
+Journey entrances and exits use hard cuts. The lead, ground marker and flying companion hold their previous positions until the cut frame, including fractional frames.
