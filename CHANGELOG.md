@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.129 Commercial Beta
+
+- Lower high claps near active mouth cues and increase portrait vocal headroom. Check 540 mouth sight lines during animated claps for Finn, Lumi and Classic.
+
 ## 1.1.128 Commercial Beta
 
 - Use jaw and lip activity within each portrait Story shot to select singer framing. Preserve wider silent shots and test alternate lead presets.

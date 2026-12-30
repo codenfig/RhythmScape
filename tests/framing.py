@@ -48,7 +48,7 @@ for character in ('FINN','LUMI','CLASSIC'):
     s['rs_shape']='TALL'
     grid=list(range(1,121,15))
     track=(np.r_[np.ones(60),np.zeros(60)],np.zeros(120))
-    rs.stage.build(s,grid,120,0,False,[1.]*121,[1.]*121,[1.]*len(grid),'STEP','FALLS',
+    rs.stage.build(s,grid,120,0,False,[1.]*121,[1.]*121,[1.]*len(grid),'CLAP','FALLS',
                    character=character,singer='LEAD',singing_track=track,
                    story=dict(plan,sections=plan['shots']))
     cam=s.camera
@@ -61,7 +61,8 @@ for character in ('FINN','LUMI','CLASSIC'):
     mouth=[i for i in ids if (close.data[i].co-actor.data.vertices[i].co).length>.0001]
     assert mouth
     widths=[]
-    for f in (1,15,30,45,60,61,75,90,105,120):
+    blocked=[]
+    for f in [*range(1,61),61,75,90,105,120]:
         s.frame_set(f)
         graph=bpy.context.evaluated_depsgraph_get()
         obj=actor.evaluated_get(graph)
@@ -73,7 +74,18 @@ for character in ('FINN','LUMI','CLASSIC'):
         clip=xyz.reshape(-1,3) @ m[:,:3].T + m[:,3]
         assert clip[ids,3].min()>0
         uv=.5+.5*clip[:,:2]/clip[:,3:]
-        assert min(uv[ids].min(),1-uv[ids].max())>.05, (character,f)
+        assert min(uv[ids].min(),1-uv[ids].max())>.05,(character,f)
+        if f<=60:
+            origin=camera.matrix_world.translation
+            for fraction in (.25,.5,.75):
+                center=np.quantile(xyz.reshape(-1,3)[mouth],.5,axis=0)
+                center[0]=np.quantile(xyz.reshape(-1,3)[mouth,0],fraction)
+                from mathutils import Vector
+                ray=obj.matrix_world @ Vector(center)-origin
+                hit,point,normal,index,source,_=s.ray_cast(graph,origin,ray.normalized(),distance=ray.length+.05)
+                if not hit or source!=actor or not any(v in ids for v in obj.data.polygons[index].vertices):
+                    blocked.append((f,source.name if source else 'miss',index))
         widths.append(np.ptp(uv[mouth,0]))
-    assert min(widths[:5])>max(widths[5:]),(character,widths)
+    assert not blocked,(character,blocked[:8])
+    assert min(widths[:60])>max(widths[60:]),(character,widths)
 rs.unregister()

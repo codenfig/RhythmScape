@@ -879,6 +879,12 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         # Turn the 41 mm half-depth palm inward, thumbs out of the contact plane.
         palm=(Matrix.Rotation(-.95,3,'X') @ Matrix.Rotation(h*pi/2,3,'Y')).to_quaternion()
         hand=hips+V((h*(.041+.43*power*sin(t)**2),-.443+.145*sin(t)**2,.32+.16*power+.16*power*sin(t*.5+phase)))
+        if singing:
+         # Keep the contact plane intact while easing claps down for vocals.
+         jaw,lips=singing_track
+         vocal_weight=max((1-abs(i+1-f)/6 for i in range(max(0,f-6),min(f+5,len(jaw),len(lips)))
+                     if jaw[i]>=.1 or abs(lips[i])>=.09),default=0.)
+         hand.z-=vocal_weight*max(0.,hand.z-hips.z-.34)
        else:
         reach=(.24+.32*power)*(.88+.12*cos(turn))
         pump=(.18+.22*bass)*sin(t+h*.76+phase*.18)

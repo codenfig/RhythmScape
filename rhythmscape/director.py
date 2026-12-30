@@ -233,7 +233,7 @@ def camera(plan,end,energy,close,portrait=False,*,vocal=False, articulation=None
                                  for i in range(start-1, min(last, len(jaw), len(lips))))
                 if active:
                     # Center the singer for vertical lyrics and lip articulation.
-                    shot=((side*.38,-6.35,1.62),(-side*.32,-6.08,1.55),
+                    shot=((side*.38,-6.70,1.62),(-side*.32,-6.43,1.55),
                           (0,-3,1.48),(0,-3,1.53),40)
                 elif portrait:
                     shot=((side*.62,-7.8,1.56),(-side*.52,-7.45,1.44),

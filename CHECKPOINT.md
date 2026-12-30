@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.129 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Finn, Lumi and Classic portrait claps passed 540 camera rays toward the mouth with first hits on head geometry. Next test Mira with Rigify and animated accessories, group vocals and explicit lip surface visibility. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live sidebar, native clipboard and launcher, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
+
 1.1.128 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Verified shot-local lip and jaw gating, head margins and projected mouth width for FINN, LUMI and CLASSIC. Next inspect mouth occlusion by hands or props during active vocals and test with evaluated geometry. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live sidebar, native clipboard and launcher, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
 
 1.1.127 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Tested portrait 40 mm vocal shots and sampled GALA landscape, TRAIL portrait and SPORT square return walks and singer transitions. Next check alternate character hair and lip visibility in portrait vocal shots and preserve non-vocal framing. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live sidebar, native clipboard and launcher, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
