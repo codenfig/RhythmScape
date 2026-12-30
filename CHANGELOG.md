@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.132 Commercial Beta
+
+- Preserve Rhubarb A and X closures and silent gaps between vowels, even for a single frame. Use the same decimal timestamp rounding as LRC for consistent trims.
+
 ## 1.1.131 Commercial Beta
 
 - Keep lips closed through LRC b, m, p and word gaps even beside rounded vowels. Check eight voices across TRAIL, GALA and SPORT with a silent interval.

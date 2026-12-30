@@ -179,7 +179,7 @@ def bake(mesh,indices,track,anim):
 
 
 def mouth_cues(path,end,offset,sw=False):
-    """Read full-song Rhubarb JSON, with half-frame transitions at boundaries."""
+    """Read full-song Rhubarb JSON, preserving closed shapes during smoothing."""
     import json
     shapes={'X':(0,0),'A':(0,.1),'B':(.22,-.25),'C':(.59,-.35),
             'D':(1,0),'E':(.62,.55),'F':(.32,1),'G':(.16,-.1),'H':(.44,.04)}
@@ -205,10 +205,17 @@ def mouth_cues(path,end,offset,sw=False):
             raise ValueError(f'mouthCues namba {number}. Hakiki muda wa start na end bila kuingiliana na value A–H au X.'
                              if sw else f'mouthCues entry {number}. Check non-overlapping start and end times and value A–H or X.') from exc
         last=stop
-        lo,hi=round(start*30),round(stop*30)
+        lo,hi=lyric_tick(start),lyric_tick(stop)
         values[:,lo:hi]=np.asarray(shapes[shape])[:,None]
     if not rows or not values[0,:end].any():
         raise ValueError('Hakuna ishara za mdomo katika sehemu iliyochaguliwa. Kagua muda na utangulizi.' if sw else 'No active mouth cues in the selected clip. Check timestamps and intro trim.')
     if not values[:,offset:end].any():
         return tuple(values[:,offset:end])
-    return tuple(np.convolve(row,[.12,.76,.12],'same')[offset:end] for row in values)
+    # Smooth open vowels only. Even a one-frame A, X or gap must stay closed.
+    closed=values[0,offset:end]==0
+    result=[]
+    for row in values:
+        smooth=np.convolve(row,[.12,.76,.12],'same')[offset:end]
+        smooth[closed]=row[offset:end][closed]
+        result.append(smooth)
+    return tuple(result)

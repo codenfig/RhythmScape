@@ -180,3 +180,19 @@ with tempfile.TemporaryDirectory() as folder:
     assert plan['sections'][-1]==(80,'Instrumental','Break'),plan
     assert singing.lyric_tick(.05+.1)==singing.lyric_tick(.15)==4
 print('PASS single rounding for fractional repeats and decimal half-frame ties')
+
+with tempfile.TemporaryDirectory() as folder:
+    path=Path(folder)/'closures.json'
+    for shape in ('A','X',None):
+        rows=[dict(start=0,end=.3,value='F'),dict(start=10/30,end=.8,value='D')]
+        if shape:
+            rows.insert(1,dict(start=.3,end=10/30,value=shape))
+        path.write_text(json.dumps(dict(mouthCues=rows)))
+        full=np.asarray(cues(None,path,30,0))
+        assert np.allclose(full[:,9],(0,.1 if shape=='A' else 0)),(shape,full[:,9])
+        assert full[1,8]>.7 and full[0,10]>.7 and not full[:,24:].any()
+        for offset in (8,9,10,24):
+            assert np.array_equal(full[:,offset:],np.asarray(cues(None,path,30,offset)))
+    path.write_text(json.dumps(dict(mouthCues=[dict(start=0,end=4.15,value='D')])))
+    assert np.array_equal(np.flatnonzero(cues(None,path,130,0)[0]),np.arange(124))
+    print('PASS single-frame Rhubarb closures, gaps, trim equivalence and half-frame timing')
