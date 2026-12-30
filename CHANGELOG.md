@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.127 Commercial Beta
+
+- Center portrait Story vocal close-ups on the lead with a 40 mm lens. Test singer framing and return walks in GALA, SPORT and TRAIL outfits.
+
 ## 1.1.126 Commercial Beta
 
 - Widen landscape and square Journey framing and track the lookout arrival. Check fractional entry and exit holds and mesh framing in three aspect ratios.

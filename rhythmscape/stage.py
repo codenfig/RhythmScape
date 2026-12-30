@@ -1176,7 +1176,8 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       shots=[shots[0],(start,stop-1,'Wildlife crossing',p,q,a,z2,17 if world=='SAVANNA' else 24)]+[(max(t,stop),last,*rest) for t,last,*rest in shots[1:] if last>=stop+12]
       if len(shots)>2 and shots[2][0]>stop:shots[2]=(stop,*shots[2][1:])
     if story:
-     shots=director.camera(story,end,energy,spotlight,portrait=s.get('rs_shape')=='TALL')
+     shots=director.camera(story,end,energy,spotlight,portrait=s.get('rs_shape')=='TALL',
+                           vocal=singing_track is not None and singer!='OFF')
      cool={'Rain','Heartbreak'}
      if effects and any(k=='Rain' for _,k,_ in sections):
       group('Story • showers')

@@ -76,9 +76,11 @@ for shape,width,height in [('WIDE',640,360),('TALL',360,640),('SQUARE',480,480)]
     scene=bpy.data.scenes.new(shape)
     bpy.context.window.scene=scene
     scene['rs_shape']=shape
-    cues=[(1,'Love','Verse'),(61,'Journey','Verse'),(211,'Love','Verse')]
-    rs.stage.build(scene,list(range(1,271,15)),270,0,False,[1.]*271,[1.]*271,[1.]*18,
-                   'STEP','FALLS',character='MIRA',companion=True,story=dict(shots=cues,sections=cues))
+    scene['rs_outfit']={'WIDE':'GALA','SQUARE':'SPORT','TALL':'TRAIL'}[shape]
+    cues=[(1,'Love','Verse'),(61,'Journey','Verse'),(661,'Love','Verse')]
+    rs.stage.build(scene,list(range(1,721,15)),720,0,False,[1.]*721,[1.]*721,[1.]*48,
+                   'STEP','FALLS',character='MIRA',companion=True,singer='LEAD',
+                   singing_track=(np.linspace(0,1,720),np.linspace(0,.4,720)),story=dict(shots=cues,sections=cues))
     camera=scene.camera
     if shape!='WIDE':
         camera.data.sensor_fit='VERTICAL'
@@ -89,15 +91,19 @@ for shape,width,height in [('WIDE',640,360),('TALL',360,640),('SQUARE',480,480)]
     for obj in [find('dance • 12'),find('Pip • flight'),camera,camera.data]:
         for curve in obj.animation_data.action.fcurves:
             if obj not in (camera,camera.data) and curve.data_path!='location':continue
-            for cut in (60,210):
+            for cut in (60,660):
                 assert abs(curve.evaluate(cut+.75)-curve.evaluate(cut))<1e-5,(shape,obj.name,cut)
     margin=1
-    for f in range(61,211):
+    head=actors[0].vertex_groups['Head'].index
+    ids=[v.index for v in actors[0].data.vertices if any(g.group==head for g in v.groups)]
+    face_margin=1
+    for f in sorted(set(range(1,721,4)) | {60,61,210,211,360,361,510,511,660,661,720}):
+        singing=f<=60 or f>=661
         scene.frame_set(f,subframe=.75)
         graph=bpy.context.evaluated_depsgraph_get()
         cam=camera.evaluated_get(graph)
         view=cam.calc_matrix_camera(graph,x=width,y=height) @ cam.matrix_world.inverted()
-        for actor in actors:
+        for actor in (actors[:1] if singing else actors):
             obj=actor.evaluated_get(graph)
             xyz=np.empty(len(obj.data.vertices)*3,dtype=np.float32)
             obj.data.vertices.foreach_get('co',xyz)
@@ -105,7 +111,13 @@ for shape,width,height in [('WIDE',640,360),('TALL',360,640),('SQUARE',480,480)]
             clip=xyz.reshape(-1,3) @ m[:,:3].T + m[:,3]
             assert clip[:,3].min()>0
             uv=.5+.5*clip[:,:2]/clip[:,3:]
-            margin=min(margin,uv.min(),1-uv.max())
+            if singing:
+                if shape=="TALL":assert cam.data.lens==40
+                face_margin=min(face_margin,uv[ids].min(),1-uv[ids].max())
+            else:
+                margin=min(margin,uv.min(),1-uv.max())
+    print('Singer head margin',shape,face_margin,flush=True)
+    assert face_margin>.05
     print('Journey subframe margin',shape,margin,flush=True)
     assert margin>.05
 rs.unregister()

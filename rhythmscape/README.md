@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.126 Commercial Beta
+# RhythmScape Studio 1.1.127 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -448,3 +448,5 @@ Long Journey sequences share an eight-step trail across pairs of camera shots. T
 Journey entrances and exits use hard cuts. The lead, ground marker and flying companion hold their previous positions until the cut frame, including fractional frames.
 
 Journey camera framing uses a wider lens and more distance in landscape and square formats. The camera follows the walker to the lookout before completing its move. Check the preview with your chosen wardrobe and aspect ratio.
+
+For vertical Story videos, enable spotlight and a singing track to frame the lead more closely during vocal shots. Journey shots keep the wider walking composition. Preview the transition with your chosen character.
