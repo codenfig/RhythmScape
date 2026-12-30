@@ -60,6 +60,15 @@ with tempfile.TemporaryDirectory() as folder:
     repeat=director.plan(director.timed(repeated),0,180,list(range(1,181,15)),[])
     assert repeat['sections']==[(1,'Journey','Refrain'),(64,'Love','Verse'),(124,'Journey','Refrain')],repeat
     assert [shot[0] for shot in repeat['shots']]==[1,61,121],repeat
+    for phrase,theme in [('stop dancing, dawn','Dawn'),("don't stop dancing",'Party'),
+                         ('never quit walking','Journey'),('quit walking, dance','Party'),
+                         ('acha kutembea, tucheze','Party'),('stop to dance','Party'),
+                         ('stop on the road','Journey'),('stop crying, together','Unity')]:
+        assert director.plan([(0,4,phrase)],0,120,beats,[])['theme']==theme,phrase
+    repeated.write_text("[00:00.00][00:01.00][00:03.10]don't stop dancing\n",encoding='utf8')
+    adjacent=director.plan(director.timed(repeated),0,150,list(range(1,151,15)),[])
+    assert adjacent['sections']==[(f,'Party','Refrain') for f in (1,31,94)],adjacent
+    assert [shot[0] for shot in adjacent['shots']]==[1,91],adjacent
     guide=Path(folder)/'story.lrc'
     guide.write_text('[offset:+500]\n[00:00.50]mvua\n[00:02.61]no rain, safari\n')
     story=director.plan(director.timed(guide),0,120,beats,[])

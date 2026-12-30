@@ -103,7 +103,15 @@ def story_terms(text):
     tokens = re.findall(r"[^\W\d_]+(?:'[^\W\d_]+)?|[,;:.!?—]", text.casefold().replace("’", "'"))
     terms = set()
     skip = False
-    for token in tokens:
+    for index, token in enumerate(tokens):
+        # Only invert immediately following activities. A stop on a road
+        # or a pause to dance still describes the setting or action.
+        if token in ('stop', 'quit', 'acha') and index + 1 < len(tokens):
+            if tokens[index + 1] in ('dancing', 'walking', 'running', 'exploring',
+                                     'hiking', 'travelling', 'traveling', 'crying',
+                                     'playing', 'kucheza', 'kutembea'):
+                skip = not skip
+                continue
         if token in ('not', 'no', 'never', 'without', 'si', 'sio', 'siyo', 'bila', 'hakuna') or token.endswith("n't"):
             skip = True
             continue
@@ -148,15 +156,18 @@ def plan(rows,offset,end,grid,energy,sw=False):
     main=Counter(k for *_,k in cleaned if k!='Verse')
     dominant=main.most_common(1)[0][0] if main else 'Verse'
     sections=[]
-    def add(frame,theme,section):
+    def add(frame,theme,section,repeat=False):
         if frame>end:return
-        if sections and sections[-1][1:]==(theme,section):return
+        if not repeat and sections and sections[-1][1:]==(theme,section):return
         sections.append((frame,theme,section))
     cursor=1
+    previous=None
     for a,b,text,k in cleaned:
         if a-cursor>=45:add(cursor,'Instrumental','Break')
         chorus=counts[text]>1 and len(text.split())>=3
-        add(a,'Unity' if chorus and k=='Verse' else k,'Refrain' if chorus else 'Verse')
+        add(a,'Unity' if chorus and k=='Verse' else k,'Refrain' if chorus else 'Verse',
+            repeat=chorus and previous==text)
+        previous=text
         cursor=b
     if end-cursor>=45:add(cursor,'Instrumental','Break')
     sections[0]=(1,*sections[0][1:])

@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.120 Commercial Beta
+# RhythmScape Studio 1.1.121 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -438,3 +438,5 @@ Before the first new frame is written, the resumable render panel shows the firs
 Story uses keyword rules for timed lyrics. In “no rain, safari” the Journey cue remains active. In “bila mvua, morning” Dawn remains active. This handles simple nearby negation and can miss idioms or longer clauses. Lyric timing stays unchanged. Use a manual location cut to override a Story cut at the same frame.
 
 Story recognizes Swahili forms such as msituni, mtoni and milimani as Journey cues. It can skip pronouns in short negative phrases such as “don’t you cry”. These rules affect theme selection only. Repeated timed lines retain their lyric timestamps while camera cuts can align to nearby beats.
+
+Story distinguishes “stop dancing” from “don’t stop dancing” for a limited list of activities. Consecutive identical refrain lines keep separate action cues. Camera cuts remain spaced at least 55 frames apart.

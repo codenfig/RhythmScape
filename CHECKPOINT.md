@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.121 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Tested stop and continue phrases and consecutive refrain events with spaced camera cuts. Next check Swahili affirmative and negative imperatives and whether repeated Journey sections restart movement smoothly. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live sidebar, native clipboard and launcher, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
+
 1.1.120 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Tested Swahili locative cues, pronoun negation and repeated LRC refrain timing versus camera cuts. Next check negative phrases with stop or quit followed by positive action cues and test adjacent repeated refrains. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live sidebar, native clipboard and launcher, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
 
 1.1.119 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Tested bilingual negation, timed mixed-language Journey and same-frame manual override. Next check negative contractions with intervening pronouns, Swahili locatives and repeated refrain timing. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live sidebar, native clipboard and launcher, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.

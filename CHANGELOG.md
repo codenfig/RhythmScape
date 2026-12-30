@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.121 Commercial Beta
+
+- Distinguish stop and continue cues for selected activities. Keep adjacent identical refrain events while spacing camera cuts.
+
 ## 1.1.120 Commercial Beta
 
 - Recognize eleven Swahili locative forms and short English negations with pronouns in Story mode. Test repeated mixed-language refrain timestamps independently from camera beats.
