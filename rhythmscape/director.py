@@ -216,8 +216,8 @@ def camera(plan,end,energy,close,portrait=False):
                 while last<stop and travel[last+1][1]>0:last+=1
                 y=travel[start][0]
                 dest=travel[last][0]
-                shot=((side*2,y-3.7,1.23),(side*.87,dest-3.45,1.51),
-                      (0,y,1.02),(.15,dest,1.04),32)
+                shot=((side*2,y-4.3,1.23),(side*.87,dest-4.05,1.51),
+                      (0,y,1.02),(.15,dest,1.04),26)
                 if portrait:
                     shot=((side*1.4,y-4.8,1.28),(side*.75,dest-4.5,1.46),
                           (.16,y,1.06),(.16,dest,1.08),27)

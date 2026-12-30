@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.125 Commercial Beta
+# RhythmScape Studio 1.1.126 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -446,3 +446,5 @@ Adjacent Journey cues share a walking route and camera path while keeping separa
 Long Journey sequences share an eight-step trail across pairs of camera shots. The second shot continues from the first lookout. Longer sequences backstep along the trail while facing the camera, then advance again. Pip follows in flight.
 
 Journey entrances and exits use hard cuts. The lead, ground marker and flying companion hold their previous positions until the cut frame, including fractional frames.
+
+Journey camera framing uses a wider lens and more distance in landscape and square formats. The camera follows the walker to the lookout before completing its move. Check the preview with your chosen wardrobe and aspect ratio.

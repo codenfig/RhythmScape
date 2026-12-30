@@ -1224,7 +1224,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       cam.data.clip_start=3.05 if title=='Wildlife crossing' else .05
       for boundary in (first,last):cam.data.keyframe_insert('clip_start',frame=boundary)
      keys=[(first,p,a),(last,q,z)]
-     if first in travel and s.get('rs_shape')=='TALL':
+     if first in travel:
       # The walker reaches the lookout before the end of the shot.
       # Follow longitudinal motion up to that point, then finish the dolly.
       arrival=next((f for f in range(first,last) if travel[f][0]==travel[last][0]),last)
@@ -1240,9 +1240,10 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       cam.data.lens=lens;cam.data.keyframe_insert('lens',frame=f)
       cam.data.dof.focus_distance=(V(aim)-V(loc)).length;cam.data.keyframe_insert('dof.focus_distance',frame=f)
       for prop in ('location','rotation_euler'):cam.keyframe_insert(prop,frame=f)
+    shot_ends={shot[1] for shot in shots}
     for block in [cam,cam.data]:
      for fc in block.animation_data.action.fcurves:
-      for k in fc.keyframe_points:k.interpolation='CONSTANT' if k.co.x in [x[1] for x in shots] else 'LINEAR'
+      for k in fc.keyframe_points:k.interpolation='CONSTANT' if k.co.x in shot_ends else 'LINEAR'
     
     if articulated:
      from .rigs import upgrade

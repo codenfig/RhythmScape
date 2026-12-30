@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.126 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Fixed landscape Journey clipping and tested 450 fractional samples plus entry and exit holds across three formats. Next test wide and square return walks with alternate wardrobes and singer close-up transitions. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live sidebar, native clipboard and launcher, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
+
 1.1.125 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Checked 300 articulated return-step frames, 690 camera projections and the fractional exit hold. Next verify entry holds and camera interpolation at fractional frames for lead and Pip across portrait and landscape cuts. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live sidebar, native clipboard and launcher, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
 
 1.1.124 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Checked 600 continuous Journey frames, 690 camera projections and 32 wildlife feet across three environments. Next verify articulated return-step sole contact and transitions out of Journey into performance shots. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live sidebar, native clipboard and launcher, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.

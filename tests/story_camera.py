@@ -71,4 +71,41 @@ for start,stop in [(1,151),(151,301),(301,451),(451,601),(601,691)]:
         margins.append(row)
     print(start,stop,np.min(margins,0),'clipped',sum(min(row)<0 for row in margins),flush=True)
     assert np.min(margins)>.05
+# Check the actual subframe transforms on both sides of a Journey sequence.
+for shape,width,height in [('WIDE',640,360),('TALL',360,640),('SQUARE',480,480)]:
+    scene=bpy.data.scenes.new(shape)
+    bpy.context.window.scene=scene
+    scene['rs_shape']=shape
+    cues=[(1,'Love','Verse'),(61,'Journey','Verse'),(211,'Love','Verse')]
+    rs.stage.build(scene,list(range(1,271,15)),270,0,False,[1.]*271,[1.]*271,[1.]*18,
+                   'STEP','FALLS',character='MIRA',companion=True,story=dict(shots=cues,sections=cues))
+    camera=scene.camera
+    if shape!='WIDE':
+        camera.data.sensor_fit='VERTICAL'
+        camera.data.sensor_height=23 if shape=='SQUARE' else 25
+    def find(name):
+        return next(o for o in scene.objects if o.name.startswith(name))
+    actors=[find('Pop crew • 12')]+[o for o in scene.objects if o.name.startswith('Pip •')]
+    for obj in [find('dance • 12'),find('Pip • flight'),camera,camera.data]:
+        for curve in obj.animation_data.action.fcurves:
+            if obj not in (camera,camera.data) and curve.data_path!='location':continue
+            for cut in (60,210):
+                assert abs(curve.evaluate(cut+.75)-curve.evaluate(cut))<1e-5,(shape,obj.name,cut)
+    margin=1
+    for f in range(61,211):
+        scene.frame_set(f,subframe=.75)
+        graph=bpy.context.evaluated_depsgraph_get()
+        cam=camera.evaluated_get(graph)
+        view=cam.calc_matrix_camera(graph,x=width,y=height) @ cam.matrix_world.inverted()
+        for actor in actors:
+            obj=actor.evaluated_get(graph)
+            xyz=np.empty(len(obj.data.vertices)*3,dtype=np.float32)
+            obj.data.vertices.foreach_get('co',xyz)
+            m=np.array(view @ obj.matrix_world)
+            clip=xyz.reshape(-1,3) @ m[:,:3].T + m[:,3]
+            assert clip[:,3].min()>0
+            uv=.5+.5*clip[:,:2]/clip[:,3:]
+            margin=min(margin,uv.min(),1-uv.max())
+    print('Journey subframe margin',shape,margin,flush=True)
+    assert margin>.05
 rs.unregister()

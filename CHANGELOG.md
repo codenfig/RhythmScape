@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.126 Commercial Beta
+
+- Widen landscape and square Journey framing and track the lookout arrival. Check fractional entry and exit holds and mesh framing in three aspect ratios.
+
 ## 1.1.125 Commercial Beta
 
 - Hold Journey positions across subframes until the performance cut. Check articulated sole contact throughout the return walk.
