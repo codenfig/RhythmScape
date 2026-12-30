@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.114 Commercial Beta
+
+- Check setup and export share MP4 destination checks. Identify directories, invalid extensions and occupied names including dangling symbolic links in English and Swahili.
+
 ## 1.1.113 Commercial Beta
 
 - Show the resolved MP4 selection in setup and warn in English and Swahili when the active master destination differs. Test unsaved paths and relocated Blender projects.

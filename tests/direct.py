@@ -57,6 +57,25 @@ with tempfile.TemporaryDirectory() as folder:
             settings.ui_language='SW' if sw else 'EN'
             rs.studio.CheckSetup.execute(setup,context)
             assert reports[-1][0]=={'INFO'} and 'GiB' in settings.result
+            with tempfile.TemporaryDirectory(dir=root) as work:
+                base=Path(work)
+                occupied=base/'keep.mp4'
+                occupied.write_bytes(b'original')
+                directory=base/'folder.mp4'
+                directory.mkdir()
+                broken=base/'broken.mp4'
+                broken.symlink_to(base/'missing')
+                for target,en,kis in [(base/'bad.mov','ending','linaloishia'),
+                                      (directory,'Folder','folda'),
+                                      (occupied,'already','tayari'),(broken,'already','tayari')]:
+                    settings.output=str(target)
+                    with patch.object(rs.delivery,'check_publication') as probe:
+                        rs.studio.CheckSetup.execute(setup,context)
+                        probe.assert_not_called()
+                    assert reports[-1][0]=={'WARNING'} and (kis if sw else en) in settings.result
+                    assert 'FFmpeg' in settings.result
+                assert occupied.read_bytes()==b'original' and broken.is_symlink() and directory.is_dir()
+                rs.delivery.validate_output(base/'Kijiji.MP4',sw)
             settings.output='//unsaved.mp4'
             with patch.object(rs.delivery,'check_publication') as probe:
                 rs.studio.CheckSetup.execute(setup,context)

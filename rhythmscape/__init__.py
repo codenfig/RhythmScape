@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,113), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,114), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -330,7 +330,7 @@ def run_build(operator,ctx,action):
         if not os.path.isfile(path):
             raise ValueError("Select an audio file first")
         if action!='ANALYZE':
-            delivery.validate_output(str(delivery.output_path(None, opts.output, sw=opts.ui_language=='SW')))
+            delivery.validate_output(delivery.output_path(None, opts.output, sw=opts.ui_language=='SW'), sw=opts.ui_language=='SW')
         data=analyse(path,0 if opts.automatic else opts.bpm)
         end,bpm,grid=data[:3]
         stats=f"{bpm:.1f} BPM • {end} frames • {len(grid)} beats"

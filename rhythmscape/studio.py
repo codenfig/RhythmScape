@@ -123,7 +123,7 @@ class CheckSetup(progress.RequiresIdle, bpy.types.Operator):
 
     def execute(self,ctx):
         opts=ctx.window_manager.rhythmscape
-        from .delivery import output_path, check_publication, publication_error
+        from .delivery import output_path, check_publication, publication_error, check_destination
         sw = opts.ui_language == 'SW'
         dependencies = checks(sw)
         level = {'WARNING'}
@@ -131,6 +131,7 @@ class CheckSetup(progress.RequiresIdle, bpy.types.Operator):
             if not opts.output.strip():
                 raise ValueError('Chagua njia ya MP4.' if sw else 'Choose an MP4 path.')
             selected = output_path(ctx.scene, opts.output, sw=sw)
+            check_destination(selected, sw)
             folder = selected.parent
             check_publication(folder, sw)
             free = shutil.disk_usage(folder).free / (1024 ** 3)

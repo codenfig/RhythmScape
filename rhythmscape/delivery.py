@@ -15,12 +15,29 @@ from .pulse import ffmpeg
 from . import progress
 
 
-def validate_output(path):
+def check_destination(out, sw=False):
+    """Inspect the name without creating, following or replacing the target."""
+    try:
+        current = out.lstat()
+    except FileNotFoundError:
+        current = None
+    if current and stat.S_ISDIR(current.st_mode):
+        raise ValueError('Umechagua folda. Weka jina la faili la .mp4.' if sw else
+                         'Folder selected. Enter an .mp4 filename.')
+    if out.suffix.lower() != '.mp4' or not out.stem.strip():
+        raise ValueError('Chagua jina la faili linaloishia kwa .mp4.' if sw else
+                         'Choose a filename ending in .mp4.')
+    if current:
+        raise ValueError('Jina hili tayari linatumika. Chagua jina jipya la MP4.' if sw else
+                         'Name already in use. Choose a new MP4 filename.')
+    if not out.parent.is_dir():
+        raise ValueError('Chagua folda iliyopo kwa MP4.' if sw else
+                         'Select an MP4 in an existing folder')
+
+
+def validate_output(path, sw=False):
     out = Path(path)
-    if out.suffix.lower() != '.mp4' or not out.parent.is_dir():
-        raise ValueError('Select an MP4 in an existing folder')
-    if os.path.lexists(out):
-        raise ValueError('Choose a new filename to keep the existing movie')
+    check_destination(out, sw)
     with tempfile.TemporaryFile(dir=out.parent):
         pass
     return out
@@ -45,7 +62,7 @@ def stored_path(scene, destination):
 
 
 def job(scene, sw=False):
-    out = validate_output(output_path(scene, sw=sw))
+    out = validate_output(output_path(scene, sw=sw), sw)
     r = scene.render
     if (scene.frame_start, scene.frame_end, scene.frame_step, r.fps, r.fps_base,
         r.resolution_percentage, scene.use_preview_range) != (1, scene['rs_end'], 1, 30, 1, 100, False):
@@ -503,7 +520,7 @@ def separate_destination(scene, sw=False):
             break
     else:
         raise ValueError('Hakuna jina la bure.' if sw else 'No free copy filename.')
-    validate_output(out)
+    validate_output(out, sw)
     uid = str(uuid.uuid4())
     folder = out.parent / (out.stem + '.frames-' + uid)
     if os.path.lexists(folder):

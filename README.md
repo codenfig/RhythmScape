@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.113 Commercial Beta
+# RhythmScape Studio 1.1.114 Commercial Beta
 
-[Download RhythmScape Full 1.1.113 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.113.zip)
+[Download RhythmScape Full 1.1.114 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.114.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -423,3 +423,5 @@ Before rendering a preview or direct MP4, RhythmScape tests hard link creation i
 Use Check setup after selecting an MP4 path. It tests temporary file creation and hard links in the selected folder and reports available GiB alongside dependency checks. Free space is a snapshot. Long renders and cached frames may need more.
 
 Check setup shows the resolved MP4 selection and warns if the active master stores another destination. Only the selected folder is tested. Save your Blender project before choosing a // relative path. After moving a project, reopen it and check both paths before rendering. Setup leaves the master unchanged.
+
+Select an unused .mp4 filename in an existing folder. Check setup warns about occupied names, including directories and broken symbolic links, before probing the folder. A successful check does not reserve the name.
