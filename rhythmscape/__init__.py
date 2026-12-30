@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,133), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,134), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -42,8 +42,13 @@ def draw_ranges(layout, spans, sw, current=None):
 def draw_transition(layout, scene, spans, sw):
     from .locations import transition_bounds
     frame, first, last = transition_bounds(scene, spans, sw)
-    layout.label(text=(f"Badiliko {frame} · Hakiki {first}–{last}" if sw else
-                       f"Switch {frame} · Preview {first}–{last}"))
+    for index,(start,stop) in enumerate(spans,1):
+        if frame in (start,stop):
+            action = (("Rudi" if sw else "Return") if frame==stop else
+                      ("Badili" if sw else "Switch"))
+            preview = "Hakiki" if sw else "Preview"
+            layout.label(text=f"{action} {frame} · {index}/{len(spans)} · {preview} {first}–{last}")
+            break
 
 
 def draw_location_timing(layout, scene, opts, sw):

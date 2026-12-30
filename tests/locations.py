@@ -129,6 +129,33 @@ with tempfile.TemporaryDirectory() as folder:
         assert buttons['Rain']==('Mvua  (2)' if sw else 'Rain  (2)')
         assert any('61–90' in text for text in labels)
         assert any('1.00' in text for text in labels)
+    # Trim 30 intro frames from timed lyrics. Two complete breaks remain.
+    repeated=director.plan([(1,40/30,'rain'),(85/30,95/30,'safari'),(140/30,5,'rain')],30,120,beats,[])
+    master['storyboard']=json.dumps(repeated)
+    opts.location_theme='Instrumental'
+    spans=locations.theme_schedule(master)['Instrumental'][1]
+    assert spans==[(11,56),(66,111)],spans
+    for frame,expected,sw in [(56,'B'*30+'R'*10+'B'*20,False),(111,'B'*30+'R'*10,True)]:
+        master.frame_set(frame)
+        labels=[]
+        rs.draw_transition(Preview(),master,spans,sw)
+        assert labels[0].startswith('Rudi 111 · 2/2' if sw else 'Return 56 · 1/2'),labels
+        before=set(bpy.data.scenes)
+        movie=locations.preview_transition(master,opts,sw)
+        assert set(bpy.data.scenes)==before and master.frame_current==frame
+        rgb=subprocess.check_output(['ffmpeg','-v','error','-i',str(movie),'-vf','scale=1:1','-pix_fmt','rgb24','-f','rawvideo','-'])
+        colors=''.join('RGB'[pixel.index(max(pixel))] for pixel in zip(*[iter(rgb)]*3))
+        assert colors==expected,colors
+        decoded=np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-i',str(movie),'-ar','48000','-ac','1','-f','f32le','-']),dtype='<f4')
+        for sample in (42000,50000):
+            origin=(frame-31)*1600+sample
+            reference=signal[origin:origin+4096].astype(float)
+            lag=np.argmax(np.correlate(decoded[sample-2000:sample+6096],reference,'valid'))-2000
+            assert abs(lag)<1600,(frame,sample,lag)
+        movie.unlink()
+    master.frame_set(1)
+    opts.location_theme='Journey'
+    master['storyboard']=json.dumps(story)
     source=locations.concert_strip(master)
     assert locations.manual_range(source,111,116)==(111,116)
     assert locations.manual_range(source,120,0)==(120,121)

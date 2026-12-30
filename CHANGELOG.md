@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.134 Commercial Beta
+
+- Identify switches and returns with the selected range number in English and Swahili. Check decoded preview frames and audio on both sides of repeated instrumental returns after lyric trimming.
+
 ## 1.1.133 Commercial Beta
 
 - Use section timing for location switches in new Story plans with instrumental breaks. Include exactly 45 trailing frames. Preserve camera timing, manual overrides and saved plans.
