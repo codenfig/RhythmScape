@@ -89,6 +89,26 @@ def transcript(path, sw=False):
     return rows
 
 
+def story_terms(text):
+    """Exclude a directly negated cue without altering timing or refrain text."""
+    tokens = re.findall(r"[^\W\d_]+(?:'[^\W\d_]+)?|[,;:.!?—]", text.casefold().replace("’", "'"))
+    terms = set()
+    skip = False
+    for token in tokens:
+        if token in ('not', 'no', 'never', 'without', 'si', 'sio', 'siyo', 'bila', 'hakuna') or token.endswith("n't"):
+            skip = True
+            continue
+        if skip and token in ('only', 'tu'):
+            skip = False
+            continue
+        if skip and token in ('a', 'the', 'any', 'more', 'longer', 'in', 'to', 'kwa', 'ya', 'na', 'tena'):
+            continue
+        if not skip:
+            terms.update(re.findall(r"[^\W\d_]+", token))
+        skip = False
+    return terms
+
+
 def plan(rows,offset,end,grid,energy,sw=False):
     from .singing import lyric_tick
     # Match mouth animation at 30 fps, keeping empty boundaries for breaks.
@@ -105,7 +125,8 @@ def plan(rows,offset,end,grid,energy,sw=False):
         b=1+lyric_tick(min(next_time,stop if stop is not None else start+9))-offset
         words=re.findall(r"[^\W\d_]+",text.lower())
         if not words or a>end or b<=max(1,a):continue
-        scores={k:len(set(words).intersection(row[4].split())) for k,row in THEMES.items()}
+        terms=story_terms(text)
+        scores={k:len(terms.intersection(row[4].split())) for k,row in THEMES.items()}
         theme=max(scores,key=scores.get)
         cleaned.append((max(1,a),min(end+1,b),' '.join(words),theme if scores[theme] else 'Verse'))
     if not cleaned:raise ValueError('Hakuna maneno yenye muda katika sehemu iliyochaguliwa. Kagua muda na utangulizi.' if sw else 'No timed words in the selected clip. Check lyric timestamps and intro trim.')

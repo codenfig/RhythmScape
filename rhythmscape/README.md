@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.118 Commercial Beta
+# RhythmScape Studio 1.1.119 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -434,3 +434,5 @@ Resumable render ETA covers outstanding frames only. The first estimate includes
 Recent frame times carry more weight when scene complexity changes. If the last pending frame exceeds its estimate, the panel shows elapsed time since the previous write until rendering finishes or stops.
 
 Before the first new frame is written, the resumable render panel shows the first missing frame number and elapsed time since this attempt began. Cached frames count toward progress. A single missing frame needs no ETA and the timer resets on resume.
+
+Story uses keyword rules for timed lyrics. In “no rain, safari” the Journey cue remains active. In “bila mvua, morning” Dawn remains active. This handles simple nearby negation and can miss idioms or longer clauses. Lyric timing stays unchanged. Use a manual location cut to override a Story cut at the same frame.

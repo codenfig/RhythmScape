@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.119 Commercial Beta
+
+- Ignore directly negated English and Swahili Story keywords. Test mixed-language timed location changes and manual overrides while preserving lyric timing.
+
 ## 1.1.118 Commercial Beta
 
 - Display the first missing frame and elapsed time before a new write, including single-frame recovery. Wrap long sidebar progress messages.

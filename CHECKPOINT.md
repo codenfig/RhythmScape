@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.119 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Tested bilingual negation, timed mixed-language Journey and same-frame manual override. Next check negative contractions with intervening pronouns, Swahili locatives and repeated refrain timing. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live sidebar, native clipboard and launcher, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
+
 1.1.118 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Verified first pending frame, single-frame resume and timer reset using simulated timestamps. Next review semantic lyric direction for bilingual negation and mixed-language location cues and test manual overrides. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live sidebar, native clipboard and launcher, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.
 
 1.1.117 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Tested rolling estimates across changing simulated frame costs and bilingual final-frame elapsed time. Next inspect first-frame progress during long shader startup and single-frame resume with no timing history. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live sidebar, native clipboard and launcher, real songs, 35 rights reviews and LICENSE and NOTICE.md remain open.

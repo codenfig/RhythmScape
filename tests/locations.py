@@ -45,8 +45,13 @@ with tempfile.TemporaryDirectory() as folder:
     beats=list(range(1,121,15))
     assert key==locations.sync_key(raw,0,beats)
     from rhythmscape import director
+    for lyric,expected in [('no more rain, safari','Journey'),('bila mvua, morning','Dawn'),
+                           ('si huzuni bali upendo','Love'),('don’t dance','Verse'),
+                           ('not only rain','Rain'),('hakuna mvua','Verse'),
+                           ('no rain, then rain','Rain'),('not alone, pamoja','Unity')]:
+        assert director.plan([(0,4,lyric)],0,120,beats,[])['theme']==expected,lyric
     guide=Path(folder)/'story.lrc'
-    guide.write_text('[offset:+500]\n[00:00.50]mvua\n[00:02.61]safari\n')
+    guide.write_text('[offset:+500]\n[00:00.50]mvua\n[00:02.61]no rain, safari\n')
     story=director.plan(director.timed(guide),0,120,beats,[])
     assert story['sections'][1][0]==64 and story['shots'][1][0]==61,story
     master['storyboard']=json.dumps(story)
