@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.110 Commercial Beta
+# RhythmScape Studio 1.1.111 Commercial Beta
 
-[Download RhythmScape Full 1.1.110 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.110.zip)
+[Download RhythmScape Full 1.1.111 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.111.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -417,3 +417,5 @@ MP4 shortcuts retain the saved path even if a drive goes offline. Check folder p
 Copy preview path keeps the historical location available even when the drive is offline. A warning indicates an inaccessible, missing, empty or nonregular file. This shortcut does not decode the video.
 
 If a preview changes during verification, retry in a stable local folder. RhythmScape compares identity, size and modification time before publishing a numbered draft. Normal cancellation discards temporary renders and keeps earlier drafts. A process crash may leave temporary files.
+
+Before rendering a preview or direct MP4, RhythmScape tests hard link creation in a temporary folder. If the drive rejects it, choose a writable local output folder with hard link support. Verify the finished MP4 before copying it to your external drive.

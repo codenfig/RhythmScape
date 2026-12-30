@@ -436,7 +436,9 @@ def preview(source, sw=False, *, notices=None, around=False, concert_start=None)
     from .delivery import output_path
     output = output_path(source, sw=sw)
     if not output.parent.is_dir():
-        raise ValueError('Reconnect the output drive first')
+        raise ValueError('Unganisha diski ya video kwanza.' if sw else 'Reconnect the output drive first')
+    from .delivery import check_publication
+    check_publication(output.parent, sw)
     copies=[]
     temporary_actions=[]
     try:
@@ -569,6 +571,9 @@ def publish_preview(movie, output, start, sw=False, *, rendered=None):
             os.link(movie, target)
         except FileExistsError:
             continue
+        except OSError as exc:
+            from .delivery import publication_error
+            raise ValueError(publication_error(exc, sw)) from exc
         if confirm_preview(target, stamp, sw):
             return target, stamp
         losses += 1

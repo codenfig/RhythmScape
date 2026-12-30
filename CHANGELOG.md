@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.111 Commercial Beta
+
+- Check hard link support before rendering direct exports or previews. Give English and Swahili guidance on choosing a local destination.
+
 ## 1.1.110 Commercial Beta
 
 - Check preview identity from before decoding through publication. Reject swapped drafts and test partial render cleanup and preservation of prior drafts after cancellation.

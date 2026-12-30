@@ -37,6 +37,17 @@ with tempfile.TemporaryDirectory() as folder:
         assert not direct.busy()
     out=root/'first.mp4'
     r.filepath=str(out)
+    s['rs_output']=str(out)
+    import errno
+    before=set(root.iterdir())
+    for lang,word in [('SW','ruhusa'),('EN','hard link')]:
+        opts.ui_language=lang
+        for operation in (lambda:direct.start(s,opts),lambda:rs.studio.preview(s,lang=='SW')):
+            with patch.object(rs.delivery.os,'link',side_effect=OSError(errno.ENOTSUP,'unsupported')):
+                try:operation()
+                except ValueError as exc:assert word in str(exc),exc
+                else:raise AssertionError('Unsupported destination accepted')
+            assert not direct.busy() and r.filepath==str(out) and set(root.iterdir())==before
     direct.start(s,opts)
     assert out.stat().st_size and not direct.busy() and r.filepath==str(out)
     assert opts.result.startswith('Saved ')

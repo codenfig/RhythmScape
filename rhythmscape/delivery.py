@@ -233,6 +233,25 @@ def matches_movie(path, stamp):
     return movie_status(path, stamp) is True
 
 
+def publication_error(exc, sw):
+    if storage_error(exc, sw):
+        return ('Ongeza nafasi kwenye diski ya video.' if sw else
+                'Free space on the output drive or check your quota.')
+    return ('Kagua ruhusa za folda au chagua folda ya ndani inayoruhusu hard links.' if sw else
+            'Check folder permissions or choose a local folder with hard link support.')
+
+
+def check_publication(folder, sw=False):
+    """Exercise actual link creation before spending time rendering."""
+    try:
+        with tempfile.TemporaryDirectory(dir=folder) as scratch:
+            sample = Path(scratch) / 'sample'
+            sample.write_bytes(b'RS')
+            os.link(sample, Path(scratch) / 'linked')
+    except OSError as exc:
+        raise ValueError(publication_error(exc, sw)) from exc
+
+
 def publish_movie(movie, out, stamp):
     if not matches_movie(movie, stamp):
         raise OSError('Render changed during verification')
