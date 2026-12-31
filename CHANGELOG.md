@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.148 Commercial Beta
+
+- Save local English or Swahili JSON setup reports without media paths, raw driver strings or exception details. Existing report files are preserved.
+
 ## 1.1.147 Commercial Beta
 
 - Reject inconsistent EEVEE measurements before summarizing or saving. Check actual frame samples and include resolution, cache and missing GPU caveats in reports.

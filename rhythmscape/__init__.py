@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,147), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,148), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -614,6 +614,7 @@ class Panel(bpy.types.Panel):
             field(box,"budget")
             field(box,'samples')
             box.operator(studio.CheckSetup.bl_idname,text=tr(studio.CheckSetup.bl_label),icon="INFO")
+            box.operator(studio.ExportSetup.bl_idname,text="Hifadhi ripoti ya mfumo" if sw else "Save setup report",icon="EXPORT")
             box.operator(Build.bl_idname,text=tr('Build project only'),icon='ARMATURE_DATA')
         if 'rs_id' in ctx.scene:
             s=ctx.scene
@@ -685,7 +686,7 @@ class Panel(bpy.types.Panel):
                 box.operator(delivery.Delivery.bl_idname,text=tr('New cache after edits')).fresh=True
 
 
-classes = (Settings,direct.Retry,direct.ForgetRecovery,JumpLocation,ChangeLocation,ChooseTemplate,Analyze,Export,Build,delivery.Delivery,studio.CheckSetup,studio.NextCue,studio.PreviewFolder,studio.CopyPreviewPath,studio.Preview,Panel)
+classes = (Settings,direct.Retry,direct.ForgetRecovery,JumpLocation,ChangeLocation,ChooseTemplate,Analyze,Export,Build,delivery.Delivery,studio.CheckSetup,studio.ExportSetup,studio.NextCue,studio.PreviewFolder,studio.CopyPreviewPath,studio.Preview,Panel)
 def register():
     global _thumbs
     if BUNDLED and not bpy.app.background:

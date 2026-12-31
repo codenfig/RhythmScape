@@ -22,6 +22,29 @@ with patch.object(subprocess,'run',side_effect=[encoders,subprocess.TimeoutExpir
 with patch.object(subprocess,'run',return_value=subprocess.CompletedProcess([],0,stdout=b' V..... libx264\n')):
     assert 'FFmpeg missing aac' in rs.studio.checks()
 print('PASS local MP4 round trip and simulated setup failures')
+with tempfile.TemporaryDirectory() as folder:
+    opts=bpy.context.window_manager.rhythmscape
+    opts.result='/Users/private/track.wav'
+    for lang in ('EN','SW'):
+        opts.ui_language=lang
+        path=Path(folder)/lang
+        with patch.object(rs.studio,'graphics_info',return_value='METAL • /Users/private/device'), patch.object(
+                rs.studio,'ffmpeg',side_effect=PermissionError('/Users/private/ffmpeg')):
+            assert bpy.ops.rhythmscape.export_setup(filepath=str(path))=={'FINISHED'}
+        target=path.with_suffix('.json')
+        saved=target.read_bytes()
+        doc=json.loads(saved)
+        assert doc['language']==lang and b'private' not in saved and 'METAL' in doc['diagnostics']
+        assert ('Ruhusa' if lang=='SW' else 'Permission denied') in doc['diagnostics']
+        with patch.object(rs.studio,'ffmpeg',side_effect=ValueError('/Users/private/ffmpeg')):
+            assert 'private' not in json.dumps(rs.studio.setup_report(opts))
+            assert bpy.ops.rhythmscape.export_setup(filepath=str(target))=={'CANCELLED'}
+        assert target.read_bytes()==saved
+    opts.ui_language='EN'
+    opts.result=''
+    public=rs.studio.setup_report(opts)
+    assert rs.studio.ffmpeg() not in public['diagnostics'] and 'FFmpeg ready' in public['diagnostics']
+print('PASS local bilingual diagnostic export, private path exclusion and overwrite protection')
 s=bpy.context.scene
 s.render.resolution_x=1080
 s.render.resolution_y=1920

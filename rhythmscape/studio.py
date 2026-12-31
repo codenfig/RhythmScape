@@ -67,12 +67,20 @@ def _mp4_probe(exe, sw):
     return 'FFmpeg iko tayari (MP4 H.264/AAC)' if sw else 'FFmpeg ready (MP4 H.264/AAC)'
 
 
-def checks(sw=False):
+def checks(sw=False, *, shareable=False):
     lines = [f'Blender {bpy.app.version_string} • {platform.system()} {platform.machine()}']
-    lines.append(graphics_info(sw))
+    if shareable:
+        # Keep driver strings, executable paths and OS exception details local.
+        lines = [f'Blender {".".join(map(str,bpy.app.version))}']
+        backend = graphics_info(sw).split(' • ',1)[0]
+        lines.append(backend if backend in ('METAL','OPENGL','VULKAN') else
+                     ('Taarifa za GPU hazipatikani' if sw else 'GPU information unavailable'))
+    else:
+        lines.append(graphics_info(sw))
     try:
         exe = ffmpeg()
-        lines.append('FFmpeg ' + str(exe))
+        if not shareable:
+            lines.append('FFmpeg ' + str(exe))
         result = subprocess.run([exe, '-hide_banner', '-encoders'], timeout=10,
                                 capture_output=True, check=True)
         codecs = {parts[1] for row in result.stdout.splitlines()
@@ -103,8 +111,9 @@ def checks(sw=False):
             lines.append('FFmpeg imeshindwa kuorodhesha visimbaji.' if sw else
                          'FFmpeg failed to list encoders. Check the installation.')
         else:
-            lines.append('FFmpeg haipatikani. Angalia usakinishaji.' if sw else 'FFmpeg unavailable. '+str(exc))
-            if intel_mode():
+            lines.append('FFmpeg haipatikani. Angalia usakinishaji.' if sw else
+                         'FFmpeg unavailable. Check installation.' if shareable else 'FFmpeg unavailable. '+str(exc))
+            if intel_mode() and not shareable:
                 lines.append('Kagua /usr/local/bin/ffmpeg au PATH ya Blender. Anzisha Blender tena.' if sw else
                              'Check /usr/local/bin/ffmpeg or Blender’s PATH. Restart Blender.')
     if whisper_path():
@@ -115,6 +124,58 @@ def checks(sw=False):
         lines.append('Hali ya Intel. Jaribu 720p, sampuli 4 na watazamaji 4.' if sw else
                      'Intel mode. Try 720p, 4 samples and 4 spectators.')
     return ' • '.join(lines)
+
+
+def setup_report(opts):
+    """Generate diagnostics from controlled fields, never the UI result or file paths."""
+    import sys
+    bl_info = sys.modules[__package__].bl_info
+    sw = opts.ui_language == 'SW'
+    system = platform.system()
+    arch = platform.machine().lower()
+    samples,crowd = budget(opts)
+    return dict(schema=1, language='SW' if sw else 'EN', rhythmscape=bl_info['version'],
+                blender=bpy.app.version, system=system if system in ('Darwin','Windows','Linux') else 'other',
+                architecture=arch if arch in ('x86_64','amd64','arm64','aarch64','i386','i686') else 'other',
+                logical_cpus=os.cpu_count(), requested_profile=opts.budget,
+                effective_profile=effective_profile(opts), samples=samples, spectators=crowd,
+                diagnostics=checks(sw,shareable=True))
+
+
+class ExportSetup(progress.RequiresIdle, bpy.types.Operator):
+    bl_idname = 'rhythmscape.export_setup'
+    bl_label = 'Save setup report'
+    bl_description = 'Run local checks and save a new JSON file without media or personal paths'
+    filepath: bpy.props.StringProperty(subtype='FILE_PATH')
+    filter_glob: bpy.props.StringProperty(default='*.json',options={'HIDDEN'})
+
+    def invoke(self,ctx,event):
+        self.filepath='RhythmScape-setup.json'
+        ctx.window_manager.fileselect_add(self)
+        return {'RUNNING_MODAL'}
+
+    def execute(self,ctx):
+        import json
+        opts=ctx.window_manager.rhythmscape
+        sw=opts.ui_language=='SW'
+        if progress.wait_message(sw) or not self.filepath:
+            return {'CANCELLED'}
+        path=Path(bpy.path.abspath(self.filepath))
+        if path.suffix.lower()!='.json':
+            path=Path(str(path)+'.json')
+        try:
+            payload=json.dumps(setup_report(opts),indent=2,ensure_ascii=False)
+            with path.open('x',encoding='utf8') as stream:
+                stream.write(payload+'\n')
+        except FileExistsError:
+            self.report({'WARNING'},'Chagua jina jipya la ripoti.' if sw else 'Choose a new report filename.')
+            return {'CANCELLED'}
+        except (OSError,ValueError):
+            self.report({'WARNING'},'Imeshindikana kuhifadhi ripoti. Kagua ruhusa na nafasi ya diski.' if sw else
+                        'Could not save report. Check folder permissions and disk space.')
+            return {'CANCELLED'}
+        self.report({'INFO'},'Ripoti imehifadhiwa kwenye kompyuta yako.' if sw else 'Setup report saved locally.')
+        return {'FINISHED'}
 
 
 class CheckSetup(progress.RequiresIdle, bpy.types.Operator):

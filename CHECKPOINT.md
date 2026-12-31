@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.148 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Local JSON setup export tested in English and Swahili with simulated private paths, FFmpeg failures and existing destinations. Next test file selector cancellation, offline report storage and permission errors. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.147 • Linux Blender 4.3.2 passed 25/25, rollback, smoke and two Light EEVEE runs. Six frames. GPU information unavailable. Mixed workload simulations rejected. Next prioritize real-world setup by adding a bilingual preflight export for machine diagnostics without personal paths. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.146 • Linux Blender 4.3.2 passed 25/25, rollback and 9 EEVEE runs (18 frames). Independent median checks passed. See benchmarks/linux-1.1.146.json. Next improve benchmark reliability by rejecting mixed settings across rounds and recording graphics and resolution caveats. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
