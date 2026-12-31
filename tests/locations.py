@@ -151,7 +151,7 @@ with tempfile.TemporaryDirectory() as folder:
             origin=(frame-31)*1600+sample
             reference=signal[origin:origin+4096].astype(float)
             lag=np.argmax(np.correlate(decoded[sample-2000:sample+6096],reference,'valid'))-2000
-            assert abs(lag)<1600,(frame,sample,lag)
+            assert abs(lag)<=2,(frame,sample,lag)
         movie.unlink()
     master.frame_set(1)
     opts.location_theme='Journey'
@@ -193,11 +193,11 @@ with tempfile.TemporaryDirectory() as folder:
     intro=locations.strips(shifted).new_movie('Opening flight',str(opening),2,1)
     assert intro.frame_final_end==11
     shifted.frame_set(21)
-    def check_transition(expected,offline,slow=False):
+    def check_transition(expected,offline,slow=False,frame=21):
         notices=[]
         before=set(bpy.data.scenes)
         movie=locations.preview_transition(shifted,opts,sw=offline,notices=notices)
-        assert set(bpy.data.scenes)==before and shifted.frame_current==21
+        assert set(bpy.data.scenes)==before and shifted.frame_current==frame
         assert bool(notices)==offline,notices
         if offline:assert 'fremu 11' in notices[-1] and 'intro.mp4' in notices[-1]
         if slow:assert len(notices)==2 and 'sekunde 10' in notices[0],notices
@@ -211,7 +211,7 @@ with tempfile.TemporaryDirectory() as folder:
         decoded=np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-i',str(movie),
             '-ar','48000','-ac','1','-f','f32le','-']),dtype='<f4')
         for sample in (12000,66000):
-            origin=sample+(16000 if offline else 0)
+            origin=sample+1600*(10 if offline else max(0,frame-31))
             reference=signal[origin:origin+4096].astype(float)
             window=decoded[sample-2000:sample+6096]
             lag=int(np.argmax(np.correlate(window,reference,'valid')))-2000
@@ -219,6 +219,24 @@ with tempfile.TemporaryDirectory() as folder:
             assert abs(lag)<=2,lag
         movie.unlink()
     check_transition('G'*10+'R'*10+'B'*10+'R'*10+'B'*10+'R'*10,False)
+    original_story=shifted['storyboard']
+    shifted['storyboard']=json.dumps(repeated)
+    opts.location_theme='Instrumental'
+    spans=locations.theme_schedule(shifted)['Instrumental'][1]
+    assert spans==[(21,66),(76,121)]
+    for sw in (False,True):
+        labels=[]
+        rs.draw_transition(Preview(),shifted,spans,sw)
+        assert labels[0]==('Utangulizi 1–10 · Onyesho 11' if sw else 'Intro 1–10 · Concert starts 11')
+    check_transition('G'*10+'R'*10+'B'*40,False)
+    shifted.frame_set(66)
+    labels=[]
+    rs.draw_transition(Preview(),shifted,spans,False)
+    assert len(labels)==1 and labels[0].startswith('Return 66')
+    check_transition('B'*30+'R'*10+'B'*20,False,frame=66)
+    shifted.frame_set(21)
+    opts.location_theme='Journey'
+    shifted['storyboard']=original_story
     opening.rename(base/'offline.mp4')
     from unittest.mock import patch
     slow_path=base/'offline.mp4'

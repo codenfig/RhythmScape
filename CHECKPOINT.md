@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.135 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Verified bilingual intro overlap labels and 120 diagnostic frames with a 10-frame MP4 intro. Sampled audio aligned within two samples at 48 kHz. Next verify last return near soundtrack end with a full-length packed track and check preview duration and audio padding. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.134 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Verified bilingual return labels, 100 diagnostic frames and four audio windows within one frame after trimming 30 lyric frames. Next check repeated ranges with a real intro strip and tighten measured audio tolerance. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.133 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Verified 45-frame lyric gaps, 44-frame cutoff and manual location overrides. Next test repeated breaks after intro trimming and confirm decoded preview frame colors and audio at returns. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.

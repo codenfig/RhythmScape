@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,134), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,135), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -40,8 +40,12 @@ def draw_ranges(layout, spans, sw, current=None):
 
 
 def draw_transition(layout, scene, spans, sw):
-    from .locations import transition_bounds
+    from .locations import transition_bounds, concert_strip
     frame, first, last = transition_bounds(scene, spans, sw)
+    concert = concert_strip(scene,sw).frame_final_start
+    if first < concert:
+        layout.label(text=(f"Utangulizi {first}–{concert-1} · Onyesho {concert}" if sw else
+                           f"Intro {first}–{concert-1} · Concert starts {concert}"),icon='INFO')
     for index,(start,stop) in enumerate(spans,1):
         if frame in (start,stop):
             action = (("Rudi" if sw else "Return") if frame==stop else

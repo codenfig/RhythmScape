@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.135 Commercial Beta
+
+- Show intro frames and concert start in English and Swahili when a transition preview overlaps the opening. Verify repeated instrumental ranges with an MP4 intro and tighten audio alignment checks to two samples at 48 kHz.
+
 ## 1.1.134 Commercial Beta
 
 - Identify switches and returns with the selected range number in English and Swahili. Check decoded preview frames and audio on both sides of repeated instrumental returns after lyric trimming.
