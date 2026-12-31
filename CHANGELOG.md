@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.137 Commercial Beta
+
+- Allow for 44.1 kHz AAC padding and native metadata rounding during preview validation. Localize decode, timeout and incomplete-frame messages in Swahili. Test delayed audio and excessive tails with both validators.
+
 ## 1.1.136 Commercial Beta
 
 - Reject preview audio that continues beyond the picture by more than a video frame plus one 48 kHz AAC block. Explain the error in English and Swahili. Test packed audio alignment and decoded padding near the final return.

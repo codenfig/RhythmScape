@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.137 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Verified delayed 44.1 kHz synthetic audio onset within a frame and padding within one AAC block. Both validators rejected 0.4 s excess audio. Next check native versus FFmpeg validation for truncated one-frame previews and localized timeout reporting. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.136 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Packed 48 kHz synthetic audio had 256 and 512 decoded padding samples on 60 and 40 frame previews. Six windows within two samples. Next check audio overrun rejection with native fallback and delayed audio at 44.1 kHz. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.135 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Verified bilingual intro overlap labels and 120 diagnostic frames with a 10-frame MP4 intro. Sampled audio aligned within two samples at 48 kHz. Next verify last return near soundtrack end with a full-length packed track and check preview duration and audio padding. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.

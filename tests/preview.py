@@ -106,7 +106,7 @@ with tempfile.TemporaryDirectory() as temp:
     subprocess.run(['ffmpeg','-v','error','-i',str(draft),'-an','-c:v','copy',str(silent)],check=True)
     late=Path(temp)/'late.mp4'
     subprocess.run(['ffmpeg','-v','error','-i',str(draft),'-c:v','copy',
-                    '-af','apad=pad_dur=0.4','-c:a','aac',str(late)],check=True)
+                    '-af','apad=pad_dur=0.4','-ar','44100','-c:a','aac',str(late)],check=True)
     for sw in (False,True):
         try:rs.studio.validate_preview(late,60,True,sw=sw)
         except ValueError as exc:assert ('inaendelea' if sw else 'extends beyond') in str(exc),exc
@@ -116,6 +116,10 @@ with tempfile.TemporaryDirectory() as temp:
                     '-af','atrim=duration=0.5','-c:a','aac',str(early)],check=True)
     before=(len(bpy.data.sounds),len(bpy.data.movieclips),len(bpy.data.scenes))
     with patch.object(rs.studio,'ffmpeg',side_effect=ValueError('missing')):
+        for sw in (False,True):
+            try:rs.studio.validate_preview(late,60,True,sw=sw)
+            except ValueError as exc:assert ('inaendelea' if sw else 'extends beyond') in str(exc),exc
+            else:raise AssertionError('Native check missed long audio')
         for movie in (silent,early):
             try:rs.studio.validate_preview(movie,60,True)
             except ValueError as exc:assert 'audio' in str(exc)
@@ -153,7 +157,27 @@ with tempfile.TemporaryDirectory() as temp:
         try:rs.studio.preview(s,sw=True)
         except ValueError as exc:assert 'imekatika' in str(exc)
         else:raise AssertionError('Missed a delayed strip')
+    for movie,reason in ((silent,'kusoma video na sauti'),(short,'haijakamilika')):
+        try:rs.studio.validate_preview(movie,60,movie==silent,sw=True)
+        except ValueError as exc:assert reason in str(exc),exc
+        else:raise AssertionError(movie)
+    rate=s.render.ffmpeg.audio_mixrate
+    s.render.ffmpeg.audio_mixrate=44100
     delayed=rs.studio.preview(s)
+    s.render.ffmpeg.audio_mixrate=rate
+    stream=json.loads(subprocess.check_output(['ffprobe','-v','error','-select_streams','a:0',
+            '-show_streams','-of','json',str(delayed)]))['streams'][0]
+    assert stream['sample_rate']=='44100',stream
+    import numpy as np
+    pcm=np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-i',str(delayed),
+        '-ac','1','-f','f32le','-']),dtype='<f4')
+    # Preview starts at frame 32 and the packed sound strip enters at 77.
+    onset=np.flatnonzero(abs(pcm)>.01)[0]
+    assert abs(onset-45*1470)<1470,onset
+    assert 88200<=len(pcm)<=89224,len(pcm)
+    with patch.object(rs.studio,'ffmpeg',side_effect=ValueError('missing')):
+        assert rs.studio.validate_preview(delayed,60,True)
+    print('PASS native and external 44.1 kHz preview validation')
     rs.studio.validate_preview(delayed,60,True)
     seq['audio'].mute=True
     bad=silent.read_bytes()

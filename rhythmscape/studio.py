@@ -208,10 +208,14 @@ def validate_preview(movie, expected, audio, *, through=None, fps=30, sw=False):
         try:
             result = subprocess.run(command, capture_output=True, timeout=30)
         except subprocess.TimeoutExpired as exc:
-            raise ValueError('Preview verification timed out. Retry when the computer is idle.') from exc
+            raise ValueError('Muda wa kukagua hakiki umeisha. Jaribu tena kompyuta ikiwa haina shughuli nyingi.' if sw else
+                             'Preview verification timed out. Retry when the computer is idle.') from exc
         counts = [line.split(b'=',1)[1].strip() for line in result.stderr.splitlines()
                   if line.startswith(b'frame=')]
         if result.returncode or not counts or not counts[-1].isdigit():
+            if sw:
+                media = 'video na sauti' if audio else 'video'
+                raise ValueError(f'Imeshindikana kusoma {media} ya hakiki. Kagua faili na ujaribu tena.')
             reason = 'video and audio' if audio else 'video'
             raise ValueError('Could not decode preview ' + reason + '. Check the soundtrack and retry.')
         frames = int(counts[-1])
@@ -221,7 +225,9 @@ def validate_preview(movie, expected, audio, *, through=None, fps=30, sw=False):
         required = expected if through is None else through
         # Allow Blender frame rounding and one AAC block, but never publish
         # a preview with a long audio-only tail after the picture ends.
-        tolerance = 1/fps + 1024/48000
+        # Use the longer AAC block of the two common rates (44.1/48 kHz).
+        # Blender's metadata probe rounds to a 120 Hz timeline.
+        tolerance = 1/fps + 1024/44100 + (0.5/120 if native else 0)
         if duration > expected/fps + tolerance:
             raise ValueError('Sauti inaendelea baada ya mwisho wa video. Hakiki muda wa sauti na ujaribu tena.' if sw else
                              'Preview audio extends beyond the video. Check soundtrack timing and retry.')
@@ -229,7 +235,8 @@ def validate_preview(movie, expected, audio, *, through=None, fps=30, sw=False):
             raise ValueError('Sauti ya onyesho imekatika mapema. Jaribu tena.' if sw else
                              'Incomplete preview audio. Check the soundtrack and retry.')
     if frames != expected:
-        raise ValueError(f'Incomplete preview ({frames} of {expected} frames). Check disk space and retry.')
+        raise ValueError(f'Hakiki haijakamilika (fremu {frames} kati ya {expected}). Kagua nafasi ya diski na ujaribu tena.' if sw else
+                         f'Incomplete preview ({frames} of {expected} frames). Check disk space and retry.')
     return native
 
 
