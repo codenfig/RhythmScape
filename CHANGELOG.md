@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.151 Commercial Beta
+
+- Give bilingual reconnect guidance when a preview drive drops during publication or final verification. Test transition failures against a previously rendered preview.
+
 ## 1.1.150 Commercial Beta
 
 - Stop preview retries when temporary storage disappears. Preserve cancellation during cleanup failures and provide English and Swahili storage guidance.

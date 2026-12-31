@@ -333,6 +333,37 @@ with tempfile.TemporaryDirectory() as folder:
         except RuntimeError as exc:assert str(exc)=='test interruption'
         else:raise AssertionError('Missing interruption')
     assert set(bpy.data.scenes)==before and master.frame_current==89
+    import os, errno
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+    movie=locations.preview_transition(master,opts)
+    opts.last_preview=str(movie)
+    prior=movie.read_bytes()
+    link=os.link
+    lstat=Path.lstat
+    ctx=SimpleNamespace(scene=master,window_manager=bpy.context.window_manager)
+    for language,word in [('EN','Reconnect'),('SW','Unganisha')]:
+        opts.ui_language=language
+        published=[]
+        def save(src,dst,*args,**kwargs):
+            if '-preview-' in Path(dst).name and str(dst).endswith('.mp4'):
+                if language=='EN':
+                    raise OSError(errno.EIO,'offline')
+                published.append(Path(dst))
+            return link(src,dst,*args,**kwargs)
+        def inspect_target(path):
+            if path in published:
+                raise OSError(errno.ENODEV,'offline')
+            return lstat(path)
+        op=Mock(location_switch=True)
+        with patch.object(os,'link',save),patch.object(Path,'lstat',inspect_target):
+            assert rs.studio.Preview.execute(op,ctx)=={'CANCELLED'}
+        assert word in opts.result,opts.result
+        assert opts.last_preview==str(movie) and movie.read_bytes()==prior
+        assert set(bpy.data.scenes)==before and master.frame_current==89
+        if language=='SW':
+            assert len(published)==1 and published[0].stat().st_size
+    opts.ui_language='EN'
     assert bpy.ops.rhythmscape.change_location()=={'FINISHED'}
     mapped=bpy.context.window.scene
     assert mapped!=master and locations.strips(mapped)['Location 2'].scene==b

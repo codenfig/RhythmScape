@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.150 Commercial Beta
+# RhythmScape Studio 1.1.151 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -509,3 +509,7 @@ Chagua jina jipya la faili la JSON katika folda yenye ruhusa ya kuandika. Diski 
 Reconnect the output drive or select a writable folder and retry. If cleanup fails, check the console for the temporary folder name after the render stops.
 
 Unganisha tena diski au chagua folda yenye ruhusa ya kuandika kisha ujaribu tena. Ikiwa ufutaji umeshindikana, angalia jina la folda ya muda kwenye dashibodi ya Blender baada ya uonyeshaji kusimama.
+
+If the drive disconnects during the final check, a new MP4 may already exist. Reconnect and check the folder before retrying. The previous confirmed preview stays selected.
+
+Diski ikikatika wakati wa ukaguzi wa mwisho, faili jipya la MP4 linaweza kuwa limehifadhiwa. Unganisha tena diski na ukague folda kabla ya kujaribu tena. Onyesho la awali lililothibitishwa litaendelea kuchaguliwa.

@@ -713,12 +713,23 @@ def preview(source, sw=False, *, notices=None, around=False, concert_start=None)
     return target
 
 
+def preview_save_error(exc, sw):
+    if exc.errno in (errno.EIO,errno.ENODEV,errno.ENXIO,getattr(errno,'ESTALE',-1),
+                     getattr(errno,'ENOTCONN',-1),errno.ETIMEDOUT):
+        return ValueError('Unganisha tena diski na ukague folda ya video kabla ya kujaribu tena.' if sw else
+                          'Reconnect the drive and check the output folder before retrying.')
+    from .delivery import publication_error
+    return ValueError(publication_error(exc, sw))
+
+
 def confirm_preview(target, stamp, sw=False):
     """Compare identity and size without following a replacement symlink."""
     try:
         current = target.lstat()
     except FileNotFoundError:
         return False
+    except OSError as exc:
+        raise preview_save_error(exc,sw) from exc
     if not os.path.samestat(current, stamp) or current.st_size != stamp.st_size or current.st_mtime_ns != stamp.st_mtime_ns:
         raise ValueError('Onyesho limebadilika. Chagua folda nyingine.' if sw else
                          'Preview changed during saving. Choose a different folder.')
@@ -740,8 +751,7 @@ def publish_preview(movie, output, start, sw=False, *, rendered=None):
         except FileExistsError:
             continue
         except OSError as exc:
-            from .delivery import publication_error
-            raise ValueError(publication_error(exc, sw)) from exc
+            raise preview_save_error(exc,sw) from exc
         if confirm_preview(target, stamp, sw):
             return target, stamp
         losses += 1
