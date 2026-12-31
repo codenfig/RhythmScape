@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.142 Commercial Beta
+# RhythmScape Studio 1.1.143 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -470,3 +470,10 @@ Newly generated singing characters close the visible lip band over the teeth and
 For new Story projects with gaps of at least 1.5 seconds in the timed lyrics, location changes follow section boundaries. Choose Instrumental to change scenes during the gap. Camera timing stays independent. Rebuild an older Story to use this timing.
 
 Katika miradi mipya ya Story yenye mapumziko ya angalau sekunde 1.5 kati ya maneno yaliyowekewa muda, chagua Ala ili kubadili mandhari wakati wa mapumziko. Unda upya mradi wa zamani ili kutumia mpangilio huu.
+
+
+### Verification on slower machines
+
+Run `RS_TEST_JOBS=1 RS_TEST_THREADS=3 RS_TEST_TIMEOUT=900 python3 build.py --verify` from a macOS or Linux terminal to allow one Blender process, three Blender threads and 15 minutes per suite. These settings affect testing only. Benchmark the Intel Mac before choosing production settings.
+
+For an existing ZIP, use `python3 run_tests.py --full --threads 3 --timeout 900`. Explicit thread and timeout options override the environment. Defaults are automatic Blender threading and 300 seconds per suite. A timeout fails verification and leaves the previous installer in place.

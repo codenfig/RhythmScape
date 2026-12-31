@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.143 Commercial Beta
+
+- Set Blender threads and timeout per verification suite, report durations and keep the previous installer on invalid limits. Defaults remain automatic threading and 300 seconds.
+
 ## 1.1.142 Commercial Beta
 
 - Keep pending direct renders newest first within each scene and session. A new export preserves earlier entries. Numbered copies avoid every pending destination.

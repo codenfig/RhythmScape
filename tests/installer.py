@@ -30,6 +30,13 @@ with tempfile.TemporaryDirectory() as tmp:
         assert result.returncode and message in result.stderr, result.stderr
         assert old.read_bytes() == b'previous' and list(work.glob('*.zip')) == [old]
         path.write_bytes(original)
+    for key,value,reason in [('RS_TEST_THREADS','-1','threads must'),('RS_TEST_THREADS','1025','threads must'),
+                             ('RS_TEST_TIMEOUT','0','timeout must'),('RS_TEST_TIMEOUT','bad','invalid int')]:
+        result=subprocess.run([sys.executable,'build.py','--verify'],cwd=work,
+                              env={**os.environ,key:value},capture_output=True,text=True)
+        assert result.returncode and reason in result.stderr,result.stderr
+        assert old.read_bytes()==b'previous' and list(work.glob('*.zip'))==[old]
+    print('PASS invalid test limits preserve prior installer')
     if os.name == 'posix':
         # A clean exit without running a suite must also block replacement.
         stub = work/'test-blender'
@@ -37,8 +44,9 @@ with tempfile.TemporaryDirectory() as tmp:
             stub.write_text(f'#!/bin/sh\nexit {code}\n')
             stub.chmod(0o700)
             result = subprocess.run([sys.executable, 'build.py', '--verify'], cwd=work,
-                                    env=dict(os.environ, BLENDER=str(stub), RS_TEST_JOBS='2'),
+                                    env=dict(os.environ, BLENDER=str(stub), RS_TEST_JOBS='2', RS_TEST_THREADS='3', RS_TEST_TIMEOUT='900'),
                                     capture_output=True, text=True)
+            assert 'Jobs 2 | Blender threads 3 | Timeout 900s' in result.stdout
             assert result.returncode and f'0 of {len(FULL)} suites passed' in result.stdout, result
             assert old.read_bytes() == b'previous' and list(work.glob('*.zip')) == [old]
         print('PASS failed and incomplete test runs preserve prior installer')

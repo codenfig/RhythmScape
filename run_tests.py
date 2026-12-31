@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
@@ -15,7 +16,7 @@ FULL = QUICK + ('recovery_panel timing long_export wardrobe contact drums framin
                 'rigify shuffle spins stance story_camera visibility vocal_turns cue_timing analysis intro').split()
 
 
-def run_case(name, archive, blender, timeout):
+def run_case(name, archive, blender, timeout, threads=0):
     script = ROOT / 'tests' / (name + '.py')
     with tempfile.TemporaryDirectory(prefix='rs-test-', dir=ROOT) as folder:
         base = Path(folder)
@@ -35,10 +36,16 @@ def run_case(name, archive, blender, timeout):
         cmd = [blender, '-b', '--factory-startup', '--python-exit-code', '1',
                '--python-expr', "import sys; assert sys.flags.optimize == 0",
                '-P', str(script), '--python-expr', f"print('{marker}', flush=True)"]
+        if threads:
+            cmd[3:3] = ['-t',str(threads)]
+        started = time.monotonic()
         try:
             result = subprocess.run(cmd, cwd=base, env=env, stdout=subprocess.PIPE,
                                     stderr=subprocess.STDOUT, timeout=timeout)
-        except (OSError, subprocess.TimeoutExpired) as exc:
+        except subprocess.TimeoutExpired:
+            print('FAIL', name, f'timed out after {timeout}s. Increase --timeout or reduce --jobs.', flush=True)
+            return False
+        except OSError as exc:
             print('FAIL', name, str(exc)[:300], flush=True)
             return False
         lines = result.stdout.decode(errors='replace').splitlines()
@@ -49,7 +56,7 @@ def run_case(name, archive, blender, timeout):
             print('FAIL', name, 'exit', result.returncode, 'completion', marker in lines,
                   *lines[-15:], sep='\n', flush=True)
             return False
-        print('PASS', name, next((line for line in lines if line.startswith('Blender ')), ''), flush=True)
+        print('PASS', name, next((line for line in lines if line.startswith('Blender ')), ''), f'{time.monotonic()-started:.1f}s', flush=True)
         return True
 
 
@@ -61,11 +68,16 @@ def main():
     mode.add_argument('--eevee45', action='store_true', help='Require Blender 4.5 and render two frames')
     mode.add_argument('--eevee', action='store_true', help='Render on the selected Blender version')
     cli.add_argument('--jobs', type=int, default=1)
-    cli.add_argument('--timeout', type=int, default=300)
+    cli.add_argument('--threads', type=int, default=os.environ.get('RS_TEST_THREADS','0'),
+                     help='Blender threads per process, 0 for automatic (RS_TEST_THREADS)')
+    cli.add_argument('--timeout', type=int, default=os.environ.get('RS_TEST_TIMEOUT','300'),
+                     help='Seconds per suite (RS_TEST_TIMEOUT, default 300)')
     cli.add_argument('--blender', default=os.environ.get('BLENDER', 'blender'))
     args = cli.parse_args()
     if args.jobs < 1 or args.timeout < 1:
         cli.error('jobs and timeout must be positive')
+    if not 0 <= args.threads <= 1024:
+        cli.error('threads must be between 0 and 1024')
     files = [args.zip.resolve()] if args.zip else list(ROOT.glob('RhythmScape-Full-*.zip'))
     if len(files)!=1 or not files[0].is_file():
         cli.error('Specify one trusted Full installer with --zip')
@@ -77,8 +89,9 @@ def main():
         data = files[0].read_bytes()
         archive.write_bytes(data)
         print(files[0].name, hashlib.sha256(data).hexdigest(), flush=True)
+        print(f'Jobs {args.jobs} | Blender threads {args.threads or "auto"} | Timeout {args.timeout}s per suite', flush=True)
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-            results = list(pool.map(lambda n: run_case(n, archive, args.blender, args.timeout), cases))
+            results = list(pool.map(lambda n: run_case(n, archive, args.blender, args.timeout, args.threads), cases))
     print(sum(results), 'of', len(cases), 'suites passed')
     return int(not all(results))
 

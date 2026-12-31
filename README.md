@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.142 Commercial Beta
+# RhythmScape Studio 1.1.143 Commercial Beta
 
-[Download RhythmScape Full 1.1.142 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.142.zip)
+[Download RhythmScape Full 1.1.143 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.143.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -463,3 +463,10 @@ Portrait Story close-ups use the singing track’s jaw and lip cues within each 
 During active mouth cues, singers ease high claps down toward chest level. Portrait vocal close-ups keep the 40 mm lens with extra room for hair and movement. Preview custom outfits and props for obstructions.
 
 Newly generated singing characters close the visible lip band over the teeth and tongue at full closure. Existing animation keys remain unchanged in saved projects.
+
+
+### Verification on slower machines
+
+Run `RS_TEST_JOBS=1 RS_TEST_THREADS=3 RS_TEST_TIMEOUT=900 python3 build.py --verify` from a macOS or Linux terminal to allow one Blender process, three Blender threads and 15 minutes per suite. These settings affect testing only. Benchmark the Intel Mac before choosing production settings.
+
+For an existing ZIP, use `python3 run_tests.py --full --threads 3 --timeout 900`. Explicit thread and timeout options override the environment. Defaults are automatic Blender threading and 300 seconds per suite. A timeout fails verification and leaves the previous installer in place.
