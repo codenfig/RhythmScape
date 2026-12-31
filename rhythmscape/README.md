@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.151 Commercial Beta
+# RhythmScape Studio 1.1.152 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -513,3 +513,7 @@ Unganisha tena diski au chagua folda yenye ruhusa ya kuandika kisha ujaribu tena
 If the drive disconnects during the final check, a new MP4 may already exist. Reconnect and check the folder before retrying. The previous confirmed preview stays selected.
 
 Diski ikikatika wakati wa ukaguzi wa mwisho, faili jipya la MP4 linaweza kuwa limehifadhiwa. Unganisha tena diski na ukague folda kabla ya kujaribu tena. Onyesho la awali lililothibitishwa litaendelea kuchaguliwa.
+
+After reconnecting a drive, click the preview folder or copy shortcut again. RhythmScape compares file metadata with the verified preview for this session. If it changed, check the clip before sharing. You can still copy the offline path.
+
+Baada ya kuunganisha diski tena, fungua folda ya hakiki au nakili njia tena. RhythmScape hukagua taarifa za faili. Ukipata onyo la mabadiliko, kagua video kabla ya kuisambaza. Unaweza kunakili njia hata diski ikiwa haijaunganishwa.

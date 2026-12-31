@@ -595,6 +595,11 @@ def preview_folder(parent, sw, notices):
                     notices.append(warning)
 
 
+class PreviewNotices(list):
+    """Carry the verified identity through both standard and transition previews."""
+    identity = ''
+
+
 def preview(source, sw=False, *, notices=None, around=False, concert_start=None):
     message = progress.wait_message(sw)
     if message:
@@ -710,6 +715,9 @@ def preview(source, sw=False, *, notices=None, around=False, concert_start=None)
                 bpy.data.actions.remove(action)
     if not confirm_preview(target, stamp, sw):
         raise missing_preview(sw)
+    if isinstance(notices, PreviewNotices):
+        from .delivery import export_identity
+        notices.identity = export_identity(stamp)
     return target
 
 
@@ -802,10 +810,11 @@ def clear_preview_history(*args):
         opts = manager.rhythmscape
         if any(path and path in opts.result for path in (opts.last_preview, opts.last_export)):
             opts.result = ''
+        opts.last_preview_stamp = ''
         opts.last_preview = opts.last_export = opts.last_export_stamp = ''
 
 
-def preview_warning(movie, sw):
+def preview_warning(movie, sw, identity=''):
     try:
         info = movie.lstat()
     except PermissionError:
@@ -815,10 +824,15 @@ def preview_warning(movie, sw):
                 f'Preview unavailable. Check the drive or make a new preview. {movie.name}')
     if not stat.S_ISREG(info.st_mode) or not info.st_size:
         return 'Faili ya hakiki si halali. Unda nyingine.' if sw else 'Invalid preview file. Make a new preview.'
+    if identity:
+        from .delivery import export_identity
+        if export_identity(info) != identity:
+            return ('Faili ya hakiki imebadilika. Ikague kabla ya kuitumia.' if sw else
+                    'Preview file changed since verification. Check it before use.')
     return ''
 
 
-def open_preview_folder(filename, sw=False, *, exported=False):
+def open_preview_folder(filename, sw=False, *, exported=False, identity=''):
     """Check on click to avoid polling removable drives on every panel redraw."""
     movie = Path(filename)
     folder = movie.parent
@@ -836,7 +850,7 @@ def open_preview_folder(filename, sw=False, *, exported=False):
         raise ValueError(f'Imeshindikana kufungua folda. Tumia Nakili njia ya hakiki. {folder}' if sw else
                          f'Cannot open folder. Use Copy preview path. {folder}') from exc
     if not exported:
-        return preview_warning(movie, sw)
+        return preview_warning(movie, sw, identity)
     # The operator checks the published MP4 identity after launch.
 
 
@@ -871,7 +885,7 @@ class CopyPreviewPath(bpy.types.Operator):
             message = 'Njia ya MP4 imenakiliwa.' if sw else 'MP4 path copied.'
             self.report({'WARNING'} if warning else {'INFO'}, (message+' '+warning).strip())
         else:
-            warning = preview_warning(Path(filename), sw)
+            warning = preview_warning(Path(filename), sw, getattr(opts,'last_preview_stamp',''))
             message = 'Njia ya hakiki imenakiliwa.' if sw else 'Preview path copied.'
             self.report({'WARNING'} if warning else {'INFO'}, (message+' '+warning).strip())
         return {'FINISHED'}
@@ -887,7 +901,8 @@ class PreviewFolder(bpy.types.Operator):
         try:
             exported = getattr(self,'exported',False)
             path = opts.last_export if exported else opts.last_preview
-            warning = open_preview_folder(path, opts.ui_language=='SW', exported=exported)
+            warning = open_preview_folder(path, opts.ui_language=='SW', exported=exported,
+                                          identity=getattr(opts,'last_preview_stamp',''))
             if exported and not warning:
                 from .delivery import export_warning
                 warning = export_warning(opts, opts.ui_language=='SW')
@@ -910,7 +925,7 @@ class Preview(progress.RequiresIdle, bpy.types.Operator):
         try:
             opts=ctx.window_manager.rhythmscape
             sw=opts.ui_language=='SW'
-            notices=[]
+            notices=PreviewNotices()
             if self.location_switch:
                 from .locations import preview_transition
                 target=preview_transition(ctx.scene,opts,sw,notices)
@@ -920,6 +935,7 @@ class Preview(progress.RequiresIdle, bpy.types.Operator):
             opts.result=str(exc)
             self.report({'ERROR'},str(exc))
             return {'CANCELLED'}
+        opts.last_preview_stamp = notices.identity
         opts.last_preview = str(target)
         saved = ('Imehifadhiwa ' if sw else 'Saved ')+str(target)
         opts.result = '\n'.join([saved, *notices])

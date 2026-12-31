@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.152 Commercial Beta
+
+- Warn in English and Swahili when a saved preview changes before using folder or copy shortcuts. Retain offline path copying and recheck on each click.
+
 ## 1.1.151 Commercial Beta
 
 - Give bilingual reconnect guidance when a preview drive drops during publication or final verification. Test transition failures against a previously rendered preview.

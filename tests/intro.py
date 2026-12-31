@@ -82,6 +82,24 @@ with tempfile.TemporaryDirectory() as tmp:
         with patch.object(rs.studio,'bpy',SimpleNamespace(ops=SimpleNamespace(wm=SimpleNamespace(path_open=launch)))):
             assert not rs.studio.open_preview_folder(opts.last_preview,lang=='SW')
             assert launches==[str(output.parent)]
+            assert opts.last_preview_stamp==rs.delivery.export_identity(output.lstat())
+            reports=[]
+            button=SimpleNamespace(report=lambda level,msg:reports.append((level,msg)))
+            wm=SimpleNamespace(rhythmscape=opts,clipboard='')
+            ctx=SimpleNamespace(window_manager=wm)
+            original=output.rename(output.with_suffix('.offline'))
+            assert rs.studio.CopyPreviewPath.execute(button,ctx)=={'FINISHED'}
+            assert reports[-1][0]=={'WARNING'} and wm.clipboard==str(output)
+            output.write_bytes(b'replacement')
+            for action in (rs.studio.CopyPreviewPath,rs.studio.PreviewFolder):
+                assert action.execute(button,ctx)=={'FINISHED'}
+                assert ('imebadilika' if lang=='SW' else 'changed') in reports[-1][1]
+            original.replace(output)
+            reports.clear()
+            assert rs.studio.PreviewFolder.execute(button,ctx)=={'FINISHED'}
+            assert not reports
+            assert rs.studio.CopyPreviewPath.execute(button,ctx)=={'FINISHED'}
+            assert reports[-1][0]=={'INFO'}
             output.unlink()
             assert output.name in rs.studio.open_preview_folder(opts.last_preview,lang=='SW')
             moved=folder/'moved'
@@ -90,7 +108,7 @@ with tempfile.TemporaryDirectory() as tmp:
             try:rs.studio.open_preview_folder(str(moved/'draft.mp4'),lang=='SW')
             except ValueError as exc:assert ('Unganisha' if lang=='SW' else 'Reconnect') in str(exc)
             else:raise AssertionError('Moved folder opened')
-            assert len(launches)==2
+            assert len(launches)==4
             renamed.rmdir()
         messages=[]
         reporter=SimpleNamespace(report=lambda level,msg:messages.append((level,msg)))
@@ -338,7 +356,7 @@ with tempfile.TemporaryDirectory() as tmp:
     bpy.ops.wm.open_mainfile(filepath=str(project))
     master = bpy.data.scenes[name]
     opts = bpy.context.window_manager.rhythmscape
-    assert not opts.last_preview
+    assert not opts.last_preview and not opts.last_preview_stamp
     opts.ui_language='SW'
     before = set(bpy.data.scenes)
     for call,word in [(lambda:rs.studio.preview(master),'Restore'),

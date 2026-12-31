@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,151), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,152), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -149,6 +149,7 @@ class Settings(bpy.types.PropertyGroup):
     result: StringProperty()
     last_export_stamp: StringProperty(options={'SKIP_SAVE','HIDDEN'})
     last_export: StringProperty(options={'SKIP_SAVE','HIDDEN'})
+    last_preview_stamp: StringProperty(options={'SKIP_SAVE','HIDDEN'})
     last_preview: StringProperty(options={'SKIP_SAVE','HIDDEN'})
 
 

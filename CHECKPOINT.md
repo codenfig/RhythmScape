@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.152 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Tested offline copy, replacement warnings and restoration of rendered previews in both languages with a simulated folder launcher. Next test semantic scene direction across English and Swahili lyric changes with manual overrides. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.151 • Linux Blender 4.3.2 passed 25/25 extracted suites on rerun and rollback. Simulated link and verification failures preserved prior transition MP4 bytes, selection, scenes and frame. Next test opening recovered previews after remount and stale last-preview paths in both languages. Physical drives, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.150 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Simulated preview folder loss and cleanup errors during cancellation in both languages. Next test loss during final preview publication and ensure location transition previews preserve prior results. Physical drives, live UI, Intel Mac, Blender 4.5 EEVEE, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
