@@ -212,3 +212,25 @@ with tempfile.TemporaryDirectory() as folder:
         camera=director.camera(story,192,[.8]*193,True,True)
         assert [(r[0],r[1]) for r in camera]==[(1,72),(73,120),(121,192)]
 print('PASS bilingual refrain, adventure restart, camera cuts and closed mouth during break')
+
+with tempfile.TemporaryDirectory() as folder:
+    guide=Path(folder)/'entrance.lrc'
+    for sw,journey,love in [(False,'Adventure on the road','Always love'),(True,'Acha mvua lakini sasa safari','Upendo moyoni')]:
+        for text,theme,gaps in [(journey,'Journey',(15,31,44,45,54,62)),(love,'Love',(45,51,54,62))]:
+            guide.write_text('[00:03.00]'+text+'\n',encoding='utf8')
+            rows=director.timed(guide,sw)
+            jaw,lips=singing.timed(guide,180,sw)
+            for gap in gaps:
+                offset=90-gap
+                end=180-offset
+                track=jaw[offset+1:],lips[offset+1:]
+                assert not track[0][:gap].any() and track[0][gap]>0
+                story=director.plan(rows,offset,end,list(range(1,end+1,15)),[],sw)
+                assert story['shots']==[(1,'Instrumental','Break'),(gap+1,theme,'Verse')],story
+                motion=director.excursions(story,end)
+                assert (min(motion) if motion else None)==(gap+1 if theme=='Journey' else None)
+                camera=director.camera(story,end,[.7]*(end+1),True,True,vocal=True,articulation=track)
+                assert camera[0][1]==gap and camera[1][0]==gap+1
+                assert camera[1][-1]==(27 if theme=='Journey' else 40)
+        assert director.plan([(3,None,journey)],76,104,[],[],sw)['shots']==[(1,'Journey','Verse')]
+print('PASS trimmed bilingual walking and vocal entrances align with articulation and portrait cuts')

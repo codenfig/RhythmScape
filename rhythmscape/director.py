@@ -190,7 +190,10 @@ def plan(rows,offset,end,grid,energy,sw=False):
     cursor=1
     previous=None
     for a,b,text,k in cleaned:
-        if a-cursor>=45:add(cursor,'Instrumental','Break')
+        # Preserve a trimmed lead-in before the first walking cue. Avoid
+        # flashing a separate opening shot for less than half a second.
+        minimum_gap = 15 if not sections and k=='Journey' else 45
+        if a-cursor>=minimum_gap:add(cursor,'Instrumental','Break')
         chorus=counts[text]>1 and len(text.split())>=3
         add(a,'Unity' if chorus and k=='Verse' else k,'Refrain' if chorus else 'Verse',
             repeat=chorus and previous==text)
@@ -210,7 +213,10 @@ def plan(rows,offset,end,grid,energy,sw=False):
                             (index+1<len(sections) and sections[index+1][1]=='Journey')))
             trail_return = previous_theme=='Instrumental' and (
                 k=='Journey' or (index>=2 and sections[index-2][1]=='Journey'))
-            if trail_break or trail_return:
+            # The first vocal entry should not disappear behind the 55-frame
+            # camera hold or move to an earlier beat in the intro.
+            vocal_entry = index==1 and previous_theme=='Instrumental' and end-f>=30
+            if trail_break or trail_return or vocal_entry:
                 shots.append((f,k,label))
                 continue
         cut=min(grid,key=lambda x:abs(x-f)) if grid else f

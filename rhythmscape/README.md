@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.157 Commercial Beta
+# RhythmScape Studio 1.1.158 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -539,3 +539,7 @@ Kwa mapumziko marefu, kamera huonyesha eneo pana zaidi hatua kwa hatua. Mwenza a
 Long instrumental breaks next to a Journey scene use one continuous portrait camera move until the next scene.
 
 Katika video wima, kamera husogea bila kukatiza picha wakati wa pumziko refu la ala kabla au baada ya mandhari ya safari.
+
+Story preserves an opening of at least half a second before the first Journey lyric after trimming. Shorter openings start in motion. For other themes, allow 1.5 seconds of opening and at least 31 frames from the first lyric for a separate vocal shot.
+
+Baada ya kupunguza mwanzo wa wimbo, Story huhifadhi utangulizi wa angalau nusu sekunde kabla ya maneno ya kwanza ya safari. Utangulizi mfupi zaidi huanza na mwendo. Kwa mada nyingine, acha utangulizi wa sekunde 1.5 na angalau fremu 31 kuanzia maneno ya kwanza ili kamera ibadili picha.

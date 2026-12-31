@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.158 Commercial Beta
+
+- Preserve a half-second or longer opening before a Journey lyric and keep the first vocal camera cut after an instrumental opening on the lyric cue when at least 31 frames remain.
+
 ## 1.1.157 Commercial Beta
 
 - Keep portrait Journey breaks in one continuous camera move. Preserve the return angle when the break crosses the previous shot split threshold.
