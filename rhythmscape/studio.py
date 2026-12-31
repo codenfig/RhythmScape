@@ -1,4 +1,5 @@
 """Diagnostics and isolated draft renders for generated master scenes."""
+from contextlib import contextmanager
 import errno
 import os
 from pathlib import Path
@@ -566,6 +567,34 @@ def preview_bounds(source, frame, around=False):
     return start,min(source.frame_end,start+59)
 
 
+@contextmanager
+def preview_folder(parent, sw, notices):
+    folder=None
+    try:
+        folder=tempfile.mkdtemp(prefix='RhythmScape-preview-',dir=parent)
+        yield folder
+    except OSError as exc:
+        if exc.errno in (errno.ENOSPC,getattr(errno,'EDQUOT',-1)):
+            message='Ongeza nafasi kwenye diski ya video.' if sw else 'Free space on the preview drive.'
+        elif isinstance(exc,PermissionError) or exc.errno==errno.EROFS:
+            message='Chagua folda yenye ruhusa ya kuandika.' if sw else 'Choose a writable preview folder.'
+        else:
+            message='Unganisha tena diski au chagua folda nyingine.' if sw else 'Reconnect the preview drive or choose another folder.'
+        raise ValueError(message) from exc
+    finally:
+        if folder:
+            try:
+                shutil.rmtree(folder)
+            except FileNotFoundError:
+                pass
+            except OSError:
+                warning=('Imeshindikana kufuta folda ya muda ya onyesho.' if sw else
+                         'Could not remove the temporary preview folder.')
+                print(warning,folder)
+                if notices is not None:
+                    notices.append(warning)
+
+
 def preview(source, sw=False, *, notices=None, around=False, concert_start=None):
     message = progress.wait_message(sw)
     if message:
@@ -644,7 +673,7 @@ def preview(source, sw=False, *, notices=None, around=False, concert_start=None)
         r.ffmpeg.audio_codec='AAC'
         r.ffmpeg.use_autosplit=False
         r.use_file_extension=True
-        with tempfile.TemporaryDirectory(dir=output.parent) as folder:
+        with preview_folder(output.parent,sw,notices) as folder:
             for attempt in range(2):
                 movie=Path(folder)/f'preview-{attempt}.mp4'
                 r.filepath=str(movie)
@@ -656,6 +685,8 @@ def preview(source, sw=False, *, notices=None, around=False, concert_start=None)
                 if 'FINISHED' not in result:
                     message='Onyesho halikukamilika' if sw else 'Preview did not finish'
                     raise ValueError(message+' ('+', '.join(sorted(result))+')')
+                # Avoid retrying a render if the destination disappeared.
+                Path(folder).stat()
                 if movie.is_file() and movie.stat().st_size:
                     break
                 print(f'RhythmScape preview attempt {attempt+1}: {result}, '

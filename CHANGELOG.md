@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.150 Commercial Beta
+
+- Stop preview retries when temporary storage disappears. Preserve cancellation during cleanup failures and provide English and Swahili storage guidance.
+
 ## 1.1.149 Commercial Beta
 
 - Check setup report destinations before diagnostics and clean up incomplete reports after write errors. Added bilingual guidance for missing drives, permissions and disk space.

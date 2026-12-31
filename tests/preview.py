@@ -128,6 +128,25 @@ with tempfile.TemporaryDirectory() as temp:
     assert list(bpy.app.handlers.render_post)==handlers
     assert s['rs_id']=='preview-test' and driver.driver.expression=='frame * 2'
     assert list(Path(temp).glob('final-preview-*'))==[draft]
+    scenes=set(bpy.data.scenes)
+    def disconnect(scene,sw):
+        Path(scene.render.filepath).parent.rmdir()
+        return {'FINISHED'}
+    for sw in (True,False):
+        with patch.object(rs.studio,'_render_preview',side_effect=disconnect) as render:
+            try:rs.studio.preview(s,sw)
+            except ValueError as exc:assert ('Unganisha' if sw else 'Reconnect') in str(exc)
+            else:raise AssertionError('Lost preview folder ignored')
+            render.assert_called_once()
+        warnings=[]
+        with patch.object(rs.studio,'_render_preview',return_value={'CANCELLED'}), patch.object(
+                rs.studio.shutil,'rmtree',side_effect=OSError(errno.EIO,'offline')):
+            try:rs.studio.preview(s,sw,notices=warnings)
+            except ValueError as exc:assert 'CANCELLED' in str(exc)
+            else:raise AssertionError('Cancellation hidden')
+        assert len(warnings)==1 and ('muda' if sw else 'temporary') in warnings[0]
+        assert set(bpy.data.scenes)==scenes and list(bpy.app.handlers.render_post)==handlers
+        assert list(Path(temp).glob('final-preview-*'))==[draft]
     group.transform.driver_remove('offset_x')
     info=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',str(draft)]))
     v,a=info['streams']
