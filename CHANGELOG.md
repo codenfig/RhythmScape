@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.153 Commercial Beta
+
+- Prefer the latest recognized theme after explicit English and Swahili time shifts within a lyric line. Preserve line timing, beat alignment and manual location cuts.
+
 ## 1.1.152 Commercial Beta
 
 - Warn in English and Swahili when a saved preview changes before using folder or copy shortcuts. Retain offline path copying and recheck on each click.

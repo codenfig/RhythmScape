@@ -75,6 +75,14 @@ with tempfile.TemporaryDirectory() as folder:
                            ("don't you cry, pamoja",'Unity'),('won’t you ever dance','Verse'),
                            ("I don't feel lonely, juani",'Dawn'),("don't you worry, dance",'Party')]:
         assert director.plan([(0,4,lyric)],0,120,beats,[])['theme']==expected,lyric
+    for line,expected in [('rain and thunder, BUT NOW we walk','Journey'),
+                          ('mvua na radi lakini sasa safarini','Journey'),
+                          ('mvua ila sasa hakuna safari','Rain'),
+                          ('rain and now no more rain, love','Love'),
+                          ('storm and now silence','Rain'),
+                          ('rain lakini sasa safari and now sunrise','Dawn'),
+                          ('rain but nowhere','Rain'),('lakini sasa','Verse')]:
+        assert director.line_theme(line)==expected,line
     repeated=Path(folder)/'repeated.lrc'
     repeated.write_text('[00:00.00][00:04.10]si mvuani, njiani\n[00:02.10]moyoni\n',encoding='utf8')
     repeat=director.plan(director.timed(repeated),0,180,list(range(1,181,15)),[])
@@ -389,6 +397,17 @@ with tempfile.TemporaryDirectory() as folder:
     draft.unlink()
     bpy.context.window.scene=previous
     print('PASS temporary transition preview, audio and cleanup on success and failure')
+    for line in ('rain and thunder but now we walk','mvua na radi lakini sasa safarini'):
+        switch=director.plan([(0,2.1,'rain'),(2.1,4,line)],0,120,beats,[])
+        assert switch['sections'][1][:2]==(64,'Journey')
+        assert switch['shots'][1][:2]==(61,'Journey')
+        master['storyboard']=json.dumps(switch)
+        for overrides,frame in [({},61),({61:a.name,71:b.name},71)]:
+            edit=locations.assemble(master,themes={'Journey':b.name},cuts=overrides,follow=True)
+            scene_cut=locations.strips(edit)['Location 2']
+            assert scene_cut.scene==b and scene_cut.frame_final_start==frame
+            bpy.data.scenes.remove(edit)
+    master['storyboard']=json.dumps(story)
     manual=locations.assemble(master,themes={'Journey':b.name},cuts={61:a.name,71:b.name},follow=True)
     assert locations.strips(manual)['Location 2'].frame_final_start==71
     bpy.data.scenes.remove(manual)

@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.152 Commercial Beta
+# RhythmScape Studio 1.1.153 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -517,3 +517,9 @@ Diski ikikatika wakati wa ukaguzi wa mwisho, faili jipya la MP4 linaweza kuwa li
 After reconnecting a drive, click the preview folder or copy shortcut again. RhythmScape compares file metadata with the verified preview for this session. If it changed, check the clip before sharing. You can still copy the offline path.
 
 Baada ya kuunganisha diski tena, fungua folda ya hakiki au nakili njia tena. RhythmScape hukagua taarifa za faili. Ukipata onyo la mabadiliko, kagua video kabla ya kuisambaza. Unaweza kunakili njia hata diski ikiwa haijaunganishwa.
+
+### Scene changes within a lyric line / Mabadiliko ya mandhari
+
+Story uses the last recognized theme across phrases separated by “but now”, “and now”, “lakini sasa”, “ila sasa” or “na sasa”. For example, “rain and thunder but now we walk” selects Journey. The whole line keeps its timestamp. Use separate timed lines for a mid-line switch or set a manual cut.
+
+Katika Story, “mvua na radi lakini sasa safarini” huchagua mada ya safari. Mstari mzima hutumia muda wake wa kuanza. Ili kubadili mandhari katikati ya mstari, gawanya mstari na uweke muda wa kila sehemu au uchague fremu ya kubadilisha mandhari mwenyewe.

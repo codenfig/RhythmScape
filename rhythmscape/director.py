@@ -142,6 +142,25 @@ def story_terms(text):
     return terms
 
 
+# Explicit time shifts only. Bare "but" can introduce a qualification.
+_TIME_SHIFT = re.compile(r"\b(?:(?:but|and)\s+now|(?:lakini|ila|na)\s+sasa)\b", re.I)
+_THEME_WORDS = {key: frozenset(row[4].split()) for key,row in THEMES.items()}
+
+
+def line_theme(text):
+    """Prefer the latest recognizable scene without splitting a timed line."""
+    for clause in reversed(_TIME_SHIFT.split(text)):
+        terms = story_terms(clause)
+        best, score = 'Verse', 0
+        for key, words in _THEME_WORDS.items():
+            matches = len(terms & words)
+            if matches > score:
+                best, score = key, matches
+        if score:
+            return best
+    return 'Verse'
+
+
 def plan(rows,offset,end,grid,energy,sw=False):
     from .singing import lyric_tick
     # Match mouth animation at 30 fps, keeping empty boundaries for breaks.
@@ -158,10 +177,7 @@ def plan(rows,offset,end,grid,energy,sw=False):
         b=1+lyric_tick(min(next_time,stop if stop is not None else start+9))-offset
         words=re.findall(r"[^\W\d_]+",text.lower())
         if not words or a>end or b<=max(1,a):continue
-        terms=story_terms(text)
-        scores={k:len(terms.intersection(row[4].split())) for k,row in THEMES.items()}
-        theme=max(scores,key=scores.get)
-        cleaned.append((max(1,a),min(end+1,b),' '.join(words),theme if scores[theme] else 'Verse'))
+        cleaned.append((max(1,a),min(end+1,b),' '.join(words),line_theme(text)))
     if not cleaned:raise ValueError('Hakuna maneno yenye muda katika sehemu iliyochaguliwa. Kagua muda na utangulizi.' if sw else 'No timed words in the selected clip. Check lyric timestamps and intro trim.')
     counts=Counter(t for _,_,t,_ in cleaned)
     main=Counter(k for *_,k in cleaned if k!='Verse')
