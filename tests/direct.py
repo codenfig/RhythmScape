@@ -346,12 +346,13 @@ with tempfile.TemporaryDirectory() as folder:
     track.volume = 1
     assert delivery.original_audio(s)==track.sound
     r.filepath = str(out)
-    for mode in ('cancel','stall','exit','success','race','lost','replaced','changed','broken'):
+    for mode in ('cancel','stall','exit','success','race','lost','replaced','changed','truncated','broken'):
         opts.ui_language='SW'
         target=root/(mode+'.mp4')
         r.filepath=str(target)
         def launch(*args,**kwargs):
-            Path(r.filepath).write_bytes(b'bad' if mode=='broken' else out.read_bytes())
+            data=out.read_bytes()
+            Path(r.filepath).write_bytes(b'bad' if mode=='broken' else data[:-1] if mode=='truncated' else data)
             return {'RUNNING_MODAL'}
         timers=SimpleNamespace(register=lambda *args,**kwargs:None)
         api=SimpleNamespace(ops=SimpleNamespace(render=SimpleNamespace(render=launch)),
@@ -515,6 +516,9 @@ with tempfile.TemporaryDirectory() as folder:
             assert target.read_bytes()==b'peer' if mode=='replaced' else not target.exists()
         elif mode=='changed':
             assert not target.exists() and 'imebadilika' in opts.result
+        elif mode=='truncated':
+            assert not target.exists() and 'haijakamilika' in opts.result,opts.result
+            assert direct.retained(s)['movie'].read_bytes()==out.read_bytes()[:-1]
         elif mode=='success':
             assert target.read_bytes()==out.read_bytes() and opts.result.startswith('Imehifadhiwa')
         else:

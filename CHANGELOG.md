@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.139 Commercial Beta
+
+- Check MP4 container completeness before decoding direct, retry and assembled renders. Keep unfinished output private, preserve cached frames and give recovery instructions in English and Swahili.
+
 ## 1.1.138 Commercial Beta
 
 - Reject truncated MP4 boxes before preview decoding or native duration checks. Test normal and fast-start one-frame files, one-byte truncation and bilingual timeout errors.

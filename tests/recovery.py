@@ -111,7 +111,7 @@ with tempfile.TemporaryDirectory() as tmp:
         else:raise AssertionError('Quota ignored')
     assert not out.exists() and f.read_bytes()==good
     real_run = subprocess.run
-    for case, expected in [('broken','Could not decode'), ('short','Expected 30'),
+    for case, expected in [('broken','Could not decode'), ('truncated','Frames retained'), ('short','Expected 30'),
                            ('audio','Audio length'), ('sw','Fremu zimehifadhiwa')]:
         def faulty(args, **kwargs):
             if 'libx264' not in args:
@@ -119,6 +119,12 @@ with tempfile.TemporaryDirectory() as tmp:
             if case=='broken':
                 Path(args[-1]).write_bytes(b'partial')
                 return subprocess.CompletedProcess(args,0,stdout=b'',stderr=b'')
+            if case=='truncated':
+                result=real_run(args,**kwargs)
+                movie=Path(args[-1])
+                assert result.returncode==0 and d.complete_mp4_boxes(movie)
+                movie.write_bytes(movie.read_bytes()[:-1])
+                return result
             if case=='short':
                 args[args.index('-t')+1]='0.5'
             else:

@@ -238,7 +238,49 @@ def check_decode(returncode, stdout, pcm, expected, sw=False, cached=True):
                'Urefu wa sauti haulingani na muda wa video.')
 
 
+def complete_mp4_boxes(movie):
+    """Walk top-level MP4 boxes without reading the media payload."""
+    with open(movie, 'rb') as stream:
+        end = stream.seek(0, os.SEEK_END)
+        offset = 0
+        found = set()
+        while offset < end:
+            stream.seek(offset)
+            header = stream.read(8)
+            if len(header) != 8:
+                return False
+            size = int.from_bytes(header[:4], 'big')
+            minimum = 8
+            if size == 1:
+                extended = stream.read(8)
+                if len(extended) != 8:
+                    return False
+                size = int.from_bytes(extended, 'big')
+                minimum = 16
+            elif size == 0:
+                size = end - offset
+            if not minimum <= size <= end - offset:
+                return False
+            if size > minimum and header[4:] in (b'moov', b'mdat'):
+                found.add(header[4:])
+            offset += size
+        return len(found) == 2
+
+
+def check_container(movie, sw=False, cached=True):
+    if complete_mp4_boxes(movie):
+        return
+    if sw:
+        reason = 'Faili ya MP4 haijakamilika. '
+        action = 'Fremu zimehifadhiwa. Jaribu Unganisha MP4 tena.' if cached else 'Kagua nafasi ya diski na uunde video tena.'
+    else:
+        reason = 'Could not decode incomplete MP4. '
+        action = 'Frames retained. Retry Assemble MP4.' if cached else 'Check disk space and render again.'
+    raise ValueError(reason + action)
+
+
 def verify_movie(movie, expected, sw=False, cached=True):
+    check_container(movie, sw, cached)
     with tempfile.TemporaryDirectory(dir=movie.parent) as folder:
         pcm = audio_check_path(Path(folder))
         result = subprocess.run(verification_command(movie, pcm), capture_output=True)

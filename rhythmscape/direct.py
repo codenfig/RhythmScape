@@ -331,6 +331,7 @@ def poll():
                 _check_retained(_job, _job['master'], _job['sw'])
             else:
                 _ready()
+            delivery.check_container(movie, _job['sw'], cached=False)
             pcm = _job['audio_check'] = delivery.audio_check_path(folder)
             _job['since'] = time.monotonic()
             with log.open('wb') as stream:
