@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,139), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,140), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -553,19 +553,24 @@ class Panel(bpy.types.Panel):
         if recovery and not direct.busy():
             box = ui.box()
             box.label(text=recovery['out'].name, icon='FILE_MOVIE')
-            if ctx.scene.get('rs_output') and delivery.output_path(ctx.scene) != recovery['out']:
-                box.label(text='Jaribio litatumia folda ya awali' if sw else 'Retry uses the original folder',icon='ERROR')
-                for line in textwrap.wrap(str(recovery['out'].parent),width=max(18,int(ctx.region.width/8))):
-                    box.label(text=line)
-            if os.path.lexists(recovery['out']):
-                box.label(text='Faili ipo. Hifadhi nakala yenye nambari.' if sw else 'File exists. Save a numbered copy.',icon='INFO')
+            if recovery.get('incomplete'):
+                for line in textwrap.wrap(direct.render_warning(sw),width=max(18,int(ctx.region.width/8))):
+                    box.label(text=line, icon='ERROR')
+                box.label(text='Faili itabaki kwenye diski.' if sw else 'The file stays on disk.')
             else:
-                box.operator(direct.Retry.bl_idname, text='Kagua MP4 tena bila kuunda upya' if sw
-                             else direct.Retry.bl_label, icon='FILE_REFRESH').numbered = False
-            box.operator(direct.Retry.bl_idname, text='Kagua na uhifadhi nakala yenye nambari' if sw
-                         else 'Recheck and save numbered copy', icon='DUPLICATE').numbered = True
+                if ctx.scene.get('rs_output') and delivery.output_path(ctx.scene) != recovery['out']:
+                    box.label(text='Jaribio litatumia folda ya awali' if sw else 'Retry uses the original folder',icon='ERROR')
+                    for line in textwrap.wrap(str(recovery['out'].parent),width=max(18,int(ctx.region.width/8))):
+                        box.label(text=line)
+                if os.path.lexists(recovery['out']):
+                    box.label(text='Faili ipo. Hifadhi nakala yenye nambari.' if sw else 'File exists. Save a numbered copy.',icon='INFO')
+                else:
+                    box.operator(direct.Retry.bl_idname, text='Kagua MP4 tena bila kuunda upya' if sw
+                                 else direct.Retry.bl_label, icon='FILE_REFRESH').numbered = False
+                box.operator(direct.Retry.bl_idname, text='Kagua na uhifadhi nakala yenye nambari' if sw
+                             else 'Recheck and save numbered copy', icon='DUPLICATE').numbered = True
             box.operator(direct.ForgetRecovery.bl_idname, icon='X',
-                         text='Ondoa chaguo la kujaribu tena' if sw else direct.ForgetRecovery.bl_label)
+                         text='Ondoa taarifa' if sw else direct.ForgetRecovery.bl_label)
         ui.separator()
 
         def expand(key):
@@ -669,7 +674,7 @@ class Panel(bpy.types.Panel):
             box.operator(delivery.Delivery.bl_idname,text=tr(delivery.Delivery.bl_label),icon='RENDER_ANIMATION')
             box.operator(delivery.Delivery.bl_idname,text=tr('Assemble MP4'),icon='FILE_MOVIE').finish=True
             if recovery:
-                box.label(text='Kagua MP4 au ondoa chaguo la kurejesha kwanza' if sw else 'Recheck or dismiss recovery before changing caches',icon='INFO')
+                box.label(text=direct.cache_warning(recovery, sw),icon='INFO')
             else:
                 box.operator(delivery.Delivery.bl_idname,text=tr('New cache after edits')).fresh=True
 

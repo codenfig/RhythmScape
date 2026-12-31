@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.140 Commercial Beta
+
+- Distinguish incomplete direct renders from retryable checks. Hide unusable verification and numbered-copy actions, keep the private file and show English or Swahili guidance.
+
 ## 1.1.139 Commercial Beta
 
 - Check MP4 container completeness before decoding direct, retry and assembled renders. Keep unfinished output private, preserve cached frames and give recovery instructions in English and Swahili.

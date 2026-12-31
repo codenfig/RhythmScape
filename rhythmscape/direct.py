@@ -18,6 +18,18 @@ def retained(scene):
         return item
 
 
+def cache_warning(item, sw):
+    if item.get('incomplete'):
+        return 'Ondoa taarifa kabla ya kubadili hifadhi.' if sw else 'Dismiss the warning before changing caches.'
+    return ('Kagua MP4 tena au ondoa chaguo la kurejesha kwanza.' if sw else
+            'Recheck the MP4 or dismiss recovery before changing caches.')
+
+
+def render_warning(sw):
+    return ('MP4 haijakamilika. Kagua nafasi ya diski na uunde video tena.' if sw else
+            'Incomplete MP4. Check disk space and render again.')
+
+
 def _unavailable(sw):
     return ('Unganisha diski tena au kagua ruhusa za faili, kisha jaribu tena.' if sw else
             'Reconnect the drive or check file permissions, then retry.')
@@ -49,6 +61,8 @@ def retry(scene, opts, *, numbered=False):
     item = retained(scene)
     if not item:
         raise ValueError('Hakuna video ya kukagua.' if sw else 'No retained render to check.')
+    if item.get("incomplete"):
+        raise ValueError(render_warning(sw))
     _check_retained(item, scene, sw)
     out = item['out']
     if numbered:
@@ -76,7 +90,8 @@ class Retry(progress.RequiresIdle, bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return super().poll(context) and retained(context.scene) is not None
+        item = retained(context.scene) if super().poll(context) else None
+        return item is not None and not item.get("incomplete", False)
 
     def execute(self, ctx):
         try:
@@ -354,6 +369,8 @@ def poll():
                 if 'scratch' not in _job:
                     _retained[_job['master'].session_uid] = {
                         k: _job[k] for k in ('id', 'frames', 'out', 'movie', 'stamp')}
+                if isinstance(exc, delivery.IncompleteMP4):
+                    _retained[_job['master'].session_uid]['incomplete'] = True
                 if status is None:
                     message = _unavailable(_job['sw']) + ' ' + str(movie)
                 elif not _job.get('verified'):

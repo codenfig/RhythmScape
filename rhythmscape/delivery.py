@@ -267,6 +267,10 @@ def complete_mp4_boxes(movie):
         return len(found) == 2
 
 
+class IncompleteMP4(ValueError):
+    """A structural failure that rechecking the same bytes cannot fix."""
+
+
 def check_container(movie, sw=False, cached=True):
     if complete_mp4_boxes(movie):
         return
@@ -276,7 +280,7 @@ def check_container(movie, sw=False, cached=True):
     else:
         reason = 'Could not decode incomplete MP4. '
         action = 'Frames retained. Retry Assemble MP4.' if cached else 'Check disk space and render again.'
-    raise ValueError(reason + action)
+    raise IncompleteMP4(reason + action)
 
 
 def verify_movie(movie, expected, sw=False, cached=True):
@@ -615,8 +619,7 @@ class Delivery(progress.RequiresIdle, bpy.types.Operator):
         if self.fresh or self.separate:
             from . import direct
             if direct.retained(s):
-                self.report({'WARNING'}, 'Kagua MP4 tena au ondoa chaguo la kurejesha kwanza.' if sw else
-                            'Recheck the MP4 or dismiss recovery before changing caches.')
+                self.report({'WARNING'}, direct.cache_warning(direct.retained(s), sw))
                 return {'CANCELLED'}
         progress.clear_scene(s)
         try:

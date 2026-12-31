@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.139 Commercial Beta
+# RhythmScape Studio 1.1.140 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 

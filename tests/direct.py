@@ -518,7 +518,17 @@ with tempfile.TemporaryDirectory() as folder:
             assert not target.exists() and 'imebadilika' in opts.result
         elif mode=='truncated':
             assert not target.exists() and 'haijakamilika' in opts.result,opts.result
-            assert direct.retained(s)['movie'].read_bytes()==out.read_bytes()[:-1]
+            item=direct.retained(s)
+            assert item['incomplete'] and item['movie'].read_bytes()==out.read_bytes()[:-1]
+            assert not bpy.ops.rhythmscape.retry_verification.poll()
+            assert bpy.ops.rhythmscape.forget_recovery.poll()
+            for language,phrase in [('EN','render again'),('SW','uunde video tena')]:
+                opts.ui_language=language
+                for numbered in (False,True):
+                    try:direct.retry(s,opts,numbered=numbered)
+                    except ValueError as exc:assert phrase in str(exc),exc
+                    else:raise AssertionError('Retried an incomplete file')
+            assert not direct.busy() and not target.exists()
         elif mode=='success':
             assert target.read_bytes()==out.read_bytes() and opts.result.startswith('Imehifadhiwa')
         else:
