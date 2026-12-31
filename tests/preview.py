@@ -367,8 +367,15 @@ with patch.object(rs.studio.platform,'system',return_value='Darwin'), patch.obje
             report=rs.studio.checks(True)
             assert model in report and 'FFmpeg haipatikani' in report
             assert ('Hali ya Intel' in report)==(model!='arm64')
+            assert rs.studio.profile_label(opts,True)==('Otomatiki · Mipangilio yako' if model=='arm64' else 'Otomatiki · Nyepesi')
+            assert rs.studio.effective_profile(opts)==('CUSTOM' if model=='arm64' else 'LIGHT')
             assert rs.studio.budget(opts)==((16,13) if model=='arm64' else (4,4))
 assert opts.samples=='16' and opts.crowd==13
+for mode in ('LIGHT','CUSTOM'):
+    for samples,crowd in [(1,0),(4,3),(16,13)]:
+        chosen=SimpleNamespace(budget=mode,samples=str(samples),crowd=crowd)
+        assert rs.studio.budget(chosen)==((min(samples,4),min(crowd,4)) if mode=='LIGHT' else (samples,crowd))
+        assert chosen.samples==str(samples) and chosen.crowd==crowd
 print('PASS simulated Mac profile and Swahili diagnostics')
 
 with patch.object(rs.studio.platform,'system',return_value='Darwin'), patch.object(

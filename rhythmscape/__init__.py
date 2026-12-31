@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,143), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,144), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -514,6 +514,8 @@ class Panel(bpy.types.Panel):
         w,h=dimensions(o)
         ui.label(text=f"{w} × {h}  •  30 fps")
         if o.budget!="CUSTOM":
+            if o.budget=="AUTO":
+                ui.label(text=studio.profile_label(o,sw))
             samples,crowd=studio.budget(o)
             ui.label(text=f"Sampuli {samples} • watazamaji {crowd}" if sw else f"{samples} samples • {crowd} spectators")
         if o.intro and (o.aspect!='WIDE' or o.size!='720'):

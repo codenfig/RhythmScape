@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.143 Commercial Beta
+# RhythmScape Studio 1.1.144 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -477,3 +477,16 @@ Katika miradi mipya ya Story yenye mapumziko ya angalau sekunde 1.5 kati ya mane
 Run `RS_TEST_JOBS=1 RS_TEST_THREADS=3 RS_TEST_TIMEOUT=900 python3 build.py --verify` from a macOS or Linux terminal to allow one Blender process, three Blender threads and 15 minutes per suite. These settings affect testing only. Benchmark the Intel Mac before choosing production settings.
 
 For an existing ZIP, use `python3 run_tests.py --full --threads 3 --timeout 900`. Explicit thread and timeout options override the environment. Defaults are automatic Blender threading and 300 seconds per suite. A timeout fails verification and leaves the previous installer in place.
+
+
+### Compare EEVEE profiles
+
+Run the following from the repository root on a Mac with BLENDER set to the Blender 4.5 executable.
+
+```sh
+for profile in CUSTOM LIGHT AUTO; do
+  python3 run_tests.py --eevee45 --profile "$profile" --threads 3 --timeout 900 || break
+done
+```
+
+Save the ZIP hash and RS_RENDER lines for each run. Repeat three times on the same machine. Compare the median time for each frame separately because the first render may compile shaders. Timings include PNG writing and exclude pixel validation. Each profile requests 16 samples and 13 spectators for the same 180 × 320 scene. Light caps both at four. Automatic selects Light on macOS x86_64 including Rosetta. Without --profile the smoke test keeps two samples and no spectators. Record the Mac model, memory and GPU manually if unavailable. These measurements do not predict full-song export time.

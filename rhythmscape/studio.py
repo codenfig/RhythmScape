@@ -800,10 +800,22 @@ class Preview(progress.RequiresIdle, bpy.types.Operator):
         return {'FINISHED'}
 
 
+def effective_profile(options):
+    mode=getattr(options,'budget','CUSTOM')
+    if mode=='AUTO':
+        return 'LIGHT' if intel_mode() else 'CUSTOM'
+    return mode
+
+
+def profile_label(options, sw=False):
+    if effective_profile(options)=='LIGHT':
+        return 'Otomatiki · Nyepesi' if sw else 'Automatic · Light'
+    return 'Otomatiki · Mipangilio yako' if sw else 'Automatic · Your settings'
+
+
 def budget(options):
     """Resolve caps without modifying the artist's requested settings."""
-    mode=getattr(options,'budget','CUSTOM')
-    light=mode=='LIGHT' or (mode=='AUTO' and intel_mode())
+    light=effective_profile(options)=='LIGHT'
     samples=int(options.samples)
     if light:
         return min(samples,4),min(options.crowd,4)

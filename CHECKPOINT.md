@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.144 • Linux x86_64 Blender 4.3.2 passed 25/25 extracted suites and rollback. Light EEVEE diagnostic with 3 threads, 4 samples and 4 spectators passed at 180 × 320. Build 7.373 s, frames 65 and 86 took 162.873 and 33.710 s under concurrent testing, GPU unknown. The 4.5 gate rejected this version. Next test AUTO and CUSTOM reporting and capture machine-readable comparison reports. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.143 • Linux Blender 4.3.2 passed 25/25 in one run with 3 jobs, 3 threads per process and a 900 s timeout. Framing took 85.8 s. Invalid limits and rollback passed. Next inspect Automatic and Light profile selection on Intel Mac and add reproducible benchmark reporting for real hardware. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.142 • Linux Blender 4.3.2 passed 23/25 initially, then direct after correcting the single-dismissal assumption and framing with three threads and a 900-second limit on the identical ZIP. All 25 covered, rollback passed. Next add configurable Blender thread limits and suite timeout to verified builds for slower hosts. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.

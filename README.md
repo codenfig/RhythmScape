@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.143 Commercial Beta
+# RhythmScape Studio 1.1.144 Commercial Beta
 
-[Download RhythmScape Full 1.1.143 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.143.zip)
+[Download RhythmScape Full 1.1.144 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.144.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -470,3 +470,16 @@ Newly generated singing characters close the visible lip band over the teeth and
 Run `RS_TEST_JOBS=1 RS_TEST_THREADS=3 RS_TEST_TIMEOUT=900 python3 build.py --verify` from a macOS or Linux terminal to allow one Blender process, three Blender threads and 15 minutes per suite. These settings affect testing only. Benchmark the Intel Mac before choosing production settings.
 
 For an existing ZIP, use `python3 run_tests.py --full --threads 3 --timeout 900`. Explicit thread and timeout options override the environment. Defaults are automatic Blender threading and 300 seconds per suite. A timeout fails verification and leaves the previous installer in place.
+
+
+### Compare EEVEE profiles
+
+Run the following from the repository root on a Mac with BLENDER set to the Blender 4.5 executable.
+
+```sh
+for profile in CUSTOM LIGHT AUTO; do
+  python3 run_tests.py --eevee45 --profile "$profile" --threads 3 --timeout 900 || break
+done
+```
+
+Save the ZIP hash and RS_RENDER lines for each run. Repeat three times on the same machine. Compare the median time for each frame separately because the first render may compile shaders. Timings include PNG writing and exclude pixel validation. Each profile requests 16 samples and 13 spectators for the same 180 × 320 scene. Light caps both at four. Automatic selects Light on macOS x86_64 including Rosetta. Without --profile the smoke test keeps two samples and no spectators. Record the Mac model, memory and GPU manually if unavailable. These measurements do not predict full-song export time.

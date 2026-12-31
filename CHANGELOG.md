@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.144 Commercial Beta
+
+- Show the effective Automatic profile in English and Swahili. Add EEVEE profile benchmarks with scene build timing, actual sample settings, spectator count and separate frame timings.
+
 ## 1.1.143 Commercial Beta
 
 - Set Blender threads and timeout per verification suite, report durations and keep the previous installer on invalid limits. Defaults remain automatic threading and 300 seconds.

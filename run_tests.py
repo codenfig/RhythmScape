@@ -16,7 +16,7 @@ FULL = QUICK + ('recovery_panel timing long_export wardrobe contact drums framin
                 'rigify shuffle spins stance story_camera visibility vocal_turns cue_timing analysis intro').split()
 
 
-def run_case(name, archive, blender, timeout, threads=0):
+def run_case(name, archive, blender, timeout, threads=0, profile=None):
     script = ROOT / 'tests' / (name + '.py')
     with tempfile.TemporaryDirectory(prefix='rs-test-', dir=ROOT) as folder:
         base = Path(folder)
@@ -32,6 +32,8 @@ def run_case(name, archive, blender, timeout, threads=0):
         marker = 'RS_COMPLETED_' + name
         if name in ('eevee45','eevee'):
             script = ROOT / 'tests' / 'eevee.py'
+            if profile:
+                env['RS_BENCH_PROFILE']=profile
             env['RS_REQUIRE_45'] = str(int(name=='eevee45'))
         cmd = [blender, '-b', '--factory-startup', '--python-exit-code', '1',
                '--python-expr', "import sys; assert sys.flags.optimize == 0",
@@ -67,6 +69,7 @@ def main():
     mode.add_argument('--full', action='store_true')
     mode.add_argument('--eevee45', action='store_true', help='Require Blender 4.5 and render two frames')
     mode.add_argument('--eevee', action='store_true', help='Render on the selected Blender version')
+    cli.add_argument('--profile',choices=['AUTO','CUSTOM','LIGHT'],help='Benchmark EEVEE with 16 requested samples and 13 spectators')
     cli.add_argument('--jobs', type=int, default=1)
     cli.add_argument('--threads', type=int, default=os.environ.get('RS_TEST_THREADS','0'),
                      help='Blender threads per process, 0 for automatic (RS_TEST_THREADS)')
@@ -74,6 +77,8 @@ def main():
                      help='Seconds per suite (RS_TEST_TIMEOUT, default 300)')
     cli.add_argument('--blender', default=os.environ.get('BLENDER', 'blender'))
     args = cli.parse_args()
+    if args.profile and not (args.eevee45 or args.eevee):
+        cli.error("--profile requires --eevee45 or --eevee")
     if args.jobs < 1 or args.timeout < 1:
         cli.error('jobs and timeout must be positive')
     if not 0 <= args.threads <= 1024:
@@ -91,7 +96,7 @@ def main():
         print(files[0].name, hashlib.sha256(data).hexdigest(), flush=True)
         print(f'Jobs {args.jobs} | Blender threads {args.threads or "auto"} | Timeout {args.timeout}s per suite', flush=True)
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-            results = list(pool.map(lambda n: run_case(n, archive, args.blender, args.timeout, args.threads), cases))
+            results = list(pool.map(lambda n: run_case(n, archive, args.blender, args.timeout, args.threads, args.profile), cases))
     print(sum(results), 'of', len(cases), 'suites passed')
     return int(not all(results))
 
