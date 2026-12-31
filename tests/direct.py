@@ -547,9 +547,9 @@ with tempfile.TemporaryDirectory() as folder:
         with patch.object(direct,'busy',return_value=True):
             assert not dismiss.poll()
         def cancel_dialog(operator,event,**kwargs):
-            assert kwargs['confirm_text']==('Ondoa chaguo' if lang=='SW' else 'Dismiss recovery')
+            assert kwargs['confirm_text']==('Ondoa taarifa' if lang=='SW' else 'Dismiss warning')
             return {'CANCELLED'}
-        ctx = SimpleNamespace(window_manager=SimpleNamespace(rhythmscape=opts,invoke_confirm=cancel_dialog))
+        ctx = SimpleNamespace(scene=other,window_manager=SimpleNamespace(rhythmscape=opts,invoke_confirm=cancel_dialog))
         assert direct.ForgetRecovery.invoke(None,ctx,None)=={'CANCELLED'}
         assert dismiss.poll() and direct.retained(other)['movie']==pending
         contents = {p:p.read_bytes() for p in root.rglob('*.mp4')}
@@ -557,7 +557,7 @@ with tempfile.TemporaryDirectory() as folder:
             assert dismiss()=={'FINISHED'}
         assert not dismiss.poll() and not direct.retained(other)
         assert str(pending) in opts.result
-        assert ('Chaguo' if lang=='SW' else 'Recovery dismissed') in opts.result
+        assert ('Taarifa' if lang=='SW' else 'Warning dismissed') in opts.result
         assert contents == {p:p.read_bytes() for p in root.rglob('*.mp4')}
         bpy.context.window.scene = s
         bpy.data.scenes.remove(other)

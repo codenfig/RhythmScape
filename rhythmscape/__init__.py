@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,140), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,141), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -570,7 +570,7 @@ class Panel(bpy.types.Panel):
                 box.operator(direct.Retry.bl_idname, text='Kagua na uhifadhi nakala yenye nambari' if sw
                              else 'Recheck and save numbered copy', icon='DUPLICATE').numbered = True
             box.operator(direct.ForgetRecovery.bl_idname, icon='X',
-                         text='Ondoa taarifa' if sw else direct.ForgetRecovery.bl_label)
+                         text=direct.dismiss_label(recovery, sw))
         ui.separator()
 
         def expand(key):

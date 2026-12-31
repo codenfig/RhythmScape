@@ -8,6 +8,9 @@ import tempfile
 import zipfile
 
 root = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(root))
+from run_tests import FULL
+assert 'recovery_panel' in FULL
 with tempfile.TemporaryDirectory() as tmp:
     work = Path(tmp)
     for name in ('build.py', 'run_tests.py', 'release_check.py', 'ASSETS.csv'):
@@ -36,7 +39,7 @@ with tempfile.TemporaryDirectory() as tmp:
             result = subprocess.run([sys.executable, 'build.py', '--verify'], cwd=work,
                                     env=dict(os.environ, BLENDER=str(stub), RS_TEST_JOBS='2'),
                                     capture_output=True, text=True)
-            assert result.returncode and '0 of 24 suites passed' in result.stdout, result
+            assert result.returncode and f'0 of {len(FULL)} suites passed' in result.stdout, result
             assert old.read_bytes() == b'previous' and list(work.glob('*.zip')) == [old]
         print('PASS failed and incomplete test runs preserve prior installer')
     subprocess.run([sys.executable, 'build.py'], cwd=work, check=True)

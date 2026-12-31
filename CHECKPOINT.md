@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.141 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Recovery panel now covers both languages, both file states and cancellation. Next verify successful dismissal of retryable exports and preserve pending recoveries when a new direct render starts in the same scene. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.140 • Linux Blender 4.3.2 passed 24/24 extracted suites, rollback and standalone tests/recovery_panel.py (four headless cases). Next integrate the panel test into the full runner and align dismissal confirmation for incomplete renders. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.139 • Linux Blender 4.3.2 passed 24/24 extracted suites and rollback. Direct and assembled exports rejected one-byte truncation. Direct retained the incomplete file and assembly preserved cached frames. Next distinguish structurally incomplete direct renders from retryable verification failures in the bilingual recovery panel. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.

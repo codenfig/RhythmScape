@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.140 Commercial Beta
+# RhythmScape Studio 1.1.141 Commercial Beta
 
-[Download RhythmScape Full 1.1.140 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.140.zip)
+[Download RhythmScape Full 1.1.141 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.141.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -246,7 +246,7 @@ In 1.1.35, both export modes check file identity, size and modification time bef
 
 ### Testing a release candidate
 
-From the repository root, run `python3 run_tests.py` for six export and preview suites or add `--full` for 24 Blender suites. Use only trusted ZIPs, since the tests execute their code. Install FFmpeg and ffprobe on PATH. Set BLENDER to the executable path if needed, for example `export BLENDER=/Applications/Blender.app/Contents/MacOS/Blender`. Run one job on memory-constrained Macs. Use `--jobs 2` for parallel testing and `--timeout 600` to allow ten minutes per suite.
+From the repository root, run `python3 run_tests.py` for six export and preview suites or add `--full` for 25 Blender suites. Use only trusted ZIPs, since the tests execute their code. Install FFmpeg and ffprobe on PATH. Set BLENDER to the executable path if needed, for example `export BLENDER=/Applications/Blender.app/Contents/MacOS/Blender`. Run one job on memory-constrained Macs. Use `--jobs 2` for parallel testing and `--timeout 600` to allow ten minutes per suite.
 
 Run `python3 build.py --verify` to test the candidate before replacing any installer. RS_TEST_JOBS controls parallelism for that command. Run `python3 tests/installer.py` separately for rollback tests. A passing suite does not establish licensing clearance, live UI usability or Blender 4.5 EEVEE performance.
 
@@ -303,6 +303,10 @@ Ikiwa jina la faili tayari linatumika, chagua **Kagua na uhifadhi kwa jina jipya
 If the retained file becomes inaccessible, reconnect the drive at its original path or restore file permissions. Stay in the same Blender session and retry from the original master. Missing files keep the retry option because the drive may be offline. A confirmed mismatch in file identity, size or modification time cancels recovery. A remounted drive can report a different identity.
 
 Diski ikikatika, iunganishe tena kwenye njia ya awali au rekebisha ruhusa za faili. Usifunge Blender. Jaribu kukagua video tena kwenye mradi wa awali.
+
+For an incomplete MP4, choose **Dismiss warning**. The file stays on disk. Check free space and render again.
+
+Ikiwa MP4 haijakamilika, chagua **Ondoa taarifa**. Faili itabaki kwenye diski. Kagua nafasi ya diski na uunde video tena.
 
 Choose **Dismiss recovery** only when you no longer need to retry that scene’s export. Confirming removes the session entry even if the drive is offline. The status shows the last known render path. Files and other scenes are unchanged. You cannot undo dismissal.
 

@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.141 Commercial Beta
+
+- Match recovery confirmations and status messages to incomplete or retryable exports in both languages. Include recovery panel checks in every full installer verification.
+
 ## 1.1.140 Commercial Beta
 
 - Distinguish incomplete direct renders from retryable checks. Hide unusable verification and numbered-copy actions, keep the private file and show English or Swahili guidance.

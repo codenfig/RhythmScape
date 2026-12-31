@@ -102,10 +102,16 @@ class Retry(progress.RequiresIdle, bpy.types.Operator):
         return {'FINISHED'}
 
 
+def dismiss_label(item, sw):
+    if item.get('incomplete'):
+        return 'Ondoa taarifa' if sw else 'Dismiss warning'
+    return 'Ondoa chaguo' if sw else 'Dismiss recovery'
+
+
 class ForgetRecovery(progress.RequiresIdle, bpy.types.Operator):
     bl_idname = 'rhythmscape.forget_recovery'
     bl_label = 'Dismiss recovery'
-    bl_description = 'Remove this session’s retry option and leave all files untouched'
+    bl_description = 'Clear this scene’s recovery message and leave all files untouched'
     bl_options = {'INTERNAL'}
 
     @classmethod
@@ -114,12 +120,19 @@ class ForgetRecovery(progress.RequiresIdle, bpy.types.Operator):
 
     def invoke(self, ctx, event):
         sw = ctx.window_manager.rhythmscape.ui_language == 'SW'
+        item = retained(ctx.scene)
+        if not item:
+            return {'CANCELLED'}
+        if item.get('incomplete'):
+            title = 'Ondoa taarifa ya MP4 isiyokamilika?' if sw else 'Dismiss incomplete MP4 warning?'
+            message = ('Faili itabaki kwenye diski. Unda video tena baada ya kukagua nafasi ya diski.' if sw else
+                       'The incomplete file stays on disk. Check free space and render again.')
+        else:
+            title = 'Ondoa chaguo la kujaribu tena?' if sw else 'Dismiss recovery?'
+            message = ('Hutaweza kujaribu tena hapa. Faili zitabaki kwenye diski.' if sw else
+                       'This removes the retry option for this scene. Files stay on disk.')
         return ctx.window_manager.invoke_confirm(
-            self, event,
-            title='Ondoa chaguo la kujaribu tena?' if sw else 'Dismiss recovery?',
-            message=('Hutaweza kujaribu tena hapa. Faili hazitafutwa.' if sw else
-                     'This removes the retry option for this scene. Files stay on disk.'),
-            confirm_text='Ondoa chaguo' if sw else 'Dismiss recovery')
+            self, event, title=title, message=message, confirm_text=dismiss_label(item, sw))
 
     def execute(self, ctx):
         item = retained(ctx.scene)
@@ -127,8 +140,12 @@ class ForgetRecovery(progress.RequiresIdle, bpy.types.Operator):
             return {'CANCELLED'}
         opts = ctx.window_manager.rhythmscape
         del _retained[ctx.scene.session_uid]
-        opts.result = ('Chaguo limeondolewa. Njia ya video ni ' if opts.ui_language == 'SW'
-                       else 'Recovery dismissed. Render path ') + str(item['movie'])
+        sw = opts.ui_language == 'SW'
+        if item.get('incomplete'):
+            message = 'Taarifa imeondolewa. MP4 isiyokamilika iko ' if sw else 'Warning dismissed. Incomplete MP4 at '
+        else:
+            message = 'Chaguo limeondolewa. Njia ya video ni ' if sw else 'Recovery dismissed. Render path '
+        opts.result = message + str(item['movie'])
         self.report({'INFO'}, opts.result)
         return {'FINISHED'}
 

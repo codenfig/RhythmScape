@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.140 Commercial Beta
+# RhythmScape Studio 1.1.141 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -304,6 +304,10 @@ Ikiwa jina la faili tayari linatumika, chagua **Kagua na uhifadhi kwa jina jipya
 If the retained file becomes inaccessible, reconnect the drive at its original path or restore file permissions. Stay in the same Blender session and retry from the original master. Missing files keep the retry option because the drive may be offline. A confirmed mismatch in file identity, size or modification time cancels recovery. A remounted drive can report a different identity.
 
 Diski ikikatika, iunganishe tena kwenye njia ya awali au rekebisha ruhusa za faili. Usifunge Blender. Jaribu kukagua video tena kwenye mradi wa awali.
+
+For an incomplete MP4, choose **Dismiss warning**. The file stays on disk. Check free space and render again.
+
+Ikiwa MP4 haijakamilika, chagua **Ondoa taarifa**. Faili itabaki kwenye diski. Kagua nafasi ya diski na uunde video tena.
 
 Choose **Dismiss recovery** only when you no longer need to retry that scene’s export. Confirming removes the session entry even if the drive is offline. The status shows the last known render path. Files and other scenes are unchanged. You cannot undo dismissal.
 
