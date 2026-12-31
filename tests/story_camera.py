@@ -71,11 +71,20 @@ for start,stop in [(1,151),(151,301),(301,451),(451,601),(601,691)]:
         margins.append(row)
     print(start,stop,np.min(margins,0),'clipped',sum(min(row)<0 for row in margins),flush=True)
     assert np.min(margins)>.05
-def break_shot(length,bird):
+def break_sequence(length,bird):
     shots=[(1,'Journey','Verse'),(61,'Instrumental','Break'),(61+length,'Journey','Verse')]
-    return director.camera(dict(shots=shots),120+length,[1.]*(121+length),True,True,companion=bird)[1]
+    return director.camera(dict(shots=shots),120+length,[1.]*(121+length),True,True,companion=bird)
+
+def break_shot(length,bird):
+    return break_sequence(length,bird)[1]
 
 for bird in (False,True):
+    reference=break_sequence(271,bird)
+    for duration in (271,272,481,482,900):
+        sequence=break_sequence(duration,bird)
+        assert [(r[0],r[1]) for r in sequence]==[(1,60),(61,60+duration),(61+duration,120+duration)]
+        assert sequence[1][3:]==reference[1][3:]
+        assert sequence[2][3:]==reference[2][3:]
     short=break_shot(90,bird)
     longer=break_shot(91,bird)
     assert short[5][0]==(.13 if bird else 0.)
@@ -86,6 +95,7 @@ for bird in (False,True):
 for shape,width,height,outfit,pause,bird in [
         ('WIDE',640,360,'GALA',0,True),('TALL',360,640,'TRAIL',48,True),
         ('TALL',360,640,'GALA',90,False),('TALL',360,640,'SPORT',91,True),
+        ('TALL',360,640,'SPORT',271,False),('TALL',360,640,'TRAIL',272,True),
         ('SQUARE',480,480,'SPORT',0,True)]:
     scene=bpy.data.scenes.new(shape)
     bpy.context.window.scene=scene
@@ -112,6 +122,12 @@ for shape,width,height,outfit,pause,bird in [
             if obj not in (camera,camera.data) and curve.data_path!='location':continue
             for cut in boundaries:
                 assert abs(curve.evaluate(cut+.75)-curve.evaluate(cut))<1e-5,(shape,obj.name,cut)
+    if pause>=271:
+        for curve in camera.animation_data.action.fcurves:
+            assert abs(curve.evaluate(511)-curve.evaluate(510))<.01
+        root=find('dance • 12').animation_data.action.fcurves.find('location',index=1)
+        assert abs(root.evaluate(301+pause)+1.94)<.001
+        assert root.evaluate(302+pause)<root.evaluate(301+pause)
     margin=1
     head=actors[0].vertex_groups['Head'].index
     ids=[v.index for v in actors[0].data.vertices if any(g.group==head for g in v.groups)]

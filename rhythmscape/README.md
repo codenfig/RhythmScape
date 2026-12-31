@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.156 Commercial Beta
+# RhythmScape Studio 1.1.157 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -535,3 +535,7 @@ Katika video wima za Story, kamera husogea taratibu ikimlenga mhusika mkuu na mw
 For longer breaks the camera gradually widens the shot. With the companion disabled, the camera centers on the lead.
 
 Kwa mapumziko marefu, kamera huonyesha eneo pana zaidi hatua kwa hatua. Mwenza akizimwa, kamera humweka mhusika mkuu katikati.
+
+Long instrumental breaks next to a Journey scene use one continuous portrait camera move until the next scene.
+
+Katika video wima, kamera husogea bila kukatiza picha wakati wa pumziko refu la ala kabla au baada ya mandhari ya safari.

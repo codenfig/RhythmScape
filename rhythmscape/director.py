@@ -257,7 +257,9 @@ def camera(plan,end,energy,close,portrait=False,*,vocal=False, articulation=None
             elif (portrait and theme=='Instrumental'
                   and ((i and shots[i-1][1]=='Journey') or
                        (i+1<len(shots) and shots[i+1][1]=='Journey'))):
-                # Ease into a wider view instead of switching shots at frame 91.
+                # One continuous dolly keeps the return angle independent of
+                # the generic 210-frame cut and uses the full break for easing.
+                last=stop
                 widen = min(1., max(0., (last-start+1-90)/90))
                 widen = widen*widen*(3-2*widen)
                 center = .13 if companion else 0.
