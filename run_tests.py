@@ -2,6 +2,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -16,7 +17,7 @@ FULL = QUICK + ('recovery_panel timing long_export wardrobe contact drums framin
                 'rigify shuffle spins stance story_camera visibility vocal_turns cue_timing analysis intro').split()
 
 
-def run_case(name, archive, blender, timeout, threads=0, profile=None):
+def run_case(name, archive, blender, timeout, threads=0, profile=None, metrics=None):
     script = ROOT / 'tests' / (name + '.py')
     with tempfile.TemporaryDirectory(prefix='rs-test-', dir=ROOT) as folder:
         base = Path(folder)
@@ -58,6 +59,21 @@ def run_case(name, archive, blender, timeout, threads=0, profile=None):
             print('FAIL', name, 'exit', result.returncode, 'completion', marker in lines,
                   *lines[-15:], sep='\n', flush=True)
             return False
+        if metrics is not None:
+            try:
+                records = [json.loads(line[10:]) for line in lines if line.startswith('RS_RENDER ')]
+                frames = [row for row in records if 'frame' in row]
+                if [row['frame'] for row in frames] != [65,86] or 'mean_change' not in records[-1]:
+                    raise ValueError('Incomplete render metrics')
+                for row in records:
+                    if 'frame' not in row:
+                        metrics.update(row)
+                metrics['frames'] = frames
+                if metrics.get('profile') != profile or 'blender' not in metrics:
+                    raise ValueError('Missing or mismatched benchmark profile')
+            except (ValueError,TypeError,KeyError) as exc:
+                print('FAIL', name, exc, flush=True)
+                return False
         print('PASS', name, next((line for line in lines if line.startswith('Blender ')), ''), f'{time.monotonic()-started:.1f}s', flush=True)
         return True
 
@@ -69,7 +85,8 @@ def main():
     mode.add_argument('--full', action='store_true')
     mode.add_argument('--eevee45', action='store_true', help='Require Blender 4.5 and render two frames')
     mode.add_argument('--eevee', action='store_true', help='Render on the selected Blender version')
-    cli.add_argument('--profile',choices=['AUTO','CUSTOM','LIGHT'],help='Benchmark EEVEE with 16 requested samples and 13 spectators')
+    cli.add_argument('--report',type=Path,help='Create a new JSON report for a successful EEVEE run')
+    cli.add_argument('--profile',choices=['AUTO','CUSTOM','LIGHT','ALL'],help='Benchmark EEVEE with 16 requested samples and 13 spectators')
     cli.add_argument('--jobs', type=int, default=1)
     cli.add_argument('--threads', type=int, default=os.environ.get('RS_TEST_THREADS','0'),
                      help='Blender threads per process, 0 for automatic (RS_TEST_THREADS)')
@@ -79,6 +96,11 @@ def main():
     args = cli.parse_args()
     if args.profile and not (args.eevee45 or args.eevee):
         cli.error("--profile requires --eevee45 or --eevee")
+    if args.report:
+        if not (args.eevee45 or args.eevee):
+            cli.error('--report requires --eevee45 or --eevee')
+        if os.path.lexists(args.report) or not args.report.parent.is_dir():
+            cli.error('Choose a new report filename in an existing directory')
     if args.jobs < 1 or args.timeout < 1:
         cli.error('jobs and timeout must be positive')
     if not 0 <= args.threads <= 1024:
@@ -95,8 +117,29 @@ def main():
         archive.write_bytes(data)
         print(files[0].name, hashlib.sha256(data).hexdigest(), flush=True)
         print(f'Jobs {args.jobs} | Blender threads {args.threads or "auto"} | Timeout {args.timeout}s per suite', flush=True)
-        with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-            results = list(pool.map(lambda n: run_case(n, archive, args.blender, args.timeout, args.threads, args.profile), cases))
+        if args.eevee45 or args.eevee:
+            profiles = ['CUSTOM','LIGHT','AUTO'] if args.profile=='ALL' else [args.profile]
+            runs, results = [], []
+            for profile in profiles:
+                metrics = {}
+                ok = run_case(cases[0], archive, args.blender, args.timeout, args.threads, profile, metrics)
+                results.append(ok)
+                if not ok:
+                    break
+                runs.append(metrics)
+            if args.report and all(results):
+                report = dict(schema=1, installer=files[0].name, sha256=hashlib.sha256(data).hexdigest(),
+                              mode=cases[0], runs=runs)
+                payload = json.dumps(report, indent=2, allow_nan=False)
+                try:
+                    with args.report.open('x',encoding='utf8') as stream:
+                        stream.write(payload+'\n')
+                except OSError as exc:
+                    cli.error(str(exc))
+            cases = profiles
+        else:
+            with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+                results = list(pool.map(lambda n: run_case(n, archive, args.blender, args.timeout, args.threads), cases))
     print(sum(results), 'of', len(cases), 'suites passed')
     return int(not all(results))
 

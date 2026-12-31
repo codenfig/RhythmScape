@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.145 Commercial Beta
+
+- Compare Custom, Light and Automatic in isolated EEVEE runs and save successful measurements to a new JSON report with the installer hash.
+
 ## 1.1.144 Commercial Beta
 
 - Show the effective Automatic profile in English and Swahili. Add EEVEE profile benchmarks with scene build timing, actual sample settings, spectator count and separate frame timings.

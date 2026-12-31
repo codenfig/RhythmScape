@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.144 Commercial Beta
+# RhythmScape Studio 1.1.145 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -484,9 +484,7 @@ For an existing ZIP, use `python3 run_tests.py --full --threads 3 --timeout 900`
 Run the following from the repository root on a Mac with BLENDER set to the Blender 4.5 executable.
 
 ```sh
-for profile in CUSTOM LIGHT AUTO; do
-  python3 run_tests.py --eevee45 --profile "$profile" --threads 3 --timeout 900 || break
-done
+python3 run_tests.py --eevee45 --profile ALL --threads 3 --timeout 900 --report mac-run-1.json
 ```
 
-Save the ZIP hash and RS_RENDER lines for each run. Repeat three times on the same machine. Compare the median time for each frame separately because the first render may compile shaders. Timings include PNG writing and exclude pixel validation. Each profile requests 16 samples and 13 spectators for the same 180 × 320 scene. Light caps both at four. Automatic selects Light on macOS x86_64 including Rosetta. Without --profile the smoke test keeps two samples and no spectators. Record the Mac model, memory and GPU manually if unavailable. These measurements do not predict full-song export time.
+Custom, Light and Automatic run sequentially in fresh Blender processes. The JSON report records the installer SHA-256, platform, effective settings, scene build and both frame measurements. Use a new report name each time. An unsuccessful render stops the comparison and skips report creation. Repeat three times on the same machine. Compare the median time for each frame separately because the first render may compile shaders. Timings include PNG writing and exclude pixel validation. Each profile requests 16 samples and 13 spectators for the same 180 × 320 scene. Light caps both at four. Automatic selects Light on macOS x86_64 including Rosetta. Without --profile the smoke test keeps two samples and no spectators. Record the Mac model, memory and GPU manually if unavailable. These measurements do not predict full-song export time.
