@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.142 Commercial Beta
+
+- Keep pending direct renders newest first within each scene and session. A new export preserves earlier entries. Numbered copies avoid every pending destination.
+
 ## 1.1.141 Commercial Beta
 
 - Match recovery confirmations and status messages to incomplete or retryable exports in both languages. Include recovery panel checks in every full installer verification.

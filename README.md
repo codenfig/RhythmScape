@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.141 Commercial Beta
+# RhythmScape Studio 1.1.142 Commercial Beta
 
-[Download RhythmScape Full 1.1.141 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.141.zip)
+[Download RhythmScape Full 1.1.142 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.142.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -307,6 +307,10 @@ Diski ikikatika, iunganishe tena kwenye njia ya awali au rekebisha ruhusa za fai
 For an incomplete MP4, choose **Dismiss warning**. The file stays on disk. Check free space and render again.
 
 Ikiwa MP4 haijakamilika, chagua **Ondoa taarifa**. Faili itabaki kwenye diski. Kagua nafasi ya diski na uunde video tena.
+
+Pending direct renders appear newest first in this session. Recover or dismiss the top entry to reveal the previous one. A successful new render leaves pending entries intact.
+
+Video zinazosubiri zitaonekana kuanzia mpya zaidi. Rejesha video au ondoa taarifa ya kwanza ili kuona iliyotangulia.
 
 Choose **Dismiss recovery** only when you no longer need to retry that scene’s export. Confirming removes the session entry even if the drive is offline. The status shows the last known render path. Files and other scenes are unchanged. You cannot undo dismissal.
 

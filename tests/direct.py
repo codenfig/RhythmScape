@@ -535,6 +535,15 @@ with tempfile.TemporaryDirectory() as folder:
             assert not target.exists() and 'Imehifadhiwa' not in opts.result
         print('PASS',mode,opts.result)
     pending = direct.retained(s)['movie']
+    stack=list(direct.recoveries(direct.retained(s)))
+    assert [item['out'].stem for item in stack[:2]]==['broken','truncated']
+    # A new successful render must not consume an unrelated retained file.
+    r.filepath=str(root/'another.mp4')
+    direct.start(s,opts)
+    assert Path(r.filepath).is_file()
+    assert list(direct.recoveries(direct.retained(s)))==stack
+    assert all(item['movie'].exists() for item in stack)
+    r.filepath=str(target)
     # A second master's dismissal must not affect the original recovery.
     dismiss = bpy.ops.rhythmscape.forget_recovery
     assert dismiss.poll()
@@ -555,9 +564,12 @@ with tempfile.TemporaryDirectory() as folder:
         contents = {p:p.read_bytes() for p in root.rglob('*.mp4')}
         with patch.object(Path,'lstat',side_effect=PermissionError('offline')):
             assert dismiss()=={'FINISHED'}
-        assert not dismiss.poll() and not direct.retained(other)
         assert str(pending) in opts.result
         assert ('Taarifa' if lang=='SW' else 'Warning dismissed') in opts.result
+        for entry in stack[1:]:
+            assert dismiss.poll() and direct.retained(other) is entry
+            assert dismiss()=={"FINISHED"}
+        assert not dismiss.poll() and not direct.retained(other)
         assert contents == {p:p.read_bytes() for p in root.rglob('*.mp4')}
         bpy.context.window.scene = s
         bpy.data.scenes.remove(other)

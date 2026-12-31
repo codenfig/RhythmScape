@@ -18,6 +18,22 @@ def retained(scene):
         return item
 
 
+def recoveries(item):
+    """Newest first, scoped to a single scene and project identity."""
+    while item:
+        yield item
+        item = item.get('previous')
+
+
+def _remove_current(scene, movie):
+    item = retained(scene)
+    if item and item['movie'] == movie:
+        if item.get('previous'):
+            _retained[scene.session_uid] = item['previous']
+        else:
+            del _retained[scene.session_uid]
+
+
 def cache_warning(item, sw):
     if item.get('incomplete'):
         return 'Ondoa taarifa kabla ya kubadili hifadhi.' if sw else 'Dismiss the warning before changing caches.'
@@ -40,13 +56,13 @@ def _check_retained(item, scene, sw):
     if status is None:
         raise ValueError(_unavailable(sw))
     if not status:
-        _retained.pop(scene.session_uid, None)
+        _remove_current(scene, item['movie'])
         raise ValueError('Video imebadilika.' if sw else 'Retained render changed.')
 
 
 def _numbered_outputs(original):
     used = delivery.reserved_outputs()
-    used.update(delivery.destination_key(record['out']) for record in _retained.values())
+    used.update(delivery.destination_key(record['out']) for top in _retained.values() for record in recoveries(top))
     for index in range(1, 1001):
         candidate = original.with_name(f'{original.stem}-recovered-{index:03}.mp4')
         if delivery.destination_key(candidate) not in used and not os.path.lexists(candidate):
@@ -139,7 +155,7 @@ class ForgetRecovery(progress.RequiresIdle, bpy.types.Operator):
         if not item or progress.wait_message():
             return {'CANCELLED'}
         opts = ctx.window_manager.rhythmscape
-        del _retained[ctx.scene.session_uid]
+        _remove_current(ctx.scene, item['movie'])
         sw = opts.ui_language == 'SW'
         if item.get('incomplete'):
             message = 'Taarifa imeondolewa. MP4 isiyokamilika iko ' if sw else 'Warning dismissed. Incomplete MP4 at '
@@ -272,8 +288,8 @@ def _publish():
     movie.unlink()
     _job["published"] = True
     delivery.confirm_output(out, _job['stamp'], _job['sw'], cached=False)
-    _retained.pop(_job['master'].session_uid, None)
     if 'scratch' in _job:
+        _remove_current(_job['master'], movie)
         try:
             movie.parent.rmdir()
         except OSError:
@@ -384,8 +400,11 @@ def poll():
                       if 'stamp' in _job and not _job.get('published') else False)
             if status is not False:
                 if 'scratch' not in _job:
+                    previous = retained(_job['master'])
                     _retained[_job['master'].session_uid] = {
                         k: _job[k] for k in ('id', 'frames', 'out', 'movie', 'stamp')}
+                    if previous:
+                        _retained[_job['master'].session_uid]['previous'] = previous
                 if isinstance(exc, delivery.IncompleteMP4):
                     _retained[_job['master'].session_uid]['incomplete'] = True
                 if status is None:

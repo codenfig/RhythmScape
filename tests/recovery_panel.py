@@ -31,7 +31,12 @@ with tempfile.TemporaryDirectory() as folder:
     for lang in ('EN','SW'):
         o.ui_language=lang
         for incomplete in (True,False):
-            direct._retained[s.session_uid]=dict(id=s['rs_id'],out=Path(s['rs_output']),incomplete=incomplete)
+            movie=Path(folder)/'pending.mp4'
+            movie.write_bytes(b'keep')
+            prior=dict(id=s['rs_id'],out=Path(folder)/'out-recovered-001.mp4',movie=Path(folder)/'older.mp4')
+            direct._retained[s.session_uid]=dict(id=s['rs_id'],out=Path(s['rs_output']),incomplete=incomplete,
+                                                 movie=movie,previous=prior)
+            assert next(direct._numbered_outputs(Path(s['rs_output']))).name=='out-recovered-002.mp4'
             seen,buttons,captions=[],[],[]
             rs.Panel.draw(SimpleNamespace(layout=Capture()),ctx)
             assert buttons.count(direct.Retry.bl_idname)==(0 if incomplete else 2),buttons
@@ -50,5 +55,11 @@ with tempfile.TemporaryDirectory() as folder:
             dialog_ctx=SimpleNamespace(scene=s,window_manager=SimpleNamespace(rhythmscape=o,invoke_confirm=cancel))
             assert direct.ForgetRecovery.invoke(None,dialog_ctx,None)=={'CANCELLED'}
             assert direct.retained(s)['incomplete']==incomplete
+            assert ('Video 2 · Mpya kwanza' if sw else '2 renders · Newest first') in seen
+            assert bpy.ops.rhythmscape.forget_recovery()=={'FINISHED'}
+            assert direct.retained(s) is prior and movie.read_bytes()==b'keep'
+            assert str(movie) in o.result
+            if not incomplete:
+                assert ('Chaguo limeondolewa' if sw else 'Recovery dismissed') in o.result
             print('PASS',lang,incomplete)
 rs.unregister()

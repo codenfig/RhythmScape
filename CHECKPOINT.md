@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.142 • Linux Blender 4.3.2 passed 23/25 initially, then direct after correcting the single-dismissal assumption and framing with three threads and a 900-second limit on the identical ZIP. All 25 covered, rollback passed. Next add configurable Blender thread limits and suite timeout to verified builds for slower hosts. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.141 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Recovery panel now covers both languages, both file states and cancellation. Next verify successful dismissal of retryable exports and preserve pending recoveries when a new direct render starts in the same scene. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.140 • Linux Blender 4.3.2 passed 24/24 extracted suites, rollback and standalone tests/recovery_panel.py (four headless cases). Next integrate the panel test into the full runner and align dismissal confirmation for incomplete renders. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.

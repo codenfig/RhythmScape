@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,141), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,142), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -552,6 +552,10 @@ class Panel(bpy.types.Panel):
         recovery = direct.retained(ctx.scene)
         if recovery and not direct.busy():
             box = ui.box()
+            count = sum(1 for _ in direct.recoveries(recovery))
+            if count > 1:
+                box.label(text=(f"Video {count} · Mpya kwanza" if sw else
+                                f"{count} renders · Newest first"),icon='INFO')
             box.label(text=recovery['out'].name, icon='FILE_MOVIE')
             if recovery.get('incomplete'):
                 for line in textwrap.wrap(direct.render_warning(sw),width=max(18,int(ctx.region.width/8))):
