@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.155 Commercial Beta
+
+- Keep the lead and companion together in a slower portrait shot during short instrumental breaks beside Journey scenes. Check evaluated positions and framing across both cuts.
+
 ## 1.1.154 Commercial Beta
 
 - Align Journey exits and returns with instrumental breaks so short pauses survive camera hold filtering. Test bilingual refrain timing against mouth and travel tracks.

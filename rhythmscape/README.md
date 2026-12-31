@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.154 Commercial Beta
+# RhythmScape Studio 1.1.155 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -527,3 +527,7 @@ Katika Story, “mvua na radi lakini sasa safarini” huchagua mada ya safari. M
 Journey shots follow timed instrumental breaks of at least 45 frames at 30 fps. Mark the end of a sung line with an enhanced LRC timestamp to distinguish silence from a sustained word.
 
 Katika mandhari ya safari, weka muda wa mwisho wa mstari katika LRC ili kutofautisha neno linalovutwa na pumziko la angalau sekunde 1.5.
+
+In portrait Story videos, instrumental breaks of up to three seconds beside a Journey shot use a gentle camera move centered on the lead and companion.
+
+Katika video wima za Story, kamera husogea taratibu ikimlenga mhusika mkuu na mwenzake wakati wa mapumziko ya muziki ya hadi sekunde tatu kabla au baada ya mandhari ya safari.
