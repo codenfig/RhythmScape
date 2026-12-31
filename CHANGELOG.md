@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.146 Commercial Beta
+
+- Rotate profile order across repeated EEVEE rounds and summarize scene build and frame times separately. Preserve raw measurements and report first runs alongside medians.
+
 ## 1.1.145 Commercial Beta
 
 - Compare Custom, Light and Automatic in isolated EEVEE runs and save successful measurements to a new JSON report with the installer hash.

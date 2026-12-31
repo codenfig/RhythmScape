@@ -2,6 +2,8 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
+import math
+from statistics import median
 import json
 import os
 from pathlib import Path
@@ -68,6 +70,9 @@ def run_case(name, archive, blender, timeout, threads=0, profile=None, metrics=N
                 for row in records:
                     if 'frame' not in row:
                         metrics.update(row)
+                timings = [metrics['build_seconds'], *(row['seconds'] for row in frames)]
+                if any(type(t) not in (int,float) or not math.isfinite(t) or t < 0 for t in timings):
+                    raise ValueError('Invalid benchmark duration')
                 metrics['frames'] = frames
                 if metrics.get('profile') != profile or 'blender' not in metrics:
                     raise ValueError('Missing or mismatched benchmark profile')
@@ -78,6 +83,18 @@ def run_case(name, archive, blender, timeout, threads=0, profile=None, metrics=N
         return True
 
 
+def timing_summary(runs, profile):
+    selected = [r for r in runs if r.get('profile') == profile]
+    def describe(values):
+        return dict(first=values[0], median=median(values),
+                    subsequent_median=median(values[1:]) if len(values)>1 else None,
+                    minimum=min(values), maximum=max(values))
+    return dict(profile=profile, count=len(selected),
+                build_seconds=describe([r['build_seconds'] for r in selected]),
+                frame_seconds={str(f['frame']):describe([r['frames'][i]['seconds'] for r in selected])
+                               for i,f in enumerate(selected[0]['frames'])})
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--zip', type=Path)
@@ -85,6 +102,7 @@ def main():
     mode.add_argument('--full', action='store_true')
     mode.add_argument('--eevee45', action='store_true', help='Require Blender 4.5 and render two frames')
     mode.add_argument('--eevee', action='store_true', help='Render on the selected Blender version')
+    cli.add_argument('--repeat',type=int,default=1,help='EEVEE rounds, rotating the first profile each round')
     cli.add_argument('--report',type=Path,help='Create a new JSON report for a successful EEVEE run')
     cli.add_argument('--profile',choices=['AUTO','CUSTOM','LIGHT','ALL'],help='Benchmark EEVEE with 16 requested samples and 13 spectators')
     cli.add_argument('--jobs', type=int, default=1)
@@ -96,6 +114,8 @@ def main():
     args = cli.parse_args()
     if args.profile and not (args.eevee45 or args.eevee):
         cli.error("--profile requires --eevee45 or --eevee")
+    if args.repeat < 1 or (args.repeat != 1 and not (args.eevee45 or args.eevee)):
+        cli.error('--repeat requires a positive EEVEE round count')
     if args.report:
         if not (args.eevee45 or args.eevee):
             cli.error('--report requires --eevee45 or --eevee')
@@ -120,23 +140,30 @@ def main():
         if args.eevee45 or args.eevee:
             profiles = ['CUSTOM','LIGHT','AUTO'] if args.profile=='ALL' else [args.profile]
             runs, results = [], []
-            for profile in profiles:
+            order = ((n, profiles[(n+i)%len(profiles)]) for n in range(args.repeat) for i in range(len(profiles)))
+            for n,profile in order:
+                print(f'Round {n+1}/{args.repeat} | {profile or "Smoke"}',flush=True)
                 metrics = {}
                 ok = run_case(cases[0], archive, args.blender, args.timeout, args.threads, profile, metrics)
                 results.append(ok)
                 if not ok:
                     break
+                metrics['round'] = n+1
                 runs.append(metrics)
+            if all(results):
+                summaries = [timing_summary(runs,p) for p in profiles]
+                for summary in summaries:
+                    print('RS_SUMMARY',json.dumps(summary),flush=True)
             if args.report and all(results):
                 report = dict(schema=1, installer=files[0].name, sha256=hashlib.sha256(data).hexdigest(),
-                              mode=cases[0], runs=runs)
+                              mode=cases[0], runs=runs, summaries=summaries, rounds=args.repeat)
                 payload = json.dumps(report, indent=2, allow_nan=False)
                 try:
                     with args.report.open('x',encoding='utf8') as stream:
                         stream.write(payload+'\n')
                 except OSError as exc:
                     cli.error(str(exc))
-            cases = profiles
+            cases = range(len(profiles)*args.repeat)
         else:
             with ThreadPoolExecutor(max_workers=args.jobs) as pool:
                 results = list(pool.map(lambda n: run_case(n, archive, args.blender, args.timeout, args.threads), cases))

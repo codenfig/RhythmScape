@@ -15,7 +15,9 @@ import run_tests as runner
 def simulate(cmd, **kwargs):
     profile = kwargs['env']['RS_BENCH_PROFILE']
     seen.append(profile)
-    records = [dict(blender='test', profile=profile),dict(frame=65),dict(frame=86),dict(mean_change=.2)]
+    t = len(seen)
+    records = [dict(blender='test', profile=profile,build_seconds=t),dict(frame=65,seconds=t),
+               dict(frame=86,seconds=2*t),dict(mean_change=.2)]
     if profile==bad:
         del records[2]
     log = ''.join('RS_RENDER '+json.dumps(row)+'\n' for row in records)
@@ -44,4 +46,17 @@ with tempfile.TemporaryDirectory() as folder:
         else:
             raise AssertionError('Accepted an existing report')
         assert report.read_bytes()==saved and len(seen)==3
-print('PASS simulated report ordering, incomplete metrics, hash and no overwrite')
+    print('PASS simulated report ordering, incomplete metrics, hash and no overwrite')
+
+    report.unlink()
+    seen = []
+    with patch.object(sys,'argv',args+['--repeat','3']), patch.object(subprocess,'run',simulate):
+        assert runner.main()==0
+    assert seen==['CUSTOM','LIGHT','AUTO','LIGHT','AUTO','CUSTOM','AUTO','CUSTOM','LIGHT']
+    data=json.loads(report.read_bytes())
+    assert [row['round'] for row in data['runs']]==[1]*3+[2]*3+[3]*3
+    custom=data['summaries'][0]
+    assert custom['frame_seconds']['65']==dict(first=1,median=6,subsequent_median=7,minimum=1,maximum=8)
+    assert custom['frame_seconds']['86']['median']==12
+    assert custom['build_seconds']['first']==1
+    print('PASS rotated order and separate frame medians')

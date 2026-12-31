@@ -1,0 +1,452 @@
+{
+  "schema": 1,
+  "installer": "RhythmScape-Full-1.1.146.zip",
+  "sha256": "b3a1747e8655f00137976eab8eee9cb500c3c1f5e6f7e612a6052dcd04b4011e",
+  "mode": "eevee",
+  "runs": [
+    {
+      "blender": "4.3.2",
+      "system": "Linux",
+      "architecture": "x86_64",
+      "graphics": "GPU information unavailable",
+      "profile": "CUSTOM",
+      "effective": "CUSTOM",
+      "samples": 16,
+      "spectators": 13,
+      "requested_samples": 16,
+      "requested_spectators": 13,
+      "threads": 3,
+      "version": [
+        1,
+        1,
+        146
+      ],
+      "build_seconds": 6.96,
+      "objects": 266,
+      "mean_change": 0.1368899433322669,
+      "frames": [
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 65,
+          "seconds": 102.479,
+          "samples": 16,
+          "width": 180,
+          "height": 320
+        },
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 86,
+          "seconds": 41.63,
+          "samples": 16,
+          "width": 180,
+          "height": 320
+        }
+      ],
+      "round": 1
+    },
+    {
+      "blender": "4.3.2",
+      "system": "Linux",
+      "architecture": "x86_64",
+      "graphics": "GPU information unavailable",
+      "profile": "LIGHT",
+      "effective": "LIGHT",
+      "samples": 4,
+      "spectators": 4,
+      "requested_samples": 16,
+      "requested_spectators": 13,
+      "threads": 3,
+      "version": [
+        1,
+        1,
+        146
+      ],
+      "build_seconds": 5.374,
+      "objects": 230,
+      "mean_change": 0.13519765484203633,
+      "frames": [
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 65,
+          "seconds": 20.016,
+          "samples": 4,
+          "width": 180,
+          "height": 320
+        },
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 86,
+          "seconds": 13.723,
+          "samples": 4,
+          "width": 180,
+          "height": 320
+        }
+      ],
+      "round": 1
+    },
+    {
+      "blender": "4.3.2",
+      "system": "Linux",
+      "architecture": "x86_64",
+      "graphics": "GPU information unavailable",
+      "profile": "AUTO",
+      "effective": "CUSTOM",
+      "samples": 16,
+      "spectators": 13,
+      "requested_samples": 16,
+      "requested_spectators": 13,
+      "threads": 3,
+      "version": [
+        1,
+        1,
+        146
+      ],
+      "build_seconds": 6.493,
+      "objects": 266,
+      "mean_change": 0.1368899433322669,
+      "frames": [
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 65,
+          "seconds": 46.295,
+          "samples": 16,
+          "width": 180,
+          "height": 320
+        },
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 86,
+          "seconds": 39.923,
+          "samples": 16,
+          "width": 180,
+          "height": 320
+        }
+      ],
+      "round": 1
+    },
+    {
+      "blender": "4.3.2",
+      "system": "Linux",
+      "architecture": "x86_64",
+      "graphics": "GPU information unavailable",
+      "profile": "LIGHT",
+      "effective": "LIGHT",
+      "samples": 4,
+      "spectators": 4,
+      "requested_samples": 16,
+      "requested_spectators": 13,
+      "threads": 3,
+      "version": [
+        1,
+        1,
+        146
+      ],
+      "build_seconds": 4.243,
+      "objects": 230,
+      "mean_change": 0.1351976321477748,
+      "frames": [
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 65,
+          "seconds": 16.113,
+          "samples": 4,
+          "width": 180,
+          "height": 320
+        },
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 86,
+          "seconds": 12.603,
+          "samples": 4,
+          "width": 180,
+          "height": 320
+        }
+      ],
+      "round": 2
+    },
+    {
+      "blender": "4.3.2",
+      "system": "Linux",
+      "architecture": "x86_64",
+      "graphics": "GPU information unavailable",
+      "profile": "AUTO",
+      "effective": "CUSTOM",
+      "samples": 16,
+      "spectators": 13,
+      "requested_samples": 16,
+      "requested_spectators": 13,
+      "threads": 3,
+      "version": [
+        1,
+        1,
+        146
+      ],
+      "build_seconds": 4.708,
+      "objects": 266,
+      "mean_change": 0.1368899433322669,
+      "frames": [
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 65,
+          "seconds": 43.149,
+          "samples": 16,
+          "width": 180,
+          "height": 320
+        },
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 86,
+          "seconds": 37.562,
+          "samples": 16,
+          "width": 180,
+          "height": 320
+        }
+      ],
+      "round": 2
+    },
+    {
+      "blender": "4.3.2",
+      "system": "Linux",
+      "architecture": "x86_64",
+      "graphics": "GPU information unavailable",
+      "profile": "CUSTOM",
+      "effective": "CUSTOM",
+      "samples": 16,
+      "spectators": 13,
+      "requested_samples": 16,
+      "requested_spectators": 13,
+      "threads": 3,
+      "version": [
+        1,
+        1,
+        146
+      ],
+      "build_seconds": 4.833,
+      "objects": 266,
+      "mean_change": 0.1368899433322669,
+      "frames": [
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 65,
+          "seconds": 46.884,
+          "samples": 16,
+          "width": 180,
+          "height": 320
+        },
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 86,
+          "seconds": 44.663,
+          "samples": 16,
+          "width": 180,
+          "height": 320
+        }
+      ],
+      "round": 2
+    },
+    {
+      "blender": "4.3.2",
+      "system": "Linux",
+      "architecture": "x86_64",
+      "graphics": "GPU information unavailable",
+      "profile": "AUTO",
+      "effective": "CUSTOM",
+      "samples": 16,
+      "spectators": 13,
+      "requested_samples": 16,
+      "requested_spectators": 13,
+      "threads": 3,
+      "version": [
+        1,
+        1,
+        146
+      ],
+      "build_seconds": 5.098,
+      "objects": 266,
+      "mean_change": 0.1368899433322669,
+      "frames": [
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 65,
+          "seconds": 53.219,
+          "samples": 16,
+          "width": 180,
+          "height": 320
+        },
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 86,
+          "seconds": 41.299,
+          "samples": 16,
+          "width": 180,
+          "height": 320
+        }
+      ],
+      "round": 3
+    },
+    {
+      "blender": "4.3.2",
+      "system": "Linux",
+      "architecture": "x86_64",
+      "graphics": "GPU information unavailable",
+      "profile": "CUSTOM",
+      "effective": "CUSTOM",
+      "samples": 16,
+      "spectators": 13,
+      "requested_samples": 16,
+      "requested_spectators": 13,
+      "threads": 3,
+      "version": [
+        1,
+        1,
+        146
+      ],
+      "build_seconds": 5.013,
+      "objects": 266,
+      "mean_change": 0.1368899433322669,
+      "frames": [
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 65,
+          "seconds": 41.997,
+          "samples": 16,
+          "width": 180,
+          "height": 320
+        },
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 86,
+          "seconds": 41.784,
+          "samples": 16,
+          "width": 180,
+          "height": 320
+        }
+      ],
+      "round": 3
+    },
+    {
+      "blender": "4.3.2",
+      "system": "Linux",
+      "architecture": "x86_64",
+      "graphics": "GPU information unavailable",
+      "profile": "LIGHT",
+      "effective": "LIGHT",
+      "samples": 4,
+      "spectators": 4,
+      "requested_samples": 16,
+      "requested_spectators": 13,
+      "threads": 3,
+      "version": [
+        1,
+        1,
+        146
+      ],
+      "build_seconds": 4.686,
+      "objects": 230,
+      "mean_change": 0.1351976321477748,
+      "frames": [
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 65,
+          "seconds": 16.491,
+          "samples": 4,
+          "width": 180,
+          "height": 320
+        },
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 86,
+          "seconds": 10.844,
+          "samples": 4,
+          "width": 180,
+          "height": 320
+        }
+      ],
+      "round": 3
+    }
+  ],
+  "summaries": [
+    {
+      "profile": "CUSTOM",
+      "count": 3,
+      "build_seconds": {
+        "first": 6.96,
+        "median": 5.013,
+        "subsequent_median": 4.923,
+        "minimum": 4.833,
+        "maximum": 6.96
+      },
+      "frame_seconds": {
+        "65": {
+          "first": 102.479,
+          "median": 46.884,
+          "subsequent_median": 44.4405,
+          "minimum": 41.997,
+          "maximum": 102.479
+        },
+        "86": {
+          "first": 41.63,
+          "median": 41.784,
+          "subsequent_median": 43.2235,
+          "minimum": 41.63,
+          "maximum": 44.663
+        }
+      }
+    },
+    {
+      "profile": "LIGHT",
+      "count": 3,
+      "build_seconds": {
+        "first": 5.374,
+        "median": 4.686,
+        "subsequent_median": 4.4645,
+        "minimum": 4.243,
+        "maximum": 5.374
+      },
+      "frame_seconds": {
+        "65": {
+          "first": 20.016,
+          "median": 16.491,
+          "subsequent_median": 16.302,
+          "minimum": 16.113,
+          "maximum": 20.016
+        },
+        "86": {
+          "first": 13.723,
+          "median": 12.603,
+          "subsequent_median": 11.7235,
+          "minimum": 10.844,
+          "maximum": 13.723
+        }
+      }
+    },
+    {
+      "profile": "AUTO",
+      "count": 3,
+      "build_seconds": {
+        "first": 6.493,
+        "median": 5.098,
+        "subsequent_median": 4.9030000000000005,
+        "minimum": 4.708,
+        "maximum": 6.493
+      },
+      "frame_seconds": {
+        "65": {
+          "first": 46.295,
+          "median": 46.295,
+          "subsequent_median": 48.184,
+          "minimum": 43.149,
+          "maximum": 53.219
+        },
+        "86": {
+          "first": 39.923,
+          "median": 39.923,
+          "subsequent_median": 39.430499999999995,
+          "minimum": 37.562,
+          "maximum": 41.299
+        }
+      }
+    }
+  ],
+  "rounds": 3
+}

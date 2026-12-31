@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.145 Commercial Beta
+# RhythmScape Studio 1.1.146 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -484,7 +484,7 @@ For an existing ZIP, use `python3 run_tests.py --full --threads 3 --timeout 900`
 Run the following from the repository root on a Mac with BLENDER set to the Blender 4.5 executable.
 
 ```sh
-python3 run_tests.py --eevee45 --profile ALL --threads 3 --timeout 900 --report mac-run-1.json
+python3 run_tests.py --eevee45 --profile ALL --repeat 3 --threads 3 --timeout 900 --report mac-run-1.json
 ```
 
-Custom, Light and Automatic run sequentially in fresh Blender processes. The JSON report records the installer SHA-256, platform, effective settings, scene build and both frame measurements. Use a new report name each time. An unsuccessful render stops the comparison and skips report creation. Repeat three times on the same machine. Compare the median time for each frame separately because the first render may compile shaders. Timings include PNG writing and exclude pixel validation. Each profile requests 16 samples and 13 spectators for the same 180 × 320 scene. Light caps both at four. Automatic selects Light on macOS x86_64 including Rosetta. Without --profile the smoke test keeps two samples and no spectators. Record the Mac model, memory and GPU manually if unavailable. These measurements do not predict full-song export time.
+Custom, Light and Automatic run sequentially in fresh Blender processes. The JSON report records the installer SHA-256, platform, effective settings, scene build and both frame measurements. Use a new report name each time. An unsuccessful render stops the comparison and skips report creation. The three rounds rotate profile order so each profile runs first once. The summaries show the first observation, median of all rounds, median after the first round (null for a single round), minimum and maximum for scene setup and each frame separately. The first observation can include shader compilation. The runner does not clear caches. Omit --repeat for a single round. Timings include PNG writing and exclude pixel validation. Each profile requests 16 samples and 13 spectators for the same 180 × 320 scene. Light caps both at four. Automatic selects Light on macOS x86_64 including Rosetta. Without --profile the smoke test keeps two samples and no spectators. Record the Mac model, memory and GPU manually if unavailable. These measurements do not predict full-song export time.
