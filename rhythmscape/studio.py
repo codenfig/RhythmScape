@@ -219,7 +219,13 @@ def validate_preview(movie, expected, audio, *, through=None, fps=30, sw=False):
             duration = len(result.stdout)/16000
     if audio:
         required = expected if through is None else through
-        if duration + 1/fps + 1024/48000 < required/fps:
+        # Allow Blender frame rounding and one AAC block, but never publish
+        # a preview with a long audio-only tail after the picture ends.
+        tolerance = 1/fps + 1024/48000
+        if duration > expected/fps + tolerance:
+            raise ValueError('Sauti inaendelea baada ya mwisho wa video. Hakiki muda wa sauti na ujaribu tena.' if sw else
+                             'Preview audio extends beyond the video. Check soundtrack timing and retry.')
+        if duration + tolerance < required/fps:
             raise ValueError('Sauti ya onyesho imekatika mapema. Jaribu tena.' if sw else
                              'Incomplete preview audio. Check the soundtrack and retry.')
     if frames != expected:

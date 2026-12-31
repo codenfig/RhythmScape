@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.136 Commercial Beta
+
+- Reject preview audio that continues beyond the picture by more than a video frame plus one 48 kHz AAC block. Explain the error in English and Swahili. Test packed audio alignment and decoded padding near the final return.
+
 ## 1.1.135 Commercial Beta
 
 - Show intro frames and concert start in English and Swahili when a transition preview overlaps the opening. Verify repeated instrumental ranges with an MP4 intro and tighten audio alignment checks to two samples at 48 kHz.

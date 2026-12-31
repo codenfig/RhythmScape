@@ -104,6 +104,13 @@ with tempfile.TemporaryDirectory() as temp:
     s.frame_set(32)
     silent=Path(temp)/'silent.mp4'
     subprocess.run(['ffmpeg','-v','error','-i',str(draft),'-an','-c:v','copy',str(silent)],check=True)
+    late=Path(temp)/'late.mp4'
+    subprocess.run(['ffmpeg','-v','error','-i',str(draft),'-c:v','copy',
+                    '-af','apad=pad_dur=0.4','-c:a','aac',str(late)],check=True)
+    for sw in (False,True):
+        try:rs.studio.validate_preview(late,60,True,sw=sw)
+        except ValueError as exc:assert ('inaendelea' if sw else 'extends beyond') in str(exc),exc
+        else:raise AssertionError('Accepted an audio-only tail')
     early=Path(temp)/'early.mp4'
     subprocess.run(['ffmpeg','-v','error','-i',str(draft),'-c:v','copy',
                     '-af','atrim=duration=0.5','-c:a','aac',str(early)],check=True)

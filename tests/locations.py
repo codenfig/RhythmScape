@@ -147,7 +147,12 @@ with tempfile.TemporaryDirectory() as folder:
         colors=''.join('RGB'[pixel.index(max(pixel))] for pixel in zip(*[iter(rgb)]*3))
         assert colors==expected,colors
         decoded=np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-i',str(movie),'-ar','48000','-ac','1','-f','f32le','-']),dtype='<f4')
-        for sample in (42000,50000):
+        assert rs.delivery.original_audio(master).packed_file.data==raw
+        expected_samples=len(expected)*1600
+        padding=len(decoded)-expected_samples
+        print('Return preview',frame,len(expected),'frames, padding',padding,flush=True)
+        assert 0<=padding<=1024,padding
+        for sample in (42000,50000,expected_samples-6400):
             origin=(frame-31)*1600+sample
             reference=signal[origin:origin+4096].astype(float)
             lag=np.argmax(np.correlate(decoded[sample-2000:sample+6096],reference,'valid'))-2000
