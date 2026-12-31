@@ -234,7 +234,7 @@ def _motion_shots(plan):
     return shots
 
 
-def camera(plan,end,energy,close,portrait=False,*,vocal=False, articulation=None):
+def camera(plan,end,energy,close,portrait=False,*,vocal=False, articulation=None, companion=True):
     travel=excursions(plan,end)
     rows=[]
     shots = _motion_shots(plan)
@@ -254,13 +254,16 @@ def camera(plan,end,energy,close,portrait=False,*,vocal=False, articulation=None
                 if portrait:
                     shot=((side*1.4,y-4.8,1.28),(side*.75,dest-4.5,1.46),
                           (.16,y,1.06),(.16,dest,1.08),27)
-            elif (portrait and theme=='Instrumental' and stop-shots[i][0]<90
+            elif (portrait and theme=='Instrumental'
                   and ((i and shots[i-1][1]=='Journey') or
                        (i+1<len(shots) and shots[i+1][1]=='Journey'))):
-                # Keep the lead and hovering companion together at the stage mark.
-                # A small lateral move avoids a rapid sweep during short breaks.
-                shot=((side*.38,-8.15,1.43),(side*.12,-7.95,1.38),
-                      (.13,-3.01,1.07),(.13,-3.01,1.09),26)
+                # Ease into a wider view instead of switching shots at frame 91.
+                widen = min(1., max(0., (last-start+1-90)/90))
+                widen = widen*widen*(3-2*widen)
+                center = .13 if companion else 0.
+                shot=((side*(.38+.48*widen),-8.15-1.4*widen,1.43+.28*widen),
+                      (side*(.12-.48*widen),-7.95-.65*widen,1.38),
+                      (center,-3.01,1.07),(center,-3.01,1.09),26)
             elif wide and (j%2==0 or theme!='Instrumental'):
                 shot=((side*4,-15,3.6),(-side*1.7,-10,2.3),(0,1,3.28),(0,1,1.52),30)
             elif close and (theme in ('Heartbreak','Love','Rain','Faith') or (not wide and j%3==1)):

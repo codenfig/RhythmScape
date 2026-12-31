@@ -71,19 +71,33 @@ for start,stop in [(1,151),(151,301),(301,451),(451,601),(601,691)]:
         margins.append(row)
     print(start,stop,np.min(margins,0),'clipped',sum(min(row)<0 for row in margins),flush=True)
     assert np.min(margins)>.05
+def break_shot(length,bird):
+    shots=[(1,'Journey','Verse'),(61,'Instrumental','Break'),(61+length,'Journey','Verse')]
+    return director.camera(dict(shots=shots),120+length,[1.]*(121+length),True,True,companion=bird)[1]
+
+for bird in (False,True):
+    short=break_shot(90,bird)
+    longer=break_shot(91,bird)
+    assert short[5][0]==(.13 if bird else 0.)
+    assert np.max(np.abs(np.array(short[3:7])-np.array(longer[3:7])))<.001
+    assert break_shot(180,bird)[3][1]<longer[3][1]<short[3][1]
+
 # Check the actual subframe transforms on both sides of a Journey sequence.
-for shape,width,height in [('WIDE',640,360),('TALL',360,640),('SQUARE',480,480)]:
+for shape,width,height,outfit,pause,bird in [
+        ('WIDE',640,360,'GALA',0,True),('TALL',360,640,'TRAIL',48,True),
+        ('TALL',360,640,'GALA',90,False),('TALL',360,640,'SPORT',91,True),
+        ('SQUARE',480,480,'SPORT',0,True)]:
     scene=bpy.data.scenes.new(shape)
     bpy.context.window.scene=scene
     scene['rs_shape']=shape
-    scene['rs_outfit']={'WIDE':'GALA','SQUARE':'SPORT','TALL':'TRAIL'}[shape]
+    scene['rs_outfit']=outfit
     cues=[(1,'Love','Verse'),(61,'Journey','Verse'),(661,'Love','Verse')]
     boundaries=(60,660)
     if shape=='TALL':
-        cues[2:2]=[(301,'Instrumental','Break'),(349,'Journey','Refrain')]
-        boundaries=(60,300,348,660)
+        cues[2:2]=[(301,'Instrumental','Break'),(301+pause,'Journey','Refrain')]
+        boundaries=(60,300,300+pause,660)
     rs.stage.build(scene,list(range(1,721,15)),720,0,False,[1.]*721,[1.]*721,[1.]*48,
-                   'STEP','FALLS',character='MIRA',companion=True,singer='LEAD',
+                   'STEP','FALLS',character='MIRA',companion=bird,singer='LEAD',
                    singing_track=(np.linspace(0,1,720),np.linspace(0,.4,720)),story=dict(shots=cues,sections=cues))
     camera=scene.camera
     if shape!='WIDE':
@@ -92,7 +106,8 @@ for shape,width,height in [('WIDE',640,360),('TALL',360,640),('SQUARE',480,480)]
     def find(name):
         return next(o for o in scene.objects if o.name.startswith(name))
     actors=[find('Pop crew • 12')]+[o for o in scene.objects if o.name.startswith('Pip •')]
-    for obj in [find('dance • 12'),find('Pip • flight'),camera,camera.data]:
+    assert len(actors)==(5 if bird else 1)
+    for obj in [find('dance • 12'),camera,camera.data]+([find('Pip • flight')] if bird else []):
         for curve in obj.animation_data.action.fcurves:
             if obj not in (camera,camera.data) and curve.data_path!='location':continue
             for cut in boundaries:
@@ -101,17 +116,19 @@ for shape,width,height in [('WIDE',640,360),('TALL',360,640),('SQUARE',480,480)]
     head=actors[0].vertex_groups['Head'].index
     ids=[v.index for v in actors[0].data.vertices if any(g.group==head for g in v.groups)]
     face_margin=1
-    for f in sorted(set(range(1,721,4)) | {60,61,210,211,360,361,510,511,660,661,720,300,301,348,349}):
+    for f in sorted(set(range(1,721,4)) | {60,61,210,211,360,361,510,511,660,661,720,300,301,300+pause,301+pause}):
         singing=f<=60 or f>=661
         scene.frame_set(f,subframe=.75)
         graph=bpy.context.evaluated_depsgraph_get()
         cam=camera.evaluated_get(graph)
         view=cam.calc_matrix_camera(graph,x=width,y=height) @ cam.matrix_world.inverted()
-        if shape=='TALL' and 301<=f<=348:
+        if shape=='TALL' and 301<=f<=300+pause:
             assert cam.data.lens==26
             lead_y=find('dance • 12').evaluated_get(graph).matrix_world.translation.y
-            bird_y=find('Pip • flight').evaluated_get(graph).matrix_world.translation.y
-            assert abs(lead_y+3.01)<.001 and abs(bird_y+3.24)<.10,(f,lead_y,bird_y)
+            assert abs(lead_y+3.01)<.001
+            if bird:
+                bird_y=find('Pip • flight').evaluated_get(graph).matrix_world.translation.y
+                assert abs(bird_y+3.24)<.10,(f,bird_y)
         for actor in (actors[:1] if singing else actors):
             obj=actor.evaluated_get(graph)
             xyz=np.empty(len(obj.data.vertices)*3,dtype=np.float32)

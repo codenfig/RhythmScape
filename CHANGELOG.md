@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.156 Commercial Beta
+
+- Center solo performers during portrait Journey breaks and widen camera moves gradually beyond three seconds. Test the 90/91-frame boundary and alternate outfits.
+
 ## 1.1.155 Commercial Beta
 
 - Keep the lead and companion together in a slower portrait shot during short instrumental breaks beside Journey scenes. Check evaluated positions and framing across both cuts.

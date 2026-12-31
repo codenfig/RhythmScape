@@ -1183,7 +1183,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       if len(shots)>2 and shots[2][0]>stop:shots[2]=(stop,*shots[2][1:])
     if story:
      shots=director.camera(story,end,energy,spotlight,portrait=s.get('rs_shape')=='TALL',
-                           vocal=singing_track is not None and singer!='OFF',articulation=singing_track)
+                           vocal=singing_track is not None and singer!='OFF',articulation=singing_track,companion=companion)
      cool={'Rain','Heartbreak'}
      if effects and any(k=='Rain' for _,k,_ in sections):
       group('Story • showers')
