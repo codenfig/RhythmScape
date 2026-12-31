@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.147 Commercial Beta
+
+- Reject inconsistent EEVEE measurements before summarizing or saving. Check actual frame samples and include resolution, cache and missing GPU caveats in reports.
+
 ## 1.1.146 Commercial Beta
 
 - Rotate profile order across repeated EEVEE rounds and summarize scene build and frame times separately. Preserve raw measurements and report first runs alongside medians.

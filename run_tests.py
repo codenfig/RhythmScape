@@ -83,6 +83,40 @@ def run_case(name, archive, blender, timeout, threads=0, profile=None, metrics=N
         return True
 
 
+def check_comparison(runs, current):
+    """Only combine measurements from matching machines and workloads."""
+    profile = current.get('profile')
+    for key in ('blender','system','architecture','graphics','threads','version',
+                'requested_samples','requested_spectators'):
+        if not current.get(key) and current.get(key) != 0:
+            raise ValueError(f'Missing benchmark field {key}')
+        if runs and current[key] != runs[0][key]:
+            raise ValueError(f'Benchmark environment changed: {key}')
+    effective = current['effective']
+    if profile == 'AUTO':
+        intel = current['system']=='Darwin' and current['architecture'].lower() in ('x86_64','amd64')
+        profile = 'LIGHT' if intel else 'CUSTOM'
+    if effective != (profile or 'SMOKE'):
+        raise ValueError('Unexpected effective profile')
+    samples,crowd = {'CUSTOM':(16,13),'LIGHT':(4,4),'SMOKE':(2,0)}[effective]
+    if (current['samples'],current['spectators']) != (samples,crowd):
+        raise ValueError('Unexpected sample or spectator count')
+    for frame in current['frames']:
+        if (frame['engine'],frame['width'],frame['height'],frame['samples']) != ('BLENDER_EEVEE_NEXT',180,320,samples):
+            raise ValueError('Unexpected frame engine, dimensions or samples')
+    for previous in runs:
+        if previous['effective']==effective and current['objects']!=previous['objects']:
+            raise ValueError('Scene object count changed for the same effective profile')
+
+
+def benchmark_notes(runs):
+    notes = ['180 x 320 diagnostic frames only. Timings include PNG writing and do not predict full-song export time.',
+             'Caches are not cleared. Initial timings may include shader compilation.']
+    if runs[0]['graphics']=='GPU information unavailable':
+        notes.append('GPU information unavailable. Hardware acceleration is unverified.')
+    return notes
+
+
 def timing_summary(runs, profile):
     selected = [r for r in runs if r.get('profile') == profile]
     def describe(values):
@@ -148,15 +182,24 @@ def main():
                 results.append(ok)
                 if not ok:
                     break
+                try:
+                    check_comparison(runs, metrics)
+                except (ValueError,KeyError,TypeError) as exc:
+                    print('FAIL comparison',exc,flush=True)
+                    results[-1] = False
+                    break
                 metrics['round'] = n+1
                 runs.append(metrics)
             if all(results):
+                notes = benchmark_notes(runs)
+                for note in notes:
+                    print('RS_NOTE',note,flush=True)
                 summaries = [timing_summary(runs,p) for p in profiles]
                 for summary in summaries:
                     print('RS_SUMMARY',json.dumps(summary),flush=True)
             if args.report and all(results):
                 report = dict(schema=1, installer=files[0].name, sha256=hashlib.sha256(data).hexdigest(),
-                              mode=cases[0], runs=runs, summaries=summaries, rounds=args.repeat)
+                              mode=cases[0], notes=notes, runs=runs, summaries=summaries, rounds=args.repeat)
                 payload = json.dumps(report, indent=2, allow_nan=False)
                 try:
                     with args.report.open('x',encoding='utf8') as stream:

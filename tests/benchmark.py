@@ -16,8 +16,16 @@ def simulate(cmd, **kwargs):
     profile = kwargs['env']['RS_BENCH_PROFILE']
     seen.append(profile)
     t = len(seen)
-    records = [dict(blender='test', profile=profile,build_seconds=t),dict(frame=65,seconds=t),
-               dict(frame=86,seconds=2*t),dict(mean_change=.2)]
+    light = profile=='LIGHT'
+    samples = 4 if light else 16
+    settings = dict(engine='BLENDER_EEVEE_NEXT',width=180,height=320,samples=samples)
+    records = [dict(blender='test',system='Linux',architecture='x86_64',graphics='GPU information unavailable',
+                    version=[1,1,147],threads=3,requested_samples=16,requested_spectators=13,
+                    effective='LIGHT' if light else 'CUSTOM',samples=samples,spectators=4 if light else 13,
+                    objects=230 if light else 266,profile=profile,build_seconds=t),
+               dict(settings,frame=65,seconds=t),dict(settings,frame=86,seconds=2*t),dict(mean_change=.2)]
+    if bad=='mixed' and t==4:
+        records[0]['threads']=2
     if profile==bad:
         del records[2]
     log = ''.join('RS_RENDER '+json.dumps(row)+'\n' for row in records)
@@ -60,3 +68,18 @@ with tempfile.TemporaryDirectory() as folder:
     assert custom['frame_seconds']['86']['median']==12
     assert custom['build_seconds']['first']==1
     print('PASS rotated order and separate frame medians')
+
+    assert 'unverified' in data['notes'][-1]
+    report.unlink()
+    seen,bad=[],'mixed'
+    with patch.object(sys,'argv',args+['--repeat','2']), patch.object(subprocess,'run',simulate):
+        assert runner.main()==1 and len(seen)==4 and not report.exists()
+    from copy import deepcopy
+    for field,value in [('graphics','other'),('objects',999),('spectators',1),('effective','LIGHT'),
+                        ('width',360),('height',640),('samples',8),('engine','CYCLES')]:
+        item=deepcopy(data['runs'][0])
+        (item['frames'][1] if field in item['frames'][1] else item)[field]=value
+        try:runner.check_comparison(data['runs'],item)
+        except ValueError:pass
+        else:raise AssertionError(field)
+    print('PASS mixed workload rejection and missing GPU warning')

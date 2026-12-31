@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "installer": "RhythmScape-Full-1.1.147.zip",
+  "sha256": "087b983bba773c8b3905066a7aea694d49d34eaeacba73ca8974465c139706be",
+  "mode": "eevee",
+  "notes": [
+    "180 x 320 diagnostic frames only. Timings include PNG writing and do not predict full-song export time.",
+    "Caches are not cleared. Initial timings may include shader compilation.",
+    "GPU information unavailable. Hardware acceleration is unverified."
+  ],
+  "runs": [
+    {
+      "blender": "4.3.2",
+      "system": "Linux",
+      "architecture": "x86_64",
+      "graphics": "GPU information unavailable",
+      "profile": "LIGHT",
+      "effective": "LIGHT",
+      "samples": 4,
+      "spectators": 4,
+      "requested_samples": 16,
+      "requested_spectators": 13,
+      "threads": 3,
+      "version": [
+        1,
+        1,
+        147
+      ],
+      "build_seconds": 5.676,
+      "objects": 230,
+      "mean_change": 0.1351976321477748,
+      "frames": [
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 65,
+          "seconds": 23.064,
+          "samples": 4,
+          "width": 180,
+          "height": 320
+        },
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 86,
+          "seconds": 17.591,
+          "samples": 4,
+          "width": 180,
+          "height": 320
+        }
+      ],
+      "round": 1
+    },
+    {
+      "blender": "4.3.2",
+      "system": "Linux",
+      "architecture": "x86_64",
+      "graphics": "GPU information unavailable",
+      "profile": "LIGHT",
+      "effective": "LIGHT",
+      "samples": 4,
+      "spectators": 4,
+      "requested_samples": 16,
+      "requested_spectators": 13,
+      "threads": 3,
+      "version": [
+        1,
+        1,
+        147
+      ],
+      "build_seconds": 5.56,
+      "objects": 230,
+      "mean_change": 0.1351976321477748,
+      "frames": [
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 65,
+          "seconds": 20.444,
+          "samples": 4,
+          "width": 180,
+          "height": 320
+        },
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 86,
+          "seconds": 16.742,
+          "samples": 4,
+          "width": 180,
+          "height": 320
+        }
+      ],
+      "round": 2
+    }
+  ],
+  "summaries": [
+    {
+      "profile": "LIGHT",
+      "count": 2,
+      "build_seconds": {
+        "first": 5.676,
+        "median": 5.618,
+        "subsequent_median": 5.56,
+        "minimum": 5.56,
+        "maximum": 5.676
+      },
+      "frame_seconds": {
+        "65": {
+          "first": 23.064,
+          "median": 21.753999999999998,
+          "subsequent_median": 20.444,
+          "minimum": 20.444,
+          "maximum": 23.064
+        },
+        "86": {
+          "first": 17.591,
+          "median": 17.1665,
+          "subsequent_median": 16.742,
+          "minimum": 16.742,
+          "maximum": 17.591
+        }
+      }
+    }
+  ],
+  "rounds": 2
+}

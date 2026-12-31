@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "installer": "RhythmScape-Full-1.1.147.zip",
+  "sha256": "087b983bba773c8b3905066a7aea694d49d34eaeacba73ca8974465c139706be",
+  "mode": "eevee",
+  "notes": [
+    "180 x 320 diagnostic frames only. Timings include PNG writing and do not predict full-song export time.",
+    "Caches are not cleared. Initial timings may include shader compilation.",
+    "GPU information unavailable. Hardware acceleration is unverified."
+  ],
+  "runs": [
+    {
+      "blender": "4.3.2",
+      "system": "Linux",
+      "architecture": "x86_64",
+      "graphics": "GPU information unavailable",
+      "effective": "SMOKE",
+      "samples": 2,
+      "spectators": 0,
+      "requested_samples": 2,
+      "requested_spectators": 0,
+      "threads": 3,
+      "version": [
+        1,
+        1,
+        147
+      ],
+      "build_seconds": 5.219,
+      "objects": 214,
+      "mean_change": 0.13571615065236445,
+      "frames": [
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 65,
+          "seconds": 98.52,
+          "samples": 2,
+          "width": 180,
+          "height": 320
+        },
+        {
+          "engine": "BLENDER_EEVEE_NEXT",
+          "frame": 86,
+          "seconds": 9.337,
+          "samples": 2,
+          "width": 180,
+          "height": 320
+        }
+      ],
+      "round": 1
+    }
+  ],
+  "summaries": [
+    {
+      "profile": null,
+      "count": 1,
+      "build_seconds": {
+        "first": 5.219,
+        "median": 5.219,
+        "subsequent_median": null,
+        "minimum": 5.219,
+        "maximum": 5.219
+      },
+      "frame_seconds": {
+        "65": {
+          "first": 98.52,
+          "median": 98.52,
+          "subsequent_median": null,
+          "minimum": 98.52,
+          "maximum": 98.52
+        },
+        "86": {
+          "first": 9.337,
+          "median": 9.337,
+          "subsequent_median": null,
+          "minimum": 9.337,
+          "maximum": 9.337
+        }
+      }
+    }
+  ],
+  "rounds": 1
+}

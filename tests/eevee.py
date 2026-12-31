@@ -33,6 +33,9 @@ if profile:
     report(profile=profile,effective=rs.studio.effective_profile(opts),samples=samples,
            spectators=crowd,requested_samples=16,requested_spectators=13,
            threads=scene.render.threads,version=rs.bl_info['version'])
+else:
+    report(effective='SMOKE',samples=samples,spectators=crowd,requested_samples=samples,
+           requested_spectators=crowd,threads=scene.render.threads,version=rs.bl_info['version'])
 started=time.monotonic()
 rs.stage.build(scene,grid,180,crowd,False,[.8]*181,[.6]*181,[.7]*len(grid),
                'STEP','FALLS',character='MIRA',singer='LEAD',singing_track=track)
@@ -63,7 +66,7 @@ for f in (65,86):
     bpy.data.images.remove(image)
     assert np.isfinite(rgb).all() and rgb.std()>.01, 'Blank or invalid frame'
     frames.append(rgb)
-    report(engine=r.engine,frame=f,seconds=round(render_seconds,3),samples=samples,width=r.resolution_x,height=r.resolution_y)
+    report(engine=r.engine,frame=f,seconds=round(render_seconds,3),samples=scene.eevee.taa_render_samples,width=r.resolution_x,height=r.resolution_y)
 delta=float(np.mean(np.abs(frames[0]-frames[1])))
 assert delta>.001, 'Frames unexpectedly similar'
 report(mean_change=delta)

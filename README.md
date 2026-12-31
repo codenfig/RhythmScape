@@ -1,6 +1,6 @@
-# RhythmScape Studio 1.1.146 Commercial Beta
+# RhythmScape Studio 1.1.147 Commercial Beta
 
-[Download RhythmScape Full 1.1.146 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.146.zip)
+[Download RhythmScape Full 1.1.147 for Blender](https://github.com/codenfig/RhythmScape/raw/main/RhythmScape-Full-1.1.147.zip)
 
 See [release checks](CHECKPOINT.md) and [changes](CHANGELOG.md).
 
@@ -481,3 +481,5 @@ python3 run_tests.py --eevee45 --profile ALL --repeat 3 --threads 3 --timeout 90
 ```
 
 Custom, Light and Automatic run sequentially in fresh Blender processes. The JSON report records the installer SHA-256, platform, effective settings, scene build and both frame measurements. Use a new report name each time. An unsuccessful render stops the comparison and skips report creation. The three rounds rotate profile order so each profile runs first once. The summaries show the first observation, median of all rounds, median after the first round (null for a single round), minimum and maximum for scene setup and each frame separately. The first observation can include shader compilation. The runner does not clear caches. Omit --repeat for a single round. Timings include PNG writing and exclude pixel validation. Each profile requests 16 samples and 13 spectators for the same 180 × 320 scene. Light caps both at four. Automatic selects Light on macOS x86_64 including Rosetta. Without --profile the smoke test keeps two samples and no spectators. Record the Mac model, memory and GPU manually if unavailable. These measurements do not predict full-song export time.
+
+The runner stops before writing a comparison if the reported platform, graphics, Blender version, thread count or requested workload changes. It checks both frames against the profile and compares scene object counts within each effective profile. Read the JSON notes for resolution and GPU limitations.
