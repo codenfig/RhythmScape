@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.149 Commercial Beta
+
+- Check setup report destinations before diagnostics and clean up incomplete reports after write errors. Added bilingual guidance for missing drives, permissions and disk space.
+
 ## 1.1.148 Commercial Beta
 
 - Save local English or Swahili JSON setup reports without media paths, raw driver strings or exception details. Existing report files are preserved.

@@ -1,5 +1,6 @@
 """Run in Blender background mode from the repository root."""
-from unittest.mock import patch
+from unittest.mock import patch, Mock
+import errno
 import bpy, tempfile, sys, subprocess, json
 from pathlib import Path
 sys.path.insert(0,str(Path.cwd()))
@@ -40,6 +41,24 @@ with tempfile.TemporaryDirectory() as folder:
             assert 'private' not in json.dumps(rs.studio.setup_report(opts))
             assert bpy.ops.rhythmscape.export_setup(filepath=str(target))=={'CANCELLED'}
         assert target.read_bytes()==saved
+        op=Mock()
+        selector=Mock()
+        assert rs.studio.ExportSetup.invoke(op,selector,None)=={'RUNNING_MODAL'}
+        selector.window_manager.fileselect_add.assert_called_once_with(op)
+        with patch.object(rs.studio,'setup_report',return_value={}) as probe:
+            for op.filepath in ('', ' ', folder, str(path/'offline'/'test'), str(target)):
+                assert rs.studio.ExportSetup.execute(op,bpy.context)=={'CANCELLED'}
+            probe.assert_not_called()
+            op.filepath=str(Path(folder)/'retry.json')
+            for code,en,sw in ((errno.EIO,'Reconnect','Unganisha'),(errno.EACCES,'writable','ruhusa'),
+                               (errno.ENOSPC,'Free disk','Ongeza')):
+                with patch.object(rs.studio.os,'fsync',side_effect=OSError(code,'private')):
+                    assert rs.studio.ExportSetup.execute(op,bpy.context)=={'CANCELLED'}
+                message=op.report.call_args.args[1]
+                assert (sw if lang=='SW' else en) in message and 'private' not in message
+                assert not Path(op.filepath).exists()
+            assert rs.studio.ExportSetup.execute(op,bpy.context)=={'FINISHED'}
+            Path(op.filepath).unlink()
     opts.ui_language='EN'
     opts.result=''
     public=rs.studio.setup_report(opts)

@@ -1,4 +1,5 @@
 """Diagnostics and isolated draft renders for generated master scenes."""
+import errno
 import os
 from pathlib import Path
 import stat
@@ -158,21 +159,45 @@ class ExportSetup(progress.RequiresIdle, bpy.types.Operator):
         import json
         opts=ctx.window_manager.rhythmscape
         sw=opts.ui_language=='SW'
-        if progress.wait_message(sw) or not self.filepath:
+        if progress.wait_message(sw) or not self.filepath.strip():
             return {'CANCELLED'}
-        path=Path(bpy.path.abspath(self.filepath))
-        if path.suffix.lower()!='.json':
-            path=Path(str(path)+'.json')
+        created=None
         try:
+            raw=bpy.path.abspath(self.filepath)
+            path=Path(raw)
+            if not os.path.basename(raw).strip() or path.is_dir():
+                raise IsADirectoryError()
+            if path.suffix.lower()!='.json':
+                path=Path(str(path)+'.json')
+            if not stat.S_ISDIR(path.parent.stat().st_mode):
+                raise NotADirectoryError()
+            if path.exists():
+                raise FileExistsError()
             payload=json.dumps(setup_report(opts),indent=2,ensure_ascii=False)
             with path.open('x',encoding='utf8') as stream:
+                created=os.fstat(stream.fileno())
                 stream.write(payload+'\n')
-        except FileExistsError:
-            self.report({'WARNING'},'Chagua jina jipya la ripoti.' if sw else 'Choose a new report filename.')
-            return {'CANCELLED'}
-        except (OSError,ValueError):
-            self.report({'WARNING'},'Imeshindikana kuhifadhi ripoti. Kagua ruhusa na nafasi ya diski.' if sw else
-                        'Could not save report. Check folder permissions and disk space.')
+                stream.flush()
+                os.fsync(stream.fileno())
+        except (OSError,ValueError) as exc:
+            if created is not None:
+                try:
+                    if os.path.samestat(created,path.lstat()):
+                        path.unlink()
+                except OSError:
+                    pass  # The drive may have disconnected during the write.
+            code=getattr(exc,'errno',None)
+            if isinstance(exc,(FileExistsError,IsADirectoryError)):
+                message='Chagua jina jipya la ripoti.' if sw else 'Choose a new report filename.'
+            elif isinstance(exc,(FileNotFoundError,NotADirectoryError)) or code in (errno.ENODEV,errno.EIO,errno.ENXIO):
+                message='Unganisha diski au chagua folda iliyopo.' if sw else 'Reconnect the drive or choose an existing folder.'
+            elif isinstance(exc,PermissionError) or code==errno.EROFS:
+                message='Chagua folda yenye ruhusa ya kuandika.' if sw else 'Choose a writable folder for the report.'
+            elif code in (errno.ENOSPC,getattr(errno,'EDQUOT',-1)):
+                message='Ongeza nafasi kwenye diski au chagua diski nyingine.' if sw else 'Free disk space or choose another drive.'
+            else:
+                message='Imeshindikana kuhifadhi ripoti. Jaribu folda nyingine.' if sw else 'Could not save report. Try another folder.'
+            self.report({'WARNING'},message)
             return {'CANCELLED'}
         self.report({'INFO'},'Ripoti imehifadhiwa kwenye kompyuta yako.' if sw else 'Setup report saved locally.')
         return {'FINISHED'}

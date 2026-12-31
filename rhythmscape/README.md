@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.148 Commercial Beta
+# RhythmScape Studio 1.1.149 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -497,3 +497,9 @@ The runner stops before writing a comparison if the reported platform, graphics,
 Open the render settings in the RhythmScape sidebar and choose **Save setup report**. Pick a new JSON filename. The local report includes software versions, system architecture, logical CPU count, render profile, graphics backend when available and dependency checks. It excludes filenames, paths, raw driver strings, media and output folder details. Review the file before sharing. Use **Check setup** separately to test the output folder.
 
 Fungua mipangilio ya uundaji wa video na uchague **Hifadhi ripoti ya mfumo**. Tumia jina jipya la faili la JSON. Ripoti inabaki kwenye kompyuta yako bila majina ya faili, njia za folda au maudhui ya wimbo. Isome kabla ya kuishiriki.
+
+### Saving setup reports / Kuhifadhi ripoti za usanidi
+
+Choose a new JSON filename in an existing writable folder. If a drive disconnects, reconnect it and retry. If a partial file remains, choose a new name.
+
+Chagua jina jipya la faili la JSON katika folda yenye ruhusa ya kuandika. Diski ikikatika, iunganishe tena kisha ujaribu tena. Faili lisilokamilika likibaki, chagua jina jipya.

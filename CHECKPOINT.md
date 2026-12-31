@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.149 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Tested selector invocation, blank paths, missing folders and simulated storage faults with retry in both languages. Next verify preview cancellation and cleanup during output drive loss. Physical external drives, live selector cancellation, Intel Mac, Blender 4.5 EEVEE, bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.148 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Local JSON setup export tested in English and Swahili with simulated private paths, FFmpeg failures and existing destinations. Next test file selector cancellation, offline report storage and permission errors. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.147 • Linux Blender 4.3.2 passed 25/25, rollback, smoke and two Light EEVEE runs. Six frames. GPU information unavailable. Mixed workload simulations rejected. Next prioritize real-world setup by adding a bilingual preflight export for machine diagnostics without personal paths. Physical external drives, Intel Mac, Blender 4.5 EEVEE, live bilingual UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
