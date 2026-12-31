@@ -182,15 +182,51 @@ def native_audio_duration(movie, sw=False):
             bpy.data.sounds.remove(sound)
 
 
+def _complete_preview_boxes(movie):
+    """Walk top-level MP4 boxes without reading the media payload."""
+    with open(movie, 'rb') as stream:
+        end = stream.seek(0, os.SEEK_END)
+        offset = 0
+        found = set()
+        while offset < end:
+            stream.seek(offset)
+            header = stream.read(8)
+            if len(header) != 8:
+                return False
+            size = int.from_bytes(header[:4], 'big')
+            minimum = 8
+            if size == 1:
+                extended = stream.read(8)
+                if len(extended) != 8:
+                    return False
+                size = int.from_bytes(extended, 'big')
+                minimum = 16
+            elif size == 0:
+                size = end - offset
+            if not minimum <= size <= end - offset:
+                return False
+            if size > minimum and header[4:] in (b'moov', b'mdat'):
+                found.add(header[4:])
+            offset += size
+        return len(found) == 2
+
+
 def validate_preview(movie, expected, audio, *, through=None, fps=30, sw=False):
     """Check the private draft before exposing a numbered file to the user."""
+    if not _complete_preview_boxes(movie):
+        raise ValueError('Faili ya MP4 ya hakiki haijakamilika. Kagua nafasi ya diski na ujaribu tena.' if sw else
+                         'Incomplete preview MP4. Check disk space and retry.')
     native = False
     try:
         exe = ffmpeg()
     except ValueError:
         native = True
         # A packed project can still render using Blender alone.
-        clip = bpy.data.movieclips.load(str(movie), check_existing=False)
+        try:
+            clip = bpy.data.movieclips.load(str(movie), check_existing=False)
+        except (RuntimeError, OSError) as exc:
+            raise ValueError('Blender imeshindwa kusoma video ya hakiki.' if sw else
+                             'Blender could not decode preview video.') from exc
         try:
             frames = clip.frame_duration
         finally:

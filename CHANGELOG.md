@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.138 Commercial Beta
+
+- Reject truncated MP4 boxes before preview decoding or native duration checks. Test normal and fast-start one-frame files, one-byte truncation and bilingual timeout errors.
+
 ## 1.1.137 Commercial Beta
 
 - Allow for 44.1 kHz AAC padding and native metadata rounding during preview validation. Localize decode, timeout and incomplete-frame messages in Swahili. Test delayed audio and excessive tails with both validators.

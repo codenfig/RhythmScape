@@ -101,6 +101,24 @@ with tempfile.TemporaryDirectory() as temp:
     s.frame_set(100)
     short=rs.studio.preview(s)
     rs.studio.validate_preview(short,1,True)
+    fast=Path(temp)/'fast.mp4'
+    subprocess.run(['ffmpeg','-v','error','-i',str(short),'-c','copy','-movflags','+faststart',str(fast)],check=True)
+    cut=Path(temp)/'truncated.mp4'
+    exe=rs.studio.ffmpeg()
+    for sw in (False,True):
+        with patch.object(rs.studio,'ffmpeg',return_value=exe), patch.object(
+                rs.studio.subprocess,'run',side_effect=subprocess.TimeoutExpired('ffmpeg',30)):
+            try:rs.studio.validate_preview(short,1,True,sw=sw)
+            except ValueError as exc:assert ('umeisha' if sw else 'timed out') in str(exc)
+            else:raise AssertionError('Timeout ignored')
+        for source in (short,fast):
+            cut.write_bytes(source.read_bytes()[:-1])
+            for native in (False,True):
+                with patch.object(rs.studio,'ffmpeg',return_value=exe,side_effect=ValueError('missing') if native else None):
+                    assert rs.studio.validate_preview(source,1,True,sw=sw)==native
+                    try:rs.studio.validate_preview(cut,1,True,sw=sw)
+                    except ValueError as exc:assert ('haijakamilika' if sw else 'Incomplete') in str(exc)
+                    else:raise AssertionError('Accepted truncated MP4')
     s.frame_set(32)
     silent=Path(temp)/'silent.mp4'
     subprocess.run(['ffmpeg','-v','error','-i',str(draft),'-an','-c:v','copy',str(silent)],check=True)
