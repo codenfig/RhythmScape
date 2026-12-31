@@ -196,3 +196,19 @@ with tempfile.TemporaryDirectory() as folder:
     path.write_text(json.dumps(dict(mouthCues=[dict(start=0,end=4.15,value='D')])))
     assert np.array_equal(np.flatnonzero(cues(None,path,130,0)[0]),np.arange(124))
     print('PASS single-frame Rhubarb closures, gaps, trim equivalence and half-frame timing')
+
+with tempfile.TemporaryDirectory() as folder:
+    guide=Path(folder)/'trail.lrc'
+    guide.write_text('[00:00.00][00:04.00]Adventure msituni together walk<00:02.40>\n',encoding='utf8')
+    for sw in (False,True):
+        story=director.plan(director.timed(guide,sw),0,192,list(range(1,193,15)),[],sw)
+        jaw,lips=singing.timed(guide,192,sw)
+        assert story['shots']==story['sections']==[
+            (1,'Journey','Refrain'),(73,'Instrumental','Break'),(121,'Journey','Refrain')],story
+        travel=director.excursions(story,192)
+        assert set(travel)==set(range(1,73))|set(range(121,193))
+        assert travel[1]==travel[121] and travel[72]==travel[192]
+        assert jaw[1]==jaw[121]==1 and not jaw[73:121].any() and not lips[73:121].any()
+        camera=director.camera(story,192,[.8]*193,True,True)
+        assert [(r[0],r[1]) for r in camera]==[(1,72),(73,120),(121,192)]
+print('PASS bilingual refrain, adventure restart, camera cuts and closed mouth during break')

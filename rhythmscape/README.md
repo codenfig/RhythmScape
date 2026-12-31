@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.153 Commercial Beta
+# RhythmScape Studio 1.1.154 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -523,3 +523,7 @@ Baada ya kuunganisha diski tena, fungua folda ya hakiki au nakili njia tena. Rhy
 Story uses the last recognized theme across phrases separated by “but now”, “and now”, “lakini sasa”, “ila sasa” or “na sasa”. For example, “rain and thunder but now we walk” selects Journey. The whole line keeps its timestamp. Use separate timed lines for a mid-line switch or set a manual cut.
 
 Katika Story, “mvua na radi lakini sasa safarini” huchagua mada ya safari. Mstari mzima hutumia muda wake wa kuanza. Ili kubadili mandhari katikati ya mstari, gawanya mstari na uweke muda wa kila sehemu au uchague fremu ya kubadilisha mandhari mwenyewe.
+
+Journey shots follow timed instrumental breaks of at least 45 frames at 30 fps. Mark the end of a sung line with an enhanced LRC timestamp to distinguish silence from a sustained word.
+
+Katika mandhari ya safari, weka muda wa mwisho wa mstari katika LRC ili kutofautisha neno linalovutwa na pumziko la angalau sekunde 1.5.

@@ -200,7 +200,19 @@ def plan(rows,offset,end,grid,energy,sw=False):
     sections[0]=(1,*sections[0][1:])
     # Keep action timing exact. Snap camera cuts only when a beat is nearby.
     shots=[]
-    for f,k,label in sections:
+    for index,(f,k,label) in enumerate(sections):
+        # Travel, ensemble visibility and camera all consume the same shots.
+        # Keep both sides of a trail break even when shorter than a camera hold.
+        if index:
+            previous_theme=sections[index-1][1]
+            trail_break = (k=='Instrumental' and
+                           (previous_theme=='Journey' or shots[-1][1]=='Journey' or
+                            (index+1<len(sections) and sections[index+1][1]=='Journey')))
+            trail_return = previous_theme=='Instrumental' and (
+                k=='Journey' or (index>=2 and sections[index-2][1]=='Journey'))
+            if trail_break or trail_return:
+                shots.append((f,k,label))
+                continue
         cut=min(grid,key=lambda x:abs(x-f)) if grid else f
         if abs(cut-f)>6:cut=f
         if shots and (cut-shots[-1][0]<55 or end-cut<30):continue

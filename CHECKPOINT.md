@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.154 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Bilingual enhanced LRC refrain tested for Journey, camera and mouth timing around a 48-frame break. Next evaluate rig and companion transforms on both sides of short breaks and check portrait framing. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.153 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. English and Swahili time shifts selected Journey at frame 64 with beat cut 61 and manual cut 71. Next test matching adventure gestures and mouth timing through a bilingual refrain with an instrumental break. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.152 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Tested offline copy, replacement warnings and restoration of rendered previews in both languages with a simulated folder launcher. Next test semantic scene direction across English and Swahili lyric changes with manual overrides. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.

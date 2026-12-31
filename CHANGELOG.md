@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.154 Commercial Beta
+
+- Align Journey exits and returns with instrumental breaks so short pauses survive camera hold filtering. Test bilingual refrain timing against mouth and travel tracks.
+
 ## 1.1.153 Commercial Beta
 
 - Prefer the latest recognized theme after explicit English and Swahili time shifts within a lyric line. Preserve line timing, beat alignment and manual location cuts.
