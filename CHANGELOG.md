@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.176 Commercial Beta
+
+- Blend short Hope cues between sway and clap poses in both directions. Match quiet Unity refrains to clap timing. Check 421 consecutive portrait samples including four clap beats.
+
 ## 1.1.175 Commercial Beta
 
 - Blend wrist rotation and hand positions between Unity verse claps and Hope. Check portrait framing, lift and both clap beats around a 16-frame Hope cue.

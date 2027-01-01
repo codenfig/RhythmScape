@@ -70,7 +70,8 @@ for reverse,cue in ((True,'Portrait'),(True,'Mixed'),(False,'Love'),(True,'Journ
         s['rs_shape']='TALL'
         s.render.resolution_x,s.render.resolution_y=360,640
         shots=[(1,'Rain','Verse'),(27,'Hope','Verse'),(80,'Rain','Verse'),
-               (105,'Unity','Verse'),(135,'Hope','Verse'),(151,'Unity','Verse')]
+               (89,'Hope','Verse'),(105,'Unity','Verse'),(135,'Hope','Verse'),(151,'Unity','Verse'),
+               (169,'Hope','Verse'),(185,'Rain','Verse'),(204,'Hope','Verse'),(220,'Unity','Refrain')]
         story=dict(shots=shots,sections=shots)
         bounds=[]
     s['rs_rigify']=reverse
@@ -80,7 +81,9 @@ for reverse,cue in ((True,'Portrait'),(True,'Mixed'),(False,'Love'),(True,'Journ
     grid=[1,20,41,59,79,101,121,140,151,161,173,182,193,203,215,225]
     if reverse:
         grid=[1,11,23,32,43,53,65,75,86,105,126,144,164,186,206,225]
-    rs.stage.build(s,grid,240,0,False,[.8]*241,[.2]*241,levels,'AUTO','STAG',character='FINN',story=story)
+    energy=[.8]*241
+    if cue=="Portrait":energy[220:]=[.6]*21
+    rs.stage.build(s,grid,240,0,False,energy,[.2]*241,levels,'AUTO','STAG',character='FINN',story=story)
     assert s['routine']==expected,s['routine']
     lead=next(o for o in s.objects if o.get('outfit')=='TRAIL')
     rig=next(m.object for m in lead.modifiers if m.type=='ARMATURE')
@@ -111,7 +114,7 @@ for reverse,cue in ((True,'Portrait'),(True,'Mixed'),(False,'Love'),(True,'Journ
     if cue=='Mixed':
         ticks=range(60,461)
     if cue=='Portrait':
-        ticks=[*range(40,177),*range(238,333)]
+        ticks=range(40,461)
         lifts=[]
     for tick in ticks:
         s.frame_set(tick//2,subframe=(tick%2)*.5)
@@ -120,8 +123,8 @@ for reverse,cue in ((True,'Portrait'),(True,'Mixed'),(False,'Love'),(True,'Journ
         left,right=[make(mesh) for make in palms]
         body=torso(mesh)
         assert not (left.overlap(body) or right.overlap(body)),tick
-        if cue=='Portrait' and tick in (252,328):
-            # Unity palms meet on beats 126 and 164 without passing through.
+        if cue=='Portrait' and tick in (210,252,328,450):
+            # Unity palms meet on the sampled beats without passing through.
             gap=min(mesh.vertices[i].co.x for i in cuffs[1][2])-max(mesh.vertices[i].co.x for i in cuffs[0][2])
             assert abs(gap)<.001,(tick,gap)
         else:
@@ -147,13 +150,15 @@ for reverse,cue in ((True,'Portrait'),(True,'Mixed'),(False,'Love'),(True,'Journ
             lifts.append(bones['Hand1'].head.z-bones['Chest'].head.z)
         for name in names:
             q=rig.evaluated_get(graph).pose.bones[name].matrix.to_quaternion()
-            if name in previous and not (cue=='Portrait' and tick==238):
+            if name in previous:
                 angles.append((degrees(2*acos(min(1,abs(previous[name].dot(q))))),tick,name))
             previous[name]=q
     if cue=='Portrait':
         print('portrait',max(bounds),max(angles),min(gaps),flush=True)
-        assert lifts[48]>.78 and max(a for a,t,_ in angles if t>=238)>5
-        assert max(bounds)<.95 and max(a for a,t,_ in angles if t<238)<1
+        assert lifts[48]>.78
+        for start,stop in ((89,105),(135,151),(169,185),(204,220)):
+            assert max(a for a,t,_ in angles if start*2<t<=stop*2)>5
+        assert max(bounds)<.95 and max(a for a,t,_ in angles if t<178)<1
         assert max(offsets)>.48 and offsets[0]<.38 and offsets[136]<.38
     elif cue=='Mixed':
         # Frames 45, 90, 130 and 170 sample brief Love, Heartbreak, Hope and Love.

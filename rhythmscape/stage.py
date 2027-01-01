@@ -5,6 +5,7 @@ from mathutils import Vector as V, Matrix
 
 def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style="AUTO",world="CLASSIC",spotlight=True,circle=False,singer="OFF",singing_track=None,character="CLASSIC",companion=False,vfx_mode="FESTIVAL",glow=1,story=None):
     from . import dynamics, stride
+    energy=energy or [.8]*(end+1)
     gestures=('Love','Journey','Heartbreak','Hope')
     def gesture_pose(theme,h,t):
      if theme=='Love':return V((h*.085,-.26,.325+.018*cos(t*2)))
@@ -38,7 +39,10 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         spans[i]=(cuts[first],stop)
         if sections[i][1]=='Hope':
          for neighbor,edge in ((first-1,cuts[first]),(last,stop)):
-          if 0<=neighbor<len(sections) and sections[neighbor][1]=='Unity' and sections[neighbor][2]!='Refrain':
+          if not 0<=neighbor<len(sections) or sections[neighbor][1]!='Unity':continue
+          # Match the first or last Unity frame, including quiet refrains.
+          sample=max(1,min(end,edge-1 if neighbor<first else edge))
+          if sections[neighbor][2]!='Refrain' or energy[sample]<=.65:
            clap_edges.add(edge)
            hope_frames.update(range(max(1,edge-12),min(end+1,edge+13)))
          if i==first:hope_frames.update(range(max(1,cuts[i]),min(end+1,cuts[i]+13)))
@@ -65,7 +69,6 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
     s["circle"]=circle
     animals=world in ("STAG","CRATER","SAVANNA")
     scenic=world!="CLASSIC"
-    energy=energy or [.8]*(end+1)
     low=low or [.7]*(end+1)
     accents=accents or [.8]*len(grid)
     strength=dict(zip(grid,accents))
@@ -975,7 +978,23 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
           begin,stop=spans.get(ix,(start,end+8))
           blend=max(0.,min(1.,(f-begin)/7,(stop-f)/7))
           edge=begin if f-begin<=stop-f else stop
-          if cue=='Hope' and edge in clap_edges and abs(f-edge)<=12:
+          if cue=='Hope' and f in hope_frames and (begin in clap_edges)!=(stop in clap_edges):
+           # Independent ramps keep the wrist continuous when the nearest
+           # edge switches from a clap to a sway or vice versa.
+           entering=begin in clap_edges
+           clap_time,sway_time=(f-begin,stop-f) if entering else (stop-f,f-begin)
+           clap=1-stride.smooth(min(1.,clap_time/10))
+           relaxed=1-stride.smooth(min(1.,sway_time/12))
+           total=clap+relaxed
+           pose_power=min(1.,drive*1.18)
+           offset,rotation=clap_pose(h,t,pose_power,phase)
+           sway=pose_power*.68
+           rest=V((h*(.29+.07*sway),-.14+.05*h*sin(turn),-.12+.22*sway+.09*sway*cos(turn)))
+           rest.y-=.95*relaxed*(1-relaxed)
+           hand=hips+(offset*clap+rest*relaxed)/total if total else hips
+           palm=rotation.slerp(Matrix.Identity(3).to_quaternion(),1-clap/max(1.,total))
+           blend=max(0.,1-total)
+          elif cue=='Hope' and edge in clap_edges and abs(f-edge)<=12:
            blend=stride.smooth(min(1.,abs(f-edge)/10))
            offset,rotation=clap_pose(h,t,min(1,drive*1.18),phase)
            hand=hips+offset
