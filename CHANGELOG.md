@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.169 Commercial Beta
+
+- Ease wrist rotation once from the target pose during Wave and Shuffle changes. Check both directions, including articulated fingers and cuff clearance during the return to Wave.
+
 ## 1.1.168 Commercial Beta
 
 - Ease arm movement over a beat on either side of Wave and Shuffle changes. Test palm rotation and mesh clearance at variable tempo.

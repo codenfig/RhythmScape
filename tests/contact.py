@@ -47,33 +47,67 @@ print("PASS",style,"Rigify",s["rs_rigify"])
 
 # Inspect both palms through a tempo change at the phrase boundary.
 from math import acos, degrees
-s=bpy.data.scenes.new('Transition')
-bpy.context.window.scene=s
-s['rs_outfit']='TRAIL'
-s['rs_wind']=1.5
-s['rs_dynamics']=1.35
-grid=[1,20,41,59,79,101,121,140,151,161,173,182,193,203,215,225]
-rs.stage.build(s,grid,240,0,False,[.8]*241,[.2]*241,[.1]*8+[.75]*8,'AUTO','STAG',character='FINN')
-assert s['routine']=='WAVE / SHUFFLE',s['routine']
-lead=next(o for o in s.objects if o.get('outfit')=='TRAIL')
-rig=next(m.object for m in lead.modifiers if m.type=='ARMATURE')
-names=['Hand-1','Hand1']
-palms=[surface([name]) for name in names]
-torso=surface(['Chest','Fabric'])
-previous={}
-angles=[]
-for tick in range(278,329):
-    s.frame_set(tick//2,subframe=(tick%2)*.5)
-    graph=bpy.context.evaluated_depsgraph_get()
-    mesh=lead.evaluated_get(graph).data
-    left,right=[make(mesh) for make in palms]
-    body=torso(mesh)
-    assert not (left.overlap(right) or left.overlap(body) or right.overlap(body)),tick
-    for name in names:
-        q=rig.evaluated_get(graph).pose.bones[name].matrix.to_quaternion()
-        if name in previous:
-            angles.append((degrees(2*acos(min(1,abs(previous[name].dot(q))))),tick,name))
-        previous[name]=q
-print('Peak half-frame palm rotation',max(angles))
-assert max(angles)[0]<12,max(angles)
+import addon_utils
+addon_utils.enable('rigify',default_set=True)
+for reverse in (False,True):
+    levels=[.1]*8+[.75]*8
+    expected='WAVE / SHUFFLE'
+    if reverse:
+        levels.reverse()
+        expected='SHUFFLE / WAVE'
+    s=bpy.data.scenes.new('Transition')
+    bpy.context.window.scene=s
+    s['rs_rigify']=reverse
+    s['rs_outfit']='TRAIL'
+    s['rs_wind']=1.5
+    s['rs_dynamics']=1.35
+    grid=[1,20,41,59,79,101,121,140,151,161,173,182,193,203,215,225]
+    if reverse:
+        grid=[1,11,23,32,43,53,65,75,86,105,126,144,164,186,206,225]
+    rs.stage.build(s,grid,240,0,False,[.8]*241,[.2]*241,levels,'AUTO','STAG',character='FINN')
+    assert s['routine']==expected,s['routine']
+    lead=next(o for o in s.objects if o.get('outfit')=='TRAIL')
+    rig=next(m.object for m in lead.modifiers if m.type=='ARMATURE')
+    names=['Hand-1','Hand1']
+    from mathutils import Vector
+    palms=[]
+    cuffs=[]
+    for side in ('-1','1'):
+        groups=['Hand'+side]
+        if reverse:
+            groups+=['Thumb'+side]+['Finger%d.%s'%(i,side) for i in range(4)]
+        palms.append(surface(groups))
+        def members(labels):
+            ids={lead.vertex_groups[n].index for n in labels}
+            return [v.index for v in lead.data.vertices if any(g.group in ids for g in v.groups)]
+        arm=members(['Forearm'+side])
+        def ring(y):
+            return [i for i in arm if abs(lead.data.vertices[i].co.y-y)<1e-5]
+        cuffs.append((ring(0),ring(rs.dynamics.TRAIL_TRIM_END),members(groups)))
+    gaps=[]
+    torso=surface(['Chest','Fabric'])
+    previous={}
+    angles=[]
+    for tick in range(148,199) if reverse else range(278,329):
+        s.frame_set(tick//2,subframe=(tick%2)*.5)
+        graph=bpy.context.evaluated_depsgraph_get()
+        mesh=lead.evaluated_get(graph).data
+        left,right=[make(mesh) for make in palms]
+        body=torso(mesh)
+        assert not (left.overlap(right) or left.overlap(body) or right.overlap(body)),tick
+        def center(ids):
+            return sum((mesh.vertices[i].co for i in ids),Vector())/len(ids)
+        for elbow,rim,hand in cuffs:
+            origin=center(rim)
+            axis=(origin-center(elbow)).normalized()
+            gaps.append(min((mesh.vertices[i].co-origin).dot(axis) for i in hand))
+        for name in names:
+            q=rig.evaluated_get(graph).pose.bones[name].matrix.to_quaternion()
+            if name in previous:
+                angles.append((degrees(2*acos(min(1,abs(previous[name].dot(q))))),tick,name))
+            previous[name]=q
+    print(expected,'minimum clearance',min(gaps))
+    assert min(gaps)>.005
+    print('Peak half-frame palm rotation',max(angles))
+    assert max(angles)[0]<8,max(angles)
 rs.unregister()

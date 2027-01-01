@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.169 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Trail Wave to Shuffle peak 5.64 degrees per half frame, reverse with Rigify 3.32 degrees. Minimum cuff clearance 10.55 and 11.19 mm respectively in 51 samples per transition. Next test lyric-driven hand targets through these changes with Love and Journey cues, checking torso clearance and gesture continuity. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.168 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Variable-tempo Wave to Shuffle in Trail, 51 half-frame samples, peak palm rotation fell from 20.0 to 10.7 degrees with no hand-to-hand or hand-to-torso intersections. Next test reverse Shuffle to Wave with Rigify and cuff clearance. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.167 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Trail maximum wind and dynamics, 95 samples per hand in Wave and Shuffle with Rigify on and off. Shuffle cuff plane crossings dropped from 17 left and 12 right to zero in both modes. Next check palm orientation and hand mesh intersections across Wave to Shuffle changes with variable beat spacing. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.

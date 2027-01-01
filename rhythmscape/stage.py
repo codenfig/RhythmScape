@@ -930,6 +930,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         wave_change={adjacent,move}=={'WAVE','SHUFFLE'}
         distance=min(boundary,8-boundary)
         amount=stride.smooth(distance) if wave_change else min(1,distance/.48)
+        target_height=hand.z-shoulder.z
         if amount<1 and adjacent!=move:
          hand=(hips+V((h*.355,-.23,.26))).lerp(hand,amount)
        if trek:
@@ -939,7 +940,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        if not music and not trek and move=='WAVE' and raised:
         lift=stride.smooth((hand.z-shoulder.z)/.35)
         if wave_change and distance<1:
-         lift*=amount
+         lift=stride.smooth(target_height/.35)*amount
         palm=(Matrix.Rotation(.26*h*lift*sin(2*t+.23*idx),3,'Y')@
               Matrix.Rotation(-1.32*lift,3,'X')).to_quaternion()
        link('Arm'+str(h),shoulder,elbow,.326);link('Forearm'+str(h),elbow,hand,.326);pose('Hand'+str(h),hand,palm)
