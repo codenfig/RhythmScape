@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.177 Commercial Beta
+
+- Smooth Unity refrain hand changes across the energy threshold. Blend short Hope lifts with the surrounding bounce. Check 191 portrait samples including a quiet clap and an eight-frame Hope cue.
+
 ## 1.1.176 Commercial Beta
 
 - Blend short Hope cues between sway and clap poses in both directions. Match quiet Unity refrains to clap timing. Check 421 consecutive portrait samples including four clap beats.

@@ -49,7 +49,7 @@ print("PASS",style,"Rigify",s["rs_rigify"])
 from math import acos, degrees
 import addon_utils
 addon_utils.enable('rigify',default_set=True)
-for reverse,cue in ((True,'Portrait'),(True,'Mixed'),(False,'Love'),(True,'Journey'),(False,None),(True,None)):
+for reverse,cue in ((True,'Dynamic'),(True,'Portrait'),(True,'Mixed'),(False,'Love'),(True,'Journey'),(False,None),(True,None)):
     # Hold the camera on stage so Journey tests the dance pose, not a trail walk.
     story=dict(shots=[(1,'Love','Verse')],sections=[(1,cue,'Verse')]) if cue else None
     if cue=='Journey':
@@ -66,12 +66,14 @@ for reverse,cue in ((True,'Portrait'),(True,'Mixed'),(False,'Love'),(True,'Journ
         expected='SHUFFLE / WAVE'
     s=bpy.data.scenes.new('Transition')
     bpy.context.window.scene=s
-    if cue=='Portrait':
+    if cue in ('Portrait','Dynamic'):
         s['rs_shape']='TALL'
         s.render.resolution_x,s.render.resolution_y=360,640
         shots=[(1,'Rain','Verse'),(27,'Hope','Verse'),(80,'Rain','Verse'),
                (89,'Hope','Verse'),(105,'Unity','Verse'),(135,'Hope','Verse'),(151,'Unity','Verse'),
                (169,'Hope','Verse'),(185,'Rain','Verse'),(204,'Hope','Verse'),(220,'Unity','Refrain')]
+        if cue=='Dynamic':
+            shots=[(1,'Unity','Refrain'),(60,'Hope','Verse'),(68,'Unity','Refrain')]
         story=dict(shots=shots,sections=shots)
         bounds=[]
     s['rs_rigify']=reverse
@@ -82,6 +84,9 @@ for reverse,cue in ((True,'Portrait'),(True,'Mixed'),(False,'Love'),(True,'Journ
     if reverse:
         grid=[1,11,23,32,43,53,65,75,86,105,126,144,164,186,206,225]
     energy=[.8]*241
+    if cue=='Dynamic':
+        energy[90:96]=[.64,.66]*3
+        energy[96:120]=[.6]*24
     if cue=="Portrait":energy[220:]=[.6]*21
     rs.stage.build(s,grid,240,0,False,energy,[.2]*241,levels,'AUTO','STAG',character='FINN',story=story)
     assert s['routine']==expected,s['routine']
@@ -113,8 +118,8 @@ for reverse,cue in ((True,'Portrait'),(True,'Mixed'),(False,'Love'),(True,'Journ
         ticks=[*range(78,119),*ticks,*range(246,287),*range(306,405)]
     if cue=='Mixed':
         ticks=range(60,461)
-    if cue=='Portrait':
-        ticks=range(40,461)
+    if cue in ('Portrait','Dynamic'):
+        ticks=range(40,461) if cue=='Portrait' else range(90,281)
         lifts=[]
     for tick in ticks:
         s.frame_set(tick//2,subframe=(tick%2)*.5)
@@ -123,7 +128,7 @@ for reverse,cue in ((True,'Portrait'),(True,'Mixed'),(False,'Love'),(True,'Journ
         left,right=[make(mesh) for make in palms]
         body=torso(mesh)
         assert not (left.overlap(body) or right.overlap(body)),tick
-        if cue=='Portrait' and tick in (210,252,328,450):
+        if (cue=='Portrait' and tick in (210,252,328,450)) or (cue=='Dynamic' and tick==210):
             # Unity palms meet on the sampled beats without passing through.
             gap=min(mesh.vertices[i].co.x for i in cuffs[1][2])-max(mesh.vertices[i].co.x for i in cuffs[0][2])
             assert abs(gap)<.001,(tick,gap)
@@ -135,7 +140,7 @@ for reverse,cue in ((True,'Portrait'),(True,'Mixed'),(False,'Love'),(True,'Journ
             origin=center(rim)
             axis=(origin-center(elbow)).normalized()
             gaps.append(min((mesh.vertices[i].co-origin).dot(axis) for i in hand))
-        if cue=='Portrait':
+        if cue in ('Portrait','Dynamic'):
             cam=s.camera.evaluated_get(graph)
             view=cam.calc_matrix_camera(graph,x=360,y=640) @ cam.matrix_world.inverted() @ lead.evaluated_get(graph).matrix_world
             for _,_,hand in cuffs:
@@ -146,14 +151,18 @@ for reverse,cue in ((True,'Portrait'),(True,'Mixed'),(False,'Love'),(True,'Journ
         bones=rig.evaluated_get(graph).pose.bones
         if cue:
             offsets.append(abs(bones['Hand1'].head.x-bones['Chest'].head.x))
-        if cue=='Portrait' and tick>=238:
+        if cue=='Dynamic' or (cue=='Portrait' and tick>=238):
             lifts.append(bones['Hand1'].head.z-bones['Chest'].head.z)
         for name in names:
             q=rig.evaluated_get(graph).pose.bones[name].matrix.to_quaternion()
             if name in previous:
                 angles.append((degrees(2*acos(min(1,abs(previous[name].dot(q))))),tick,name))
             previous[name]=q
-    if cue=='Portrait':
+    if cue=='Dynamic':
+        assert max(bounds)<.95 and lifts[38]>.70
+        assert 4<max(angles)[0]<6
+        assert offsets[0]>.30 and offsets[-1]>.30 and abs(offsets[120]-.041)<.001
+    elif cue=='Portrait':
         print('portrait',max(bounds),max(angles),min(gaps),flush=True)
         assert lifts[48]>.78
         for start,stop in ((89,105),(135,151),(169,185),(204,220)):

@@ -15,6 +15,11 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
     gesture_delta={}
     hope_frames=set()
     clap_edges=set()
+    bounce_edges=set()
+    refrain_mix={}
+    def bounce_pose(h,turn,power,spring):
+     reach=(.24+.32*power)*(.88+.12*cos(turn))
+     return V((h*reach,-.18+.16*h*sin(turn)*power,.12+power*(.47+.32*spring)))
     def clap_pose(h,t,power,phase):
      rotation=(Matrix.Rotation(-.95,3,'X') @ Matrix.Rotation(h*pi/2,3,'Y')).to_quaternion()
      return V((h*(.041+.43*power*sin(t)**2),-.443+.145*sin(t)**2,.32+.16*power+.16*power*sin(t*.5+phase))),rotation
@@ -25,6 +30,15 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      # Crossfade directly instead of dropping to the base dance at the cut.
      if style=='AUTO':
       # Only fade to the base dance at the ends of a connected gesture run.
+      # Average clap decisions across a ten-frame window. Clamp samples
+      # to this refrain so unrelated lyric sections never affect its hands.
+      for i,(start,theme,label) in enumerate(sections):
+       if (theme,label)!=('Unity','Refrain'):continue
+       stop=min(end+1,cuts[i+1] if i+1<len(cuts) else end+1)
+       start=max(1,start)
+       for frame in range(start,stop):
+        count=sum(energy[max(start,min(stop-1,j))]<=.65 for j in range(frame-5,frame+5))
+        if 0<count<10:refrain_mix[frame]=count/10
       spans={}
       first=0
       while first<len(sections):
@@ -44,7 +58,8 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
           sample=max(1,min(end,edge-1 if neighbor<first else edge))
           if sections[neighbor][2]!='Refrain' or energy[sample]<=.65:
            clap_edges.add(edge)
-           hope_frames.update(range(max(1,edge-12),min(end+1,edge+13)))
+          else:bounce_edges.add(edge)
+          hope_frames.update(range(max(1,edge-12),min(end+1,edge+13)))
          if i==first:hope_frames.update(range(max(1,cuts[i]),min(end+1,cuts[i]+13)))
          if i==last-1:hope_frames.update(range(max(1,stop-12),min(end+1,stop+1)))
         if i==first or sections[i][1]==sections[i-1][1]:continue
@@ -787,8 +802,8 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      times=sorted(set(list(range(1,end+1,4))+[f for f in grid if 1<=f<=end]+[end]))
      if physics:
       times=sorted(set(times).union(range(1,end+1,2)))
-     if (gesture_delta or hope_frames) and role=='dance':
-      times=sorted(set(times).union(gesture_delta,hope_frames))
+     if (gesture_delta or hope_frames or refrain_mix) and role=='dance':
+      times=sorted(set(times).union(gesture_delta,hope_frames,refrain_mix))
      if transfers and not music:times=sorted(transfers.union(times))
      # Sample the lead's fast shuffle on each frame so interpolated
      # forearm rotation tracks the hand through changes of direction.
@@ -967,6 +982,12 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         hand=hips+V((h*reach,-.18+.16*h*sin(turn)*power,height))
        if not music:
         if story and role=='dance' and style=='AUTO':
+         if cue=='Unity' and f in refrain_mix:
+          mix=refrain_mix[f]
+          offset,rotation=clap_pose(h,t,power,phase)
+          if move=='CLAP':offset=hand-hips
+          hand=hips+bounce_pose(h,turn,power,spring).lerp(offset,mix)
+          palm=Matrix.Identity(3).to_quaternion().slerp(rotation,mix)
          if cue in ('Dawn','Faith'):
           hand=hand.lerp(hips+gesture_pose(cue,h,t),blend)
          if cue in gestures:
@@ -999,6 +1020,10 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
            offset,rotation=clap_pose(h,t,min(1,drive*1.18),phase)
            hand=hips+offset
            palm=rotation.slerp(Matrix.Identity(3).to_quaternion(),blend)
+          elif cue=='Hope' and edge in bounce_edges and abs(f-edge)<=12:
+           hand=hips+bounce_pose(h,turn,min(1.,drive*1.18),spring)
+           blend=stride.smooth(abs(f-edge)/8)
+           palm=None
           elif cue=="Hope" and f in hope_frames:
            blend=max(0.,min(1.,(f-begin)/12,(stop-f)/12))
            # Enter and leave raised arms from a relaxed sway. REPLY may
