@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.173 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Mixed Journey, brief Love, Heartbreak and Hope on-stage Rigify Trail test saw six collision samples fall to zero across 401 half-frame samples. Peak lateral right wrist step fell from 84.8 to 20.2 mm. Next check Hope entry and exit with non-gesture cues for partial-blend clap rotation and portrait framing. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.172 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Rigify Trail repeated Love and six-frame Journey passed 99 additional half-frame samples, peak lateral right wrist step 11.99 mm. Next check short Love inside Journey and transitions to unrelated cues, especially Heartbreak and Hope, with torso clearance. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.171 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Fixed collision at frame 52.5 in on-stage Rigify Trail test. Love to Journey and back at frames 49 and 133 passed 41 samples each, maximum lateral right wrist step 12.51 mm per half frame. Next check short cues under 14 frames and repeated Love sections for resets. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.

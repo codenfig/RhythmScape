@@ -49,12 +49,16 @@ print("PASS",style,"Rigify",s["rs_rigify"])
 from math import acos, degrees
 import addon_utils
 addon_utils.enable('rigify',default_set=True)
-for reverse,cue in ((False,'Love'),(True,'Journey'),(False,None),(True,None)):
+for reverse,cue in ((True,'Mixed'),(False,'Love'),(True,'Journey'),(False,None),(True,None)):
     # Hold the camera on stage so Journey tests the dance pose, not a trail walk.
     story=dict(shots=[(1,'Love','Verse')],sections=[(1,cue,'Verse')]) if cue else None
     if cue=='Journey':
         story['sections']=[(1,'Love','Verse'),(49,'Journey','Verse'),(133,'Love','Verse'),
                            (163,'Love','Refrain'),(185,'Journey','Verse'),(191,'Love','Verse')]
+    if cue=='Mixed':
+        story['sections']=[(f,key,'Verse') for f,key in (
+            (1,'Journey'),(42,'Love'),(48,'Journey'),(76,'Heartbreak'),
+            (110,'Hope'),(150,'Love'),(188,'Heartbreak'),(217,'Journey'))]
     levels=[.1]*8+[.75]*8
     expected='WAVE / SHUFFLE'
     if reverse:
@@ -97,6 +101,8 @@ for reverse,cue in ((False,'Love'),(True,'Journey'),(False,None),(True,None)):
     ticks=range(148,199) if reverse else range(278,329)
     if cue=='Journey':
         ticks=[*range(78,119),*ticks,*range(246,287),*range(306,405)]
+    if cue=='Mixed':
+        ticks=range(60,461)
     for tick in ticks:
         s.frame_set(tick//2,subframe=(tick%2)*.5)
         graph=bpy.context.evaluated_depsgraph_get()
@@ -118,7 +124,12 @@ for reverse,cue in ((False,'Love'),(True,'Journey'),(False,None),(True,None)):
             if name in previous:
                 angles.append((degrees(2*acos(min(1,abs(previous[name].dot(q))))),tick,name))
             previous[name]=q
-    if cue:
+    if cue=='Mixed':
+        # Frames 45, 90, 130 and 170 sample brief Love, Heartbreak, Hope and Love.
+        assert .17<offsets[30]<.19 and abs(offsets[120]-.19)<.002
+        assert .42<offsets[200]<.53 and abs(offsets[280]-.085)<.002
+        assert max(abs(a-b) for a,b in zip(offsets,offsets[1:]))<.022
+    elif cue:
         print(cue,'offset',min(offsets),max(offsets),flush=True)
         if cue=='Journey':
             motion=offsets[-99:]

@@ -5,7 +5,13 @@ from mathutils import Vector as V, Matrix
 
 def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style="AUTO",world="CLASSIC",spotlight=True,circle=False,singer="OFF",singing_track=None,character="CLASSIC",companion=False,vfx_mode="FESTIVAL",glow=1,story=None):
     from . import dynamics, stride
-    journey_delta={}
+    gestures=('Love','Journey','Heartbreak','Hope')
+    def gesture_pose(theme,h,t):
+     if theme=='Love':return V((h*.085,-.26,.325+.018*cos(t*2)))
+     if theme=='Journey':return V((h*.32,-.25-.17*h*cos(t),.12+.11*h*cos(t)))
+     if theme=='Heartbreak':return V((h*.19,-.26,.28 if h==1 else .015))
+     return V((h*(.475+.05*sin(t)),-.12,.88+.04*cos(t)))
+    gesture_delta={}
     if story:
      from . import director
      sections=story['sections']
@@ -16,23 +22,25 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
       spans={}
       first=0
       while first<len(sections):
-       if sections[first][1] not in ('Love','Journey'):
+       if sections[first][1] not in gestures:
         first+=1
         continue
        last=first+1
-       while last<len(sections) and sections[last][1] in ('Love','Journey'):
+       while last<len(sections) and sections[last][1] in gestures:
         last+=1
        stop=cuts[last] if last<len(cuts) else end+8
        for i in range(first,last):
         spans[i]=(cuts[first],stop)
         if i==first or sections[i][1]==sections[i-1][1]:continue
         cut=cuts[i]
-        sign=1 if sections[i][1]=='Journey' else -1
+        before,after=sections[i-1][1],sections[i][1]
         # Replace each abrupt step with a smooth one. Overlapping ramps
         # add up to a shorter, smaller gesture without a hard reversal.
         for frame in range(max(1,cuts[first],cut-7),min(end+1,stop,cut+8)):
          correction=stride.smooth((frame-cut+7)/14)-int(frame>=cut)
-         journey_delta[frame]=journey_delta.get(frame,0.)+sign*correction
+         delta=gesture_delta.setdefault(frame,{})
+         delta[before]=delta.get(before,0.)-correction
+         delta[after]=delta.get(after,0.)+correction
        first=last
     travel=director.excursions(story,end) if story else {}
     route=sorted({k for f in travel for k in (f-1,f,f+1) if 1<=k<=end})
@@ -764,8 +772,8 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      times=sorted(set(list(range(1,end+1,4))+[f for f in grid if 1<=f<=end]+[end]))
      if physics:
       times=sorted(set(times).union(range(1,end+1,2)))
-     if journey_delta and role=='dance':
-      times=sorted(set(times).union(journey_delta))
+     if gesture_delta and role=='dance':
+      times=sorted(set(times).union(gesture_delta))
      if transfers and not music:times=sorted(transfers.union(times))
      # Sample the lead's fast shuffle on each frame so interpolated
      # forearm rotation tracks the hand through changes of direction.
@@ -944,19 +952,18 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         hand=hips+V((h*reach,-.18+.16*h*sin(turn)*power,height))
        if not music:
         if story and role=='dance' and style=='AUTO':
-         target=None
-         if cue in ('Love','Journey'):
-          love=V((h*.085,-.26,.325+.018*cos(t*2)))
-          journey=V((h*.32,-.25-.17*h*cos(t),.12+.11*h*cos(t)))
-          weight=float(cue=='Journey')+journey_delta.get(f,0.)
-          target=love.lerp(journey,min(1.,max(0.,weight)))
-          # Reach forward around the torso between the two poses.
-          target.y-=.32*weight*(1-weight)
+         if cue in ('Dawn','Faith'):
+          hand=hand.lerp(hips+gesture_pose(cue,h,t),blend)
+         if cue in gestures:
+          weights=gesture_delta.get(f,{}).copy()
+          weights[cue]=weights.get(cue,0.)+1
+          target=sum((gesture_pose(k,h,t)*w for k,w in weights.items()),V((0,0,0)))
+          # Arc forward most at an even mix, including overlapping short cues.
+          target.y-=.16*(1-sum(w*w for w in weights.values()))
           begin,stop=spans.get(ix,(start,end+8))
           blend=max(0.,min(1.,(f-begin)/7,(stop-f)/7))
-         if cue in ('Faith','Hope','Dawn'):target=(h*(.475+.05*sin(t)),-.12,.88+.04*cos(t))
-         if cue=='Heartbreak':target=(h*.19,-.24,.28 if h==1 else .015)
-         if target:hand=hand.lerp(hips+V(target),blend)
+          hand=hand.lerp(hips+target,blend)
+          if blend==1:palm=None
         # Lower arms briefly across changes rather than popping to a new pose.
         boundary=beat%8
         neighbor=phrase+(-1 if boundary<4 else 1)
@@ -965,7 +972,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         distance=min(boundary,8-boundary)
         amount=stride.smooth(distance) if wave_change else min(1,distance/.48)
         # Let sustained lyric gestures survive the underlying eight-beat reset.
-        if role=='dance' and style=='AUTO' and cue in ('Love','Journey'):
+        if role=='dance' and style=='AUTO' and cue in gestures:
          amount+=(1-amount)*blend
         target_height=hand.z-shoulder.z
         if amount<1 and adjacent!=move:

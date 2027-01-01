@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.172 Commercial Beta
+# RhythmScape Studio 1.1.173 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -588,3 +588,6 @@ Katika AI Story, chagua Auto ili ishara za mikono za Love na Journey ziendelee j
 
 Auto keeps repeated Love and Journey gestures continuous on stage. Changes blend over seven frames on either side of the cue. Brief cues use smaller movements.
 Katika hali ya Auto, ishara za Love na Journey zinaendelea bila kukatika mada inapojirudia jukwaani. Mikono hubadili mkao taratibu kwa fremu saba kabla na baada ya badiliko. Mada fupi huambatana na miondoko midogo.
+
+Auto also blends Heartbreak and Hope with Love and Journey on stage. Preview the raised hands during Hope to check framing.
+Katika hali ya Auto, ishara za Heartbreak na Hope pia huunganishwa taratibu na za Love na Journey. Hakiki sehemu ya Hope ili kuhakikisha mikono iliyoinuliwa inaonekana kwenye picha.
