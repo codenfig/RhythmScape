@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.167 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Trail maximum wind and dynamics, 95 samples per hand in Wave and Shuffle with Rigify on and off. Shuffle cuff plane crossings dropped from 17 left and 12 right to zero in both modes. Next check palm orientation and hand mesh intersections across Wave to Shuffle changes with variable beat spacing. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.166 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Rigify Trail test at wind 1.5 and dynamics 1.35 found minimum signed hand clearance of 0.00964 Blender units over 120 frames per side after shortening cuffs. Plane separation only. Next test subframe wrist clearance in high-energy wave and shuffle gestures and compare with unrigged controls. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.165 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Checked Trail sleeve anchors on both arms, disabled dynamics and spring recovery across three rapid cuts without wind. Next evaluate cuff and wrist clearance under high wind and maximum dynamics with Rigify. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.

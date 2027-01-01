@@ -740,6 +740,11 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      if physics:
       times=sorted(set(times).union(range(1,end+1,2)))
      if transfers and not music:times=sorted(transfers.union(times))
+     # Sample the lead's fast shuffle on each frame so interpolated
+     # forearm rotation tracks the hand through changes of direction.
+     if idx==12 and 'SHUFFLE' in phrases:
+      times=sorted(set(times).union(f for f in range(1,end+1)
+                   if phrases[min(len(phrases)-1,int(max(0,rhythm(f))//8))]=='SHUFFLE'))
      hiking=idx==12 and bool(travel)
      turns={}
      planned_turns=vocal_spins if singing else spins
@@ -887,7 +892,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        elif move=='GROOVE':
         hand=hips+V((h*.32+.16*sin(t),-.32,.32+h*.19*cos(t)))
        elif move=='SHUFFLE':
-        hand=hips+V((h*.32,-.23-.14*h*sin(2*t),.26+h*.19*cos(2*t)))
+        hand=hips+V((h*.32,-.30-.12*h*sin(2*t),.26+h*.19*cos(2*t)))
        elif move in ('REST','SWAY'):
         hand=hips+V((h*(.29+.07*power),-.14+.05*h*sin(turn),-.12+.22*power+.09*power*cos(turn)))
        elif move=='WAVE' or (move=='REPLY' and active):
@@ -927,6 +932,10 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         hand=hips+V((h*.312,h*.27*swing-.09,-.12+.085*abs(swing)))
         if h==1:hand=hand.lerp(hips+V((.51,-.47,.66)),gesture*sin(pi*look)**2)
        elbow=solve(shoulder,hand,V((h*.7,.17,-1)),.325)
+       if not music and not trek and move=='WAVE' and raised:
+        lift=stride.smooth((hand.z-shoulder.z)/.35)
+        palm=(Matrix.Rotation(.26*h*lift*sin(2*t+.23*idx),3,'Y')@
+              Matrix.Rotation(-1.32*lift,3,'X')).to_quaternion()
        link('Arm'+str(h),shoulder,elbow,.326);link('Forearm'+str(h),elbow,hand,.326);pose('Hand'+str(h),hand,palm)
      if outfit=='GALA':
       # Allow forward and lateral knee travel, tapering the flare toward the hem.

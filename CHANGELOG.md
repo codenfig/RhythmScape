@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.167 Commercial Beta
+
+- Raise and tilt the palm during waves. Move shuffle hands forward and sample the lead on each shuffle frame. Check Trail cuff clearance at half frames with Rigify on and off.
+
 ## 1.1.166 Commercial Beta
 
 - Shorten Trail sleeves while keeping the trim width and cuff motion. Test palm, thumb and finger clearance from both cuff planes with Rigify at maximum wind and dynamics.
