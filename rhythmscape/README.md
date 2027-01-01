@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.169 Commercial Beta
+# RhythmScape Studio 1.1.170 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -582,3 +582,6 @@ Unda tena mitindo ya Wave na Shuffle ili kuona mwendo mpya wa vifundo vya mikono
 
 In Auto, preview the last beat of Wave and the first beat of Shuffle to check the smoother hand motion.
 Katika hali ya Auto, hakiki mpigo wa mwisho wa Wave na mpigo wa kwanza wa Shuffle ili kuona jinsi mikono inavyobadilisha mwendo taratibu.
+
+In AI Story with Auto choreography, Love and Journey gestures continue through eight-beat changes while the lyric cue stays active on stage.
+Katika AI Story, chagua Auto ili ishara za mikono za Love na Journey ziendelee jukwaani hata baada ya mipigo minane ikiwa mada ya wimbo haijabadilika.

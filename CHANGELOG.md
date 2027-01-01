@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.170 Commercial Beta
+
+- Keep sustained Love and Journey hand gestures through automatic phrase changes. Separate the thumbs in Love. Check hand and torso intersections and wrist drift in the Trail outfit.
+
 ## 1.1.169 Commercial Beta
 
 - Ease wrist rotation once from the target pose during Wave and Shuffle changes. Check both directions, including articulated fingers and cuff clearance during the return to Wave.

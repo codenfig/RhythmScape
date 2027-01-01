@@ -49,7 +49,9 @@ print("PASS",style,"Rigify",s["rs_rigify"])
 from math import acos, degrees
 import addon_utils
 addon_utils.enable('rigify',default_set=True)
-for reverse in (False,True):
+for reverse,cue in ((False,'Love'),(True,'Journey'),(False,None),(True,None)):
+    # Hold the camera on stage so Journey tests the dance pose, not a trail walk.
+    story=dict(shots=[(1,'Love','Verse')],sections=[(1,cue,'Verse')]) if cue else None
     levels=[.1]*8+[.75]*8
     expected='WAVE / SHUFFLE'
     if reverse:
@@ -64,7 +66,7 @@ for reverse in (False,True):
     grid=[1,20,41,59,79,101,121,140,151,161,173,182,193,203,215,225]
     if reverse:
         grid=[1,11,23,32,43,53,65,75,86,105,126,144,164,186,206,225]
-    rs.stage.build(s,grid,240,0,False,[.8]*241,[.2]*241,levels,'AUTO','STAG',character='FINN')
+    rs.stage.build(s,grid,240,0,False,[.8]*241,[.2]*241,levels,'AUTO','STAG',character='FINN',story=story)
     assert s['routine']==expected,s['routine']
     lead=next(o for o in s.objects if o.get('outfit')=='TRAIL')
     rig=next(m.object for m in lead.modifiers if m.type=='ARMATURE')
@@ -88,6 +90,7 @@ for reverse in (False,True):
     torso=surface(['Chest','Fabric'])
     previous={}
     angles=[]
+    offsets=[]
     for tick in range(148,199) if reverse else range(278,329):
         s.frame_set(tick//2,subframe=(tick%2)*.5)
         graph=bpy.context.evaluated_depsgraph_get()
@@ -101,11 +104,18 @@ for reverse in (False,True):
             origin=center(rim)
             axis=(origin-center(elbow)).normalized()
             gaps.append(min((mesh.vertices[i].co-origin).dot(axis) for i in hand))
+        bones=rig.evaluated_get(graph).pose.bones
+        if cue:
+            offsets.append(abs(bones['Hand1'].head.x-bones['Chest'].head.x))
         for name in names:
             q=rig.evaluated_get(graph).pose.bones[name].matrix.to_quaternion()
             if name in previous:
                 angles.append((degrees(2*acos(min(1,abs(previous[name].dot(q))))),tick,name))
             previous[name]=q
+    if cue:
+        print(cue,'offset',min(offsets),max(offsets),flush=True)
+        target=.085 if cue=='Love' else .32
+        assert max(abs(x-target) for x in offsets)<.002
     print(expected,'minimum clearance',min(gaps))
     assert min(gaps)>.005
     print('Peak half-frame palm rotation',max(angles))

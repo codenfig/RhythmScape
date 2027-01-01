@@ -918,7 +918,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        if not music:
         if story and role=='dance' and style=='AUTO':
          target=None
-         if cue=='Love':target=(h*.065,-.26,.325+.018*cos(t*2))
+         if cue=='Love':target=(h*.085,-.26,.325+.018*cos(t*2))
          if cue in ('Faith','Hope','Dawn'):target=(h*(.475+.05*sin(t)),-.12,.88+.04*cos(t))
          if cue=='Journey':target=(h*.32,-.22-.21*h*cos(t),.12+.11*h*cos(t))
          if cue=='Heartbreak':target=(h*.19,-.24,.28 if h==1 else .015)
@@ -930,6 +930,9 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         wave_change={adjacent,move}=={'WAVE','SHUFFLE'}
         distance=min(boundary,8-boundary)
         amount=stride.smooth(distance) if wave_change else min(1,distance/.48)
+        # Let sustained lyric gestures survive the underlying eight-beat reset.
+        if role=='dance' and style=='AUTO' and cue in ('Love','Journey'):
+         amount+=(1-amount)*blend
         target_height=hand.z-shoulder.z
         if amount<1 and adjacent!=move:
          hand=(hips+V((h*.355,-.23,.26))).lerp(hand,amount)
