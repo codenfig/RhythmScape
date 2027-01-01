@@ -54,6 +54,22 @@ assert abs(curve.evaluate(601)+3.01)<.001
 groups={lead.vertex_groups['Shoe'+str(h)].index for h in (-1,1)}
 sole_ids=[v.index for v in lead.data.vertices if any(g.group in groups for g in v.groups)]
 assert sole_ids
+right=lead.vertex_groups['Shoe1'].index
+trailing=[v.index for v in lead.data.vertices if any(g.group==right for g in v.groups)]
+
+def shoe_points(frame,sub=0.):
+    s.frame_set(frame,subframe=sub)
+    obj=lead.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    return np.array([obj.matrix_world @ obj.data.vertices[i].co for i in trailing])
+
+for cut in (600,615,630,636):
+    delta=np.linalg.norm(shoe_points(cut,.75)-shoe_points(cut),axis=1).max()
+    assert delta<.004,(cut,delta)
+for arrival in (415,565):
+    heights=[shoe_points(f)[:,2].min() for f in range(arrival,arrival+15)]
+    assert abs(heights[0])<.003 and min(heights)>-.003
+    assert .07<max(heights)<.1 and max(map(abs,heights[-3:]))<.003
+    assert max(np.abs(np.diff(heights)))<.025
 for start,stop in [(1,151),(151,301),(301,451),(451,601),(601,691)]:
     margins=[]
     for f in range(start,stop):

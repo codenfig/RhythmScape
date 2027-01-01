@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.163 Commercial Beta
+
+- Hold lead bone, toe and Gala knee clearance keys through Journey camera cuts. Check trailing shoe lift and landing on both reverse segments and subframe movement across dance transitions.
+
 ## 1.1.162 Commercial Beta
 
 - Blend Journey lookout and rear-foot settling by pause duration. Check left shoe stability and head and hand movement across three- and four-step stops.
