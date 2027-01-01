@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.168 Commercial Beta
+
+- Ease arm movement over a beat on either side of Wave and Shuffle changes. Test palm rotation and mesh clearance at variable tempo.
+
 ## 1.1.167 Commercial Beta
 
 - Raise and tilt the palm during waves. Move shuffle hands forward and sample the lead on each shuffle frame. Check Trail cuff clearance at half frames with Rigify on and off.

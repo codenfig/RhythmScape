@@ -925,8 +925,12 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
          if target:hand=hand.lerp(hips+V(target),blend)
         # Lower arms briefly across changes rather than popping to a new pose.
         boundary=beat%8
-        amount=min(1,boundary/.48,(8-boundary)/.48)
-        if amount<1 and ((boundary<4 and phrase>0 and phrases[min(phrase-1,len(phrases)-1)]!=move) or (boundary>=4 and phrase+1<len(phrases) and phrases[phrase+1]!=move)):
+        neighbor=phrase+(-1 if boundary<4 else 1)
+        adjacent=phrases[neighbor] if 0<=neighbor<len(phrases) else move
+        wave_change={adjacent,move}=={'WAVE','SHUFFLE'}
+        distance=min(boundary,8-boundary)
+        amount=stride.smooth(distance) if wave_change else min(1,distance/.48)
+        if amount<1 and adjacent!=move:
          hand=(hips+V((h*.355,-.23,.26))).lerp(hand,amount)
        if trek:
         hand=hips+V((h*.312,h*.27*swing-.09,-.12+.085*abs(swing)))
@@ -934,6 +938,8 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        elbow=solve(shoulder,hand,V((h*.7,.17,-1)),.325)
        if not music and not trek and move=='WAVE' and raised:
         lift=stride.smooth((hand.z-shoulder.z)/.35)
+        if wave_change and distance<1:
+         lift*=amount
         palm=(Matrix.Rotation(.26*h*lift*sin(2*t+.23*idx),3,'Y')@
               Matrix.Rotation(-1.32*lift,3,'X')).to_quaternion()
        link('Arm'+str(h),shoulder,elbow,.326);link('Forearm'+str(h),elbow,hand,.326);pose('Hand'+str(h),hand,palm)

@@ -44,4 +44,36 @@ if style=="CLAP":
     assert all(gaps[f+4]>.5 for f in grid)
     assert min(gaps)>-.001
 print("PASS",style,"Rigify",s["rs_rigify"])
+
+# Inspect both palms through a tempo change at the phrase boundary.
+from math import acos, degrees
+s=bpy.data.scenes.new('Transition')
+bpy.context.window.scene=s
+s['rs_outfit']='TRAIL'
+s['rs_wind']=1.5
+s['rs_dynamics']=1.35
+grid=[1,20,41,59,79,101,121,140,151,161,173,182,193,203,215,225]
+rs.stage.build(s,grid,240,0,False,[.8]*241,[.2]*241,[.1]*8+[.75]*8,'AUTO','STAG',character='FINN')
+assert s['routine']=='WAVE / SHUFFLE',s['routine']
+lead=next(o for o in s.objects if o.get('outfit')=='TRAIL')
+rig=next(m.object for m in lead.modifiers if m.type=='ARMATURE')
+names=['Hand-1','Hand1']
+palms=[surface([name]) for name in names]
+torso=surface(['Chest','Fabric'])
+previous={}
+angles=[]
+for tick in range(278,329):
+    s.frame_set(tick//2,subframe=(tick%2)*.5)
+    graph=bpy.context.evaluated_depsgraph_get()
+    mesh=lead.evaluated_get(graph).data
+    left,right=[make(mesh) for make in palms]
+    body=torso(mesh)
+    assert not (left.overlap(right) or left.overlap(body) or right.overlap(body)),tick
+    for name in names:
+        q=rig.evaluated_get(graph).pose.bones[name].matrix.to_quaternion()
+        if name in previous:
+            angles.append((degrees(2*acos(min(1,abs(previous[name].dot(q))))),tick,name))
+        previous[name]=q
+print('Peak half-frame palm rotation',max(angles))
+assert max(angles)[0]<12,max(angles)
 rs.unregister()

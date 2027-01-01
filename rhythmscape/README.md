@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.167 Commercial Beta
+# RhythmScape Studio 1.1.168 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -579,3 +579,6 @@ Unda upya vazi la Trail ili kutumia mikono mifupi zaidi ya vazi. Nafasi ya ziada
 Rebuild Wave and Shuffle performances to use the new wrist motion. The raised palm follows the wave, and the lead uses denser animation keys during shuffles.
 
 Unda tena mitindo ya Wave na Shuffle ili kuona mwendo mpya wa vifundo vya mikono. Kiganja huinuka wakati wa kupunga mkono, na mwendo wa mhusika mkuu huhifadhiwa katika kila fremu wakati wa Shuffle.
+
+In Auto, preview the last beat of Wave and the first beat of Shuffle to check the smoother hand motion.
+Katika hali ya Auto, hakiki mpigo wa mwisho wa Wave na mpigo wa kwanza wa Shuffle ili kuona jinsi mikono inavyobadilisha mwendo taratibu.
