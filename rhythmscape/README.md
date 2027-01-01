@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.160 Commercial Beta
+# RhythmScape Studio 1.1.161 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -551,3 +551,7 @@ Baada ya utangulizi wa ala, ikiwa mstari wa kwanza una fremu 15–54 na zimebaki
 Short Journey shots use fewer steps and a smaller lookout gesture. Allow a longer shot for the full hand gesture.
 
 Katika safari fupi, mhusika hupiga hatua chache na hupunguza ishara ya kutazama mbali. Tumia muda mrefu zaidi ili kuona ishara kamili ya mkono.
+
+During two- and three-step stops, the lead glances to one side and returns with a smaller hand movement. Longer walks retain the full lookout gesture.
+
+Baada ya hatua mbili au tatu, mhusika mkuu hutazama pembeni kwa muda mfupi na kurejea huku akisogeza mkono kidogo. Safari ndefu hubaki na ishara kamili ya kutazama mbali.

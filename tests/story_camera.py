@@ -77,6 +77,26 @@ for start,stop in [(1,151),(151,301),(301,451),(451,601),(601,691)]:
         margins.append(row)
     print(start,stop,np.min(margins,0),'clipped',sum(min(row)<0 for row in margins),flush=True)
     assert np.min(margins)>.05
+def stop_metrics(first,last):
+    samples=[]
+    ids=[]
+    for name in ('Shoe1','Head','Hand1'):
+        group=lead.vertex_groups[name].index
+        ids.append([v.index for v in lead.data.vertices if any(g.group==group for g in v.groups)])
+    for frame in range(first,last+1):
+        s.frame_set(frame)
+        obj=lead.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        samples.append([np.array([obj.matrix_world @ obj.data.vertices[i].co for i in group]).mean(0) for group in ids])
+    return np.linalg.norm(np.diff(samples,axis=0),axis=2).max(axis=0)
+
+# The leading right shoe stays planted during both one- and three-step stops.
+for first,last in ((624,630),(678,690)):
+    drift,head_speed,hand_speed=stop_metrics(first,last)
+    print('Stop displacement per frame',first,drift,head_speed,hand_speed,flush=True)
+    assert drift<.001 and head_speed<.011 and hand_speed<.12
+    if first==678:
+        assert head_speed>.001 and hand_speed>.04
+
 def break_sequence(length,bird):
     shots=[(1,'Journey','Verse'),(61,'Instrumental','Break'),(61+length,'Journey','Verse')]
     return director.camera(dict(shots=shots),120+length,[1.]*(121+length),True,True,companion=bird)

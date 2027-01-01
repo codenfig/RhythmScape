@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.161 Commercial Beta
+
+- Use a smaller single glance on short Journey stops. Check evaluated head, hand and planted shoe displacement during one-step and three-step stops.
+
 ## 1.1.160 Commercial Beta
 
 - Reduce rushed steps, trailing foot snaps and oversized lookout gestures on short Journey shots. Check the walk schedule from 15 through 54 frames.
