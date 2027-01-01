@@ -74,7 +74,9 @@ for reverse,cue in ((True,'Dynamic'),(True,'Portrait'),(True,'Mixed'),(False,'Lo
                (169,'Hope','Verse'),(185,'Rain','Verse'),(204,'Hope','Verse'),(220,'Unity','Refrain')]
         if cue=='Dynamic':
             shots=[(1,'Unity','Refrain'),(60,'Hope','Verse'),(68,'Unity','Refrain'),
-                   (163,'Hope','Verse'),(179,'Unity','Refrain')]
+                   (163,'Hope','Verse'),(179,'Unity','Refrain'),
+                   (202,'Hope','Verse'),(210,'Unity','Verse'),
+                   (216,'Hope','Verse'),(224,'Rain','Verse')]
         story=dict(shots=shots,sections=shots)
         bounds=[]
     s['rs_rigify']=reverse
@@ -125,7 +127,7 @@ for reverse,cue in ((True,'Dynamic'),(True,'Portrait'),(True,'Mixed'),(False,'Lo
     if cue=='Mixed':
         ticks=range(60,461)
     if cue in ('Portrait','Dynamic'):
-        ticks=range(40,461) if cue=='Portrait' else range(90,401)
+        ticks=range(40,461) if cue=='Portrait' else range(90,471)
         lifts=[]
     for tick in ticks:
         s.frame_set(tick//2,subframe=(tick%2)*.5)
@@ -165,12 +167,16 @@ for reverse,cue in ((True,'Dynamic'),(True,'Portrait'),(True,'Mixed'),(False,'Lo
                 angles.append((degrees(2*acos(min(1,abs(previous[name].dot(q))))),tick,name))
             previous[name]=q
     if cue=='Dynamic':
+        print("dynamic",max(bounds),max(angles),min(gaps),lifts[322],lifts[350],flush=True)
         # Hope reaches up at frame 171. The vocal clap stays below the face at 186.
         assert lifts[252]>.80 and abs(lifts[282]-.34)<.002
         assert max(a for a,t,_ in angles if 310<=t<=370)<6
         assert max(bounds)<.95 and lifts[38]>.70
-        assert 4<max(angles)[0]<6
-        assert offsets[0]>.30 and offsets[-1]>.30 and abs(offsets[120]-.041)<.001
+        assert 4<max(a for a,t,_ in angles if t<=400)<6
+        assert lifts[322]>.65 and lifts[350]>.35
+        for start in (404,432):
+            assert max(a for a,t,_ in angles if start<t<=start+16)<6.5
+        assert offsets[0]>.30 and offsets[310]>.30 and abs(offsets[120]-.041)<.001
     elif cue=='Portrait':
         print('portrait',max(bounds),max(angles),min(gaps),flush=True)
         assert lifts[48]>.78

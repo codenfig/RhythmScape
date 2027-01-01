@@ -1003,7 +1003,26 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
           begin,stop=spans.get(ix,(start,end+8))
           blend=max(0.,min(1.,(f-begin)/7,(stop-f)/7))
           edge=begin if f-begin<=stop-f else stop
-          if cue=='Hope' and begin in edge_mix and stop in edge_mix and f in hope_frames:
+          if cue=='Hope' and stop-begin<14 and edge_mix.get(begin)!=edge_mix.get(stop):
+           # Short cues cannot finish two separate ramps. Travel between
+           # the two surrounding poses while lifting through the midpoint.
+           progress=(f-begin)/(stop-begin)
+           pose_power=min(1.,drive*1.18)
+           offset,rotation=clap_pose(h,t,pose_power,phase,vocal_weight)
+           bounce=bounce_pose(h,turn,pose_power,spring)
+           sway=pose_power*.68
+           rest=V((h*(.29+.07*sway),-.14+.05*h*sin(turn),-.12+.22*sway+.09*sway*cos(turn)))
+           left=bounce.lerp(offset,edge_mix[begin]) if begin in edge_mix else rest
+           right=bounce.lerp(offset,edge_mix[stop]) if stop in edge_mix else rest
+           hand=hips+left.lerp(right,stride.smooth(progress))
+           mix=(1-progress)*edge_mix.get(begin,0.)+progress*edge_mix.get(stop,0.)
+           palm=Matrix.Identity(3).to_quaternion().slerp(rotation,mix)
+           blend=min(.72,(stop-begin)/16)*sin(pi*progress)**2
+           if begin not in edge_mix or stop not in edge_mix:
+            rest_time=progress if stop not in edge_mix else 1-progress
+            blend*=1-.95*rest_time
+            hand.y-=min(.28,.035*(stop-begin))*sin(pi*progress)
+          elif cue=='Hope' and begin in edge_mix and stop in edge_mix and f in hope_frames:
            # Carry the filtered Unity pose across the cut, including partial claps.
            mix=edge_mix[edge]
            pose_power=min(1.,drive*1.18)

@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.179 Commercial Beta
+
+- Blend contrasting hand poses throughout short Hope cues. Test eight-frame lifts between Unity bounce and clap and from Unity clap to Rain with synthetic vocals.
+
 ## 1.1.178 Commercial Beta
 
 - Carry blended Unity refrain hand poses into and out of Hope when energy changes near the cut. Apply vocal clearance to partial claps. Test 311 portrait samples with synthetic vocal animation.
