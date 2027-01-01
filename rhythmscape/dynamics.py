@@ -3,13 +3,16 @@ from math import sin, cos, pi, sqrt, exp
 import numpy as np
 
 
-def spring(values, hz, damping):
+def spring(values, hz, damping, holds=()):
     # Unit mass, semi-implicit Euler at 120 Hz, 30 fps output.
     w = 2*pi*hz
     x = values[0]
     velocity = 0.
     result = []
-    for target in values:
+    for index,target in enumerate(values):
+        # Samples start at frame one. Index i follows a cut after frame i.
+        if index in holds:
+            x,velocity=target,0.
         for _ in range(4):
             velocity += (w*w*(target-x)-2*damping*w*velocity)/120
             x += velocity/120
@@ -64,14 +67,14 @@ def flight(f, beat, grid, energy, role, move, size):
     return z,compression
 
 
-def clothing(mesh, parts, times, samples, idx, dress, wind, strength, anim):
+def clothing(mesh, parts, times, samples, idx, dress, wind, strength, anim, holds=()):
     # Each garment is in its bone's local coordinates, before armature deformation.
     # Modal shapes keep buttons, trim and laces attached to the underlying fabric.
     frames=np.arange(1,times[-1]+1)
     def track(bone,axis):
         return np.interp(frames,times,[p[axis] for p in samples[bone]])
     def inertia(signal,frequency):
-        return spring(signal,frequency,.48)-signal
+        return spring(signal,frequency,.48,holds)-signal
     hip=track('Chest',0)
     lift=track('Chest',2)
     gust=wind*breeze(frames/30+.08*sin(idx))
@@ -83,7 +86,7 @@ def clothing(mesh, parts, times, samples, idx, dress, wind, strength, anim):
         for name,indices in parts.items():
             for i in indices:
                 displace(name,key.data[i].co)
-        anim(mesh.data.shape_keys,key.path_from_id('value'),0,frames,np.clip(values*strength,-1,1))
+        anim(mesh.data.shape_keys,key.path_from_id('value'),0,frames,np.clip(values*strength,-1,1),holds=holds)
     def swing(name,v):
         if name=='Chest':
             v.x+=.016*max(0,(.44-v.z)/.52)**2

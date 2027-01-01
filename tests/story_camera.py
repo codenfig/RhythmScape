@@ -149,6 +149,12 @@ for bird in (False,True):
     assert np.max(np.abs(np.array(short[3:7])-np.array(longer[3:7])))<.001
     assert break_shot(180,bird)[3][1]<longer[3][1]<short[3][1]
 
+# A new pose must not inherit velocity or displacement from the last shot.
+from rhythmscape.dynamics import spring
+signal=np.array([0.,1.,2.,-3.,-2.,0.])
+assert np.allclose(spring(signal,2,.48,{3}),
+                   np.concatenate([spring(part,2,.48) for part in np.split(signal,[3])]))
+
 # Check the actual subframe transforms on both sides of a Journey sequence.
 for shape,width,height,outfit,pause,bird in [
         ('WIDE',640,360,'GALA',0,True),('TALL',360,640,'TRAIL',48,True),
@@ -180,6 +186,25 @@ for shape,width,height,outfit,pause,bird in [
             if obj not in (camera,camera.data) and curve.data_path!='location':continue
             for cut in boundaries:
                 assert abs(curve.evaluate(cut+.75)-curve.evaluate(cut))<1e-5,(shape,obj.name,cut)
+    if outfit=='GALA':
+        mesh=actors[0]
+        for name in ('Shoe-1','Fabric'):
+            group=mesh.vertex_groups[name].index
+            ids=[v.index for v in mesh.data.vertices if any(g.group==group for g in v.groups)]
+            assert ids
+            def points(frame,sub):
+                scene.frame_set(frame,subframe=sub)
+                obj=mesh.evaluated_get(bpy.context.evaluated_depsgraph_get())
+                return np.array([obj.matrix_world @ obj.data.vertices[i].co for i in ids])
+            for cut in boundaries:
+                delta=np.linalg.norm(points(cut,.75)-points(cut,0),axis=1).max()
+                assert delta<.0001,(shape,name,cut,delta)
+        keys=mesh.data.shape_keys
+        for label in ('Fabric drift','Hem lift','Locks • sway','Locks • bounce'):
+            curve=keys.animation_data.action.fcurves.find(keys.key_blocks[label].path_from_id('value'))
+            assert any(abs(curve.evaluate(f)-curve.evaluate(f+1))>.0001 for f in range(70,90))
+            for cut in boundaries:
+                assert curve.evaluate(cut)==curve.evaluate(cut+.75)
     if pause>=271:
         for curve in camera.animation_data.action.fcurves:
             assert abs(curve.evaluate(511)-curve.evaluate(510))<.01

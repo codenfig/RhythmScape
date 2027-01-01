@@ -928,7 +928,8 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        if v.y<0:v.y*=1+.81*min(1,max(0,(.03-v.z)/.13))*min(1,(.56+v.z)/.245)
       anim(mesh.data.shape_keys,panel.path_from_id('value'),0,times,
            [min(1,max(0,(reach-.10)/.265)) for reach in knee_drive],holds=trail_cuts if hiking else ())
-     if physics:dynamics.clothing(mesh,parts,times,samples,idx,dress,wind_scale,physics,anim)
+     pose_holds=trail_cuts if hiking else ()
+     if physics:dynamics.clothing(mesh,parts,times,samples,idx,dress,wind_scale,physics,anim,holds=pose_holds)
      if lead and physics:
       import numpy as np
       frames=np.arange(1,end+1)
@@ -940,11 +941,10 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         v=key.data[k].co
         v[axis]+=(.046 if not axis else .024)*min(1,max(0,(.17-v.z)*4+max(0,v.y-.21)))
        source=track if not axis else np.interp(frames,times,[row[2] for row in samples['Head']])
-       lag=dynamics.spring(source,hz,.51)-source
+       lag=dynamics.spring(source,hz,.51,pose_holds)-source
        values=physics*(lag*9+.25*wind_scale*dynamics.breeze(frames/30))
-       anim(mesh.data.shape_keys,key.path_from_id('value'),0,frames,np.clip(values,-1,1))
+       anim(mesh.data.shape_keys,key.path_from_id('value'),0,frames,np.clip(values,-1,1),holds=pose_holds)
      # Keep bones and toes on the same side of the edit as the root.
-     pose_holds=trail_cuts if hiking else ()
      for name,rows in samples.items():
       prefix='pose.bones["'+name+'"].'
       for prop,count,start in [('location',3,0),('rotation_quaternion',4,3),('scale',1,7)]:

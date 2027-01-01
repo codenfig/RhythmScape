@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.164 Commercial Beta
+
+- Hold lead garment and hair deformation through Journey cuts and reset spring velocity on the next frame. Check left shoe and Gala fabric in landscape and portrait.
+
 ## 1.1.163 Commercial Beta
 
 - Hold lead bone, toe and Gala knee clearance keys through Journey camera cuts. Check trailing shoe lift and landing on both reverse segments and subframe movement across dance transitions.

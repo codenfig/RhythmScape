@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.163 Commercial Beta
+# RhythmScape Studio 1.1.164 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -563,3 +563,7 @@ Baada ya hatua tatu au zaidi, muda wa kusimama huamua kiasi ambacho mhusika anag
 At cuts between walking and dancing, the lead holds the previous pose until the camera switches. This applies when rebuilding a Story scene.
 
 Wakati wa kubadili kati ya kutembea na kucheza, mhusika mkuu hudumisha mkao wake hadi kamera ibadili picha. Unda tena mandhari ya Story ili kutumia mabadiliko haya.
+
+Rebuild Story scenes to apply the new hair and clothing timing. At a cut between walking and dancing, the lead’s hair and clothing start from the new pose without carrying momentum from the old shot. Wind continues within each shot.
+
+Unda tena mandhari ya Story ili kusasisha mwendo wa nywele na mavazi. Kamera inapobadilika kati ya kutembea na kucheza, nywele na mavazi ya mhusika mkuu hufuata mkao mpya. Upepo unaendelea ndani ya kila picha.

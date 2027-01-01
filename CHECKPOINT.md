@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.164 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Four Rigify cuts sampled at +0.75 frames showed zero left shoe and Gala fabric movement after the fix. Checked active hair and clothing between cuts. Next check sleeve motion and spring recovery for rapid cuts with dynamics disabled and enabled. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.163 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Peak right shoe vertex displacement across four cut samples at +0.75 frames fell from 0.13359 to 0.00205. Reverse lift peaked at 0.0817 on both stops. Next measure left shoe and Gala fabric at subframes and check secondary clothing motion at cuts. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.162 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Measured 36, 65 and 66 frame walks. At 66 frames peak hand displacement dropped from 0.1675 to 0.0837 and head from 0.0144 to 0.0052, with left shoe unchanged at 0.000053. Next check trailing shoe lift and landing during reverse walks and transitions into dancing. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
