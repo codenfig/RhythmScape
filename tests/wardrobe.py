@@ -81,4 +81,36 @@ for name in ['TRAIL','GALA','SPORT']:
   s.render.resolution_percentage=100
   s.render.filepath=os.path.abspath(os.path.join(os.environ['RS_PORTRAITS'],name+'.png'))
   bpy.ops.render.render(write_still=True)
+# Rapid walking cuts with and without garment simulation.
+for strength in (0.,1.):
+ scene=bpy.data.scenes.new('Sleeves')
+ bpy.context.window.scene=scene
+ scene['rs_outfit']='TRAIL'
+ scene['rs_dynamics']=strength
+ scene['rs_wind']=0.
+ shots=[(1,'Journey','Verse'),(21,'Love','Verse'),(27,'Journey','Verse'),(47,'Love','Verse')]
+ rs.stage.build(scene,[1,16,31,46],60,0,False,world='STAG',character='FINN',story=dict(shots=shots,sections=shots))
+ lead=next(obj for obj in scene.objects if obj.get('outfit')=='TRAIL')
+ keys=lead.data.shape_keys
+ for side in ('-1','1'):
+  label='Sleeve '+side
+  if not strength:
+   assert label not in keys.key_blocks
+   continue
+  key=keys.key_blocks[label]
+  rest=keys.key_blocks[0].data
+  curve=keys.animation_data.action.fcurves.find(key.path_from_id('value'))
+  for cut in (20,26,46):
+   assert curve.evaluate(cut)==curve.evaluate(cut+.75)
+   assert abs(curve.evaluate(cut+1))<1e-5
+  assert max(abs(curve.evaluate(f)) for f in range(28,46))>.001
+  for part in ('Arm','Forearm'):
+   group=lead.vertex_groups[part+side].index
+   ids=[v.index for v in lead.data.vertices if any(g.group==group for g in v.groups)]
+   shifts=[(key.data[i].co-rest[i].co).length for i in ids]
+   assert .0079<max(shifts)<.0091
+   for i,d in zip(ids,shifts):
+    if rest[i].co.y<.001 or (part=='Arm' and rest[i].co.y>.25):
+     assert d<1e-6
+print('PASS Trail sleeve anchors, recovery after rapid cuts and disabled dynamics')
 rs.unregister()

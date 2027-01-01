@@ -155,7 +155,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      verts.clear();faces.clear();colors.clear();groups.clear()
      return ob
     def ring(p,a,b,t):return V(p)+V((a*cos(t),b*sin(t),0))
-    def tube(p,q,a,h,m,N=9):
+    def tube(p,q,a,h,m,N=9,segments=1):
      p=V(p);q=V(q);v=(q-p).normalized()
      if v.length<.01:v=V((0,0,1))
      x=v.orthogonal().normalized();y=v.cross(x)
@@ -163,12 +163,19 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      if bone:
       # Separate cap normals from the continuous side surface.
       start=len(verts)
-      verts.extend([p+a*k for k in vs]+[q+h*k for k in vs])
-      groups.setdefault(bone,[]).extend(range(start,start+2*N))
-      for i in range(N):
-       j=(i+1)%N
-       smooth_faces.append(len(faces))
-       faces.append((start+i,start+j,start+j+N,start+i+N));colors.append(m)
+      verts.extend(p+a*k for k in vs)
+      for ring in range(1,segments):
+       t=ring/segments
+       center=p.lerp(q,t)
+       radius=a+(h-a)*t
+       verts.extend(center+radius*k for k in vs)
+      verts.extend(q+h*k for k in vs)
+      groups.setdefault(bone,[]).extend(range(start,start+(segments+1)*N))
+      for base in range(start,start+segments*N,N):
+       for i in range(N):
+        j=(i+1)%N
+        smooth_faces.append(len(faces))
+        faces.append((base+i,base+j,base+j+N,base+i+N));colors.append(m)
      else:
       for i,k in enumerate(vs):face([p+a*vs[i-1],p+a*k,q+h*k,q+h*vs[i-1]],m)
      face([q+h*k for k in vs],m)
@@ -634,7 +641,8 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        begin=len(verts)
        if outfit=='TRAIL' and name in ('Arm','Forearm'):
         if name=='Arm':
-         tube((0,0,0),(0,.326,0),.092,.082,main)
+         tube((0,0,0),(0,.326,0),.092,.082,main,segments=4)
+         sleeve_end=len(verts)
          orb((0,.326,0),.083,.084,.083,main)
         else:
          tube((0,0,0),(0,.247,0),.081,.074,main)
@@ -646,7 +654,8 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         tube((0,.105,0),(0,.129,0),.083,.082,accent)
         tube((0,.126,0),(0,.134,0),.083,.082,ivory)
        if name in ('Arm','Forearm'):
-        parts[('Sleeve' if name=='Arm' else 'Cuff')+str(h)]=range(begin,len(verts))
+        stop=sleeve_end if outfit=='TRAIL' and name=='Arm' else len(verts)
+        parts[('Sleeve' if name=='Arm' else 'Cuff')+str(h)]=range(begin,stop)
       bone='Hand'+str(h)
       orb((0,.014,0),.059,.065,.041,skincol,12,8)
       for finger in range(4):

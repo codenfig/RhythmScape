@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.165 Commercial Beta
+
+- Anchor Trail sleeves at the shoulder and elbow, bend the upper fabric and taper cuff movement. Check both sleeves during rapid cuts with dynamics enabled and disabled.
+
 ## 1.1.164 Commercial Beta
 
 - Hold lead garment and hair deformation through Journey cuts and reset spring velocity on the next frame. Check left shoe and Gala fabric in landscape and portrait.

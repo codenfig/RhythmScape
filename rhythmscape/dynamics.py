@@ -110,13 +110,19 @@ def clothing(mesh, parts, times, samples, idx, dress, wind, strength, anim, hold
             v.z+=.006*(1-min(1,abs(v.x)/.045))
     bake('Fabric drift',lateral,swing)
     bake('Hem lift',vertical,flutter)
+    long_sleeve=mesh.get('outfit')=='TRAIL'
     for side in ('-1','1'):
         arm=track('Hand'+side,2)-lift
         def cuff(name,v):
             if name=='Sleeve'+side:
-                v.y+=.014*max(0,v.y/.134)
+                if long_sleeve:
+                    # Leave the elbow cap and shoulder fixed.
+                    v.z+=.008*sin(pi*v.y/.326)**2
+                else:
+                    v.y+=.014*max(0,v.y/.134)
             elif name=='Cuff'+side:
-                v.y+=.009
+                t=min(1.,max(0.,v.y/.247)) if long_sleeve else 1.
+                v.y+=.009*t*t*(3-2*t)
         bake('Sleeve '+side,3*inertia(arm,2.9)+.18*gust,cuff)
 
 
