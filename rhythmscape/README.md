@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.181 Commercial Beta
+# RhythmScape Studio 1.1.182 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -616,3 +616,7 @@ Ikiwa folda ina jina la faili ya fremu, ihamishe nje ya hifadhi ya fremu kisha u
 If a cached frame changes during repair, wait for the other render to stop before choosing Resume. If a .partial- path appears, keep that file until you verify the finished MP4. Another writer may have claimed the original frame name.
 
 Fremu ikibadilika wakati wa ukarabati, subiri kazi nyingine ya kuunda video ikome kabla ya kuchagua Endelea. Ukiona njia ya faili yenye .partial-, hifadhi faili hiyo hadi uhakiki MP4 iliyokamilika. Kazi nyingine inaweza kuwa imetumia jina la fremu ya awali.
+
+If verification runs out of space, free space on the output drive. For cached exports choose Assemble MP4 again. For a retained direct render retry verification before closing Blender. When moving a project with a relative output path, move the output folder and frame cache with the .blend file.
+
+Ikiwa nafasi haitoshi wakati wa uhakiki, ongeza nafasi kwenye diski ya video. Kwa fremu zilizohifadhiwa, chagua Unganisha MP4 tena. Kwa video ya moja kwa moja iliyohifadhiwa kwa muda, rudia uhakiki kabla ya kufunga Blender. Ukihamisha mradi unaotumia njia inayotegemea eneo la mradi, hamisha folda ya video na fremu pamoja na faili la .blend.

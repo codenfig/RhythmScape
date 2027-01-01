@@ -318,12 +318,23 @@ def check_container(movie, sw=False, cached=True):
     raise IncompleteMP4(reason + action)
 
 
+def check_verification(result, pcm, expected, sw, cached):
+    # A full scratch volume can stop the audio check even for a valid MP4.
+    if result.returncode and getattr(result, 'stderr', None) and storage_error(result, sw):
+        if cached:
+            raise ValueError('Nafasi haitoshi kwa uhakiki. Fremu zimehifadhiwa. Ongeza nafasi kisha ujaribu Unganisha MP4 tena.' if sw else
+                             'Insufficient space for verification. Frames retained. Free space and retry Assemble MP4.')
+        raise ValueError('Nafasi haitoshi kwa uhakiki. Ongeza nafasi kwenye diski ya video.' if sw else
+                         'Insufficient space for verification. Free space on the output drive.')
+    check_decode(result.returncode, result.stdout, pcm, expected, sw, cached)
+
+
 def verify_movie(movie, expected, sw=False, cached=True):
     check_container(movie, sw, cached)
     with tempfile.TemporaryDirectory(dir=movie.parent) as folder:
         pcm = audio_check_path(Path(folder))
         result = subprocess.run(verification_command(movie, pcm), capture_output=True)
-        check_decode(result.returncode, result.stdout, pcm, expected, sw, cached)
+        check_verification(result, pcm, expected, sw, cached)
 
 
 def movie_status(path, stamp):
@@ -539,6 +550,8 @@ def check_assembly(sound, folder, sw=False):
             pcm = audio_check_path(root)
             result = subprocess.run(verification_command(movie, pcm),
                                     capture_output=True, timeout=15)
+            if result.returncode and storage_error(result, sw):
+                raise subprocess.CalledProcessError(result.returncode, result.args, stderr=result.stderr)
             check_decode(result.returncode, result.stdout, pcm, 3, sw, cached=False)
         except subprocess.TimeoutExpired as exc:
             raise ValueError('Muda wa jaribio la MP4 umeisha. Kagua FFmpeg na diski.' if sw else

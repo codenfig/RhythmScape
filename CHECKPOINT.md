@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.182 • Linux Blender 4.3.2 passed 26/26 extracted suites and rollback. A child Blender exited abruptly after seven writes. A fresh process reopened the relocated relative-path project, preserved seven PNGs, resumed 23 and verified 30 frames and audio. Injected FFmpeg disk exhaustion in cached and direct verification. Next test actual process loss during assembly and retry with abandoned scratch folders, including stale output protection. Physical disk exhaustion, remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.181 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Simulated cancellation, saved and reopened project, preserved 25 cached PNGs and rendered five gaps, decoded 30 frames. Injected replacement during validation, quarantine and competing restore. Next test actual process interruption and restart across Blender processes, including disk-full errors and relative output paths. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.180 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Blocked frame 29 left damaged frame 5 intact before retry in both languages. Dynamic portrait passed 461 samples including two six-frame reverse cues. Peak palm step fell from 8.51 to 6.38 degrees. Next test cache replacement during quarantine and interrupted resume after reopening a saved Blender project. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.

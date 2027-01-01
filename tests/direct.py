@@ -463,6 +463,15 @@ with tempfile.TemporaryDirectory() as folder:
                     raise AssertionError('Occupied output accepted')
                 target.unlink()
                 with patch.object(direct,'bpy', SimpleNamespace(app=api.app)):
+                    cmd = [shutil.which('python3') or 'python', '-c',
+                           "import sys; sys.exit('No space left on device')"]
+                    with patch.object(delivery,'verification_command',return_value=cmd):
+                        direct.retry(s,opts)
+                        assert direct.poll()
+                        direct._job['proc'].wait(timeout=5)
+                        assert direct.poll() is None
+                    assert 'Nafasi' in opts.result, opts.result
+                    assert not target.exists() and retained.read_bytes()==out.read_bytes()
                     direct.retry(s,opts)
                     assert direct.poll()
                     target.write_bytes(b'late peer')

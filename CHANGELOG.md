@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.182 Commercial Beta
+
+- Explain disk exhaustion during MP4 verification in English and Swahili. Exercise recovery in a separate Blender process after an abrupt render exit and project relocation, then verify all 30 frames and audio.
+
 ## 1.1.181 Commercial Beta
 
 - Detect replacement PNGs during validation and quarantine. Restore them only if the frame name is free. Verify recovery after saving and reopening a cancelled project with packed audio.

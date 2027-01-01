@@ -384,13 +384,15 @@ def poll():
             _job['since'] = time.monotonic()
             with log.open('wb') as stream:
                 _job['proc'] = subprocess.Popen(delivery.verification_command(movie, pcm),
-                    stdout=stream, stderr=subprocess.DEVNULL)
+                    stdout=stream, stderr=subprocess.STDOUT)
             return .3
         if proc.poll() is None:
             _check_activity(log, pcm)
             progress.refresh()
             return .3
-        delivery.check_decode(proc.returncode, log.read_bytes(), pcm, _job['frames'], _job['sw'], False)
+        data = log.read_bytes()
+        result = subprocess.CompletedProcess(proc.args, proc.returncode, data, data if proc.returncode else None)
+        delivery.check_verification(result, pcm, _job['frames'], _job['sw'], False)
         _job['verified'] = True
         _publish()
     except Exception as exc:
