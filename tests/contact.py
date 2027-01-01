@@ -52,6 +52,8 @@ addon_utils.enable('rigify',default_set=True)
 for reverse,cue in ((False,'Love'),(True,'Journey'),(False,None),(True,None)):
     # Hold the camera on stage so Journey tests the dance pose, not a trail walk.
     story=dict(shots=[(1,'Love','Verse')],sections=[(1,cue,'Verse')]) if cue else None
+    if cue=='Journey':
+        story['sections']=[(1,'Love','Verse'),(49,'Journey','Verse'),(133,'Love','Verse')]
     levels=[.1]*8+[.75]*8
     expected='WAVE / SHUFFLE'
     if reverse:
@@ -91,7 +93,10 @@ for reverse,cue in ((False,'Love'),(True,'Journey'),(False,None),(True,None)):
     previous={}
     angles=[]
     offsets=[]
-    for tick in range(148,199) if reverse else range(278,329):
+    ticks=range(148,199) if reverse else range(278,329)
+    if cue=='Journey':
+        ticks=[*range(78,119),*ticks,*range(246,287)]
+    for tick in ticks:
         s.frame_set(tick//2,subframe=(tick%2)*.5)
         graph=bpy.context.evaluated_depsgraph_get()
         mesh=lead.evaluated_get(graph).data
@@ -114,6 +119,13 @@ for reverse,cue in ((False,'Love'),(True,'Journey'),(False,None),(True,None)):
             previous[name]=q
     if cue:
         print(cue,'offset',min(offsets),max(offsets),flush=True)
+        if cue=='Journey':
+            for segment in (offsets[:41],offsets[-41:][::-1]):
+                assert abs(segment[0]-.085)<.002 and abs(segment[-1]-.32)<.002
+                assert abs(segment[20]-.2025)<.002
+                steps=[y-x for x,y in zip(segment,segment[1:])]
+                assert min(steps)>-.0001 and max(steps)<.014,steps
+            offsets=offsets[41:-41]
         target=.085 if cue=='Love' else .32
         assert max(abs(x-target) for x in offsets)<.002
     print(expected,'minimum clearance',min(gaps))

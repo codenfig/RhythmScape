@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.171 Commercial Beta
+
+- Blend on-stage Love and Journey poses directly over 14 frames when each section lasts at least 14 frames. Keep Journey hands farther forward. Test off-beat changes in both directions with articulated fingers.
+
 ## 1.1.170 Commercial Beta
 
 - Keep sustained Love and Journey hand gestures through automatic phrase changes. Separate the thumbs in Love. Check hand and torso intersections and wrist drift in the Trail outfit.
