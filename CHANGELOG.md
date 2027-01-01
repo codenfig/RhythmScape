@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.159 Commercial Beta
+
+- Keep short vocal endings from cutting early to a nearby beat. Respect rapid changes into and out of Journey after an instrumental opening.
+
 ## 1.1.158 Commercial Beta
 
 - Preserve a half-second or longer opening before a Journey lyric and keep the first vocal camera cut after an instrumental opening on the lyric cue when at least 31 frames remain.

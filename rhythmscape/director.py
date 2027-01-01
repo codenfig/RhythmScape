@@ -215,8 +215,17 @@ def plan(rows,offset,end,grid,energy,sw=False):
                 k=='Journey' or (index>=2 and sections[index-2][1]=='Journey'))
             # The first vocal entry should not disappear behind the 55-frame
             # camera hold or move to an earlier beat in the intro.
-            vocal_entry = index==1 and previous_theme=='Instrumental' and end-f>=30
+            vocal_entry = index==1 and previous_theme=='Instrumental'
             if trail_break or trail_return or vocal_entry:
+                # A beat before a short ending cannot extend its actual duration.
+                if trail_break or trail_return or end-f>=30:
+                    shots.append((f,k,label))
+                continue
+            # A short opening phrase can otherwise hide the entire walk or
+            # keep the lead walking through the following vocal scene.
+            if (index==2 and sections[0][1]=='Instrumental'
+                    and (k=='Journey') != (previous_theme=='Journey')
+                    and 15<=f-shots[-1][0]<55 and end-f>=30):
                 shots.append((f,k,label))
                 continue
         cut=min(grid,key=lambda x:abs(x-f)) if grid else f

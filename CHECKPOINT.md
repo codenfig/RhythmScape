@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.159 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. English and Swahili 30/31-frame Love endings and rapid Journey changes tested with overrides at 99 and 75. Next test short Journey gait speed and foot contact at 15–54 frames and verify lookout timing. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.158 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Tested trimmed English and Swahili Journey and Love entrances against mouth tracks, camera and walking. Next check rapid scene changes after the first vocal entry and the 30/31-frame end boundary with manual location overrides. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.157 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Checked portrait camera continuity and walking restart at 271 frames solo and 272 with companion. Camera plans tested through 900 frames. Next test portrait Journey transitions with a trimmed instrumental opening and late vocal entry, checking lyric timing and camera selection. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.

@@ -107,6 +107,26 @@ with tempfile.TemporaryDirectory() as folder:
         assert strips['Location 2'].scene==b and strips['Location 2'].frame_final_start==expected
         assert strips['Location 3'].scene==a and strips['Location 3'].frame_final_start==76
         bpy.data.scenes.remove(edit)
+    # A nearby beat must not create an early close-up before the voice.
+    for love,walk in [('love','walk'),('upendo','safari')]:
+        for entry in (90,91):
+            ending=director.plan([((entry-1)/30,4,love)],0,120,[1,86],[])
+            assert [r[0] for r in ending['shots']]==([1,90] if entry==90 else [1]),ending
+            master['storyboard']=json.dumps(ending)
+            assert locations.theme_schedule(master)['Love'][1]==[(entry,121)]
+            edit=locations.assemble(master,themes={'Love':b.name},cuts={entry:a.name,99:b.name},follow=True)
+            assert locations.strips(edit)['Location 2'].frame_final_start==99
+            bpy.data.scenes.remove(edit)
+        for first,second in [(love,walk),(walk,love)]:
+            rapid=director.plan([(1.5,2.2,first),(2.2,4,second)],0,120,beats,[])
+            assert [r[0] for r in rapid['shots']]==[1,46,67],rapid
+            travel=director.excursions(rapid,120)
+            assert set(travel)==set(range(46,67) if first==walk else range(67,121))
+            master['storyboard']=json.dumps(rapid)
+            theme=rapid['shots'][-1][1]
+            edit=locations.assemble(master,themes={theme:b.name},cuts={67:a.name,75:b.name},follow=True)
+            assert locations.strips(edit)['Location 2'].frame_final_start==75
+            bpy.data.scenes.remove(edit)
     tail=director.plan([(0,2.5,'rain')],0,120,beats,[])
     assert tail['location_sections'][-1]==(76,'Instrumental','Break')
     assert 'location_sections' not in director.plan([(0,2.5,'rain')],0,119,beats,[])
