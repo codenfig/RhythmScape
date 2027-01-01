@@ -53,7 +53,8 @@ for reverse,cue in ((False,'Love'),(True,'Journey'),(False,None),(True,None)):
     # Hold the camera on stage so Journey tests the dance pose, not a trail walk.
     story=dict(shots=[(1,'Love','Verse')],sections=[(1,cue,'Verse')]) if cue else None
     if cue=='Journey':
-        story['sections']=[(1,'Love','Verse'),(49,'Journey','Verse'),(133,'Love','Verse')]
+        story['sections']=[(1,'Love','Verse'),(49,'Journey','Verse'),(133,'Love','Verse'),
+                           (163,'Love','Refrain'),(185,'Journey','Verse'),(191,'Love','Verse')]
     levels=[.1]*8+[.75]*8
     expected='WAVE / SHUFFLE'
     if reverse:
@@ -95,7 +96,7 @@ for reverse,cue in ((False,'Love'),(True,'Journey'),(False,None),(True,None)):
     offsets=[]
     ticks=range(148,199) if reverse else range(278,329)
     if cue=='Journey':
-        ticks=[*range(78,119),*ticks,*range(246,287)]
+        ticks=[*range(78,119),*ticks,*range(246,287),*range(306,405)]
     for tick in ticks:
         s.frame_set(tick//2,subframe=(tick%2)*.5)
         graph=bpy.context.evaluated_depsgraph_get()
@@ -120,6 +121,11 @@ for reverse,cue in ((False,'Love'),(True,'Journey'),(False,None),(True,None)):
     if cue:
         print(cue,'offset',min(offsets),max(offsets),flush=True)
         if cue=='Journey':
+            motion=offsets[-99:]
+            offsets=offsets[:-99]
+            assert max(abs(x-.085) for x in motion[:41])<.002
+            assert .22<motion[70]<.23 and abs(motion[-1]-.085)<.002
+            assert max(abs(a-b) for a,b in zip(motion,motion[1:]))<.014
             for segment in (offsets[:41],offsets[-41:][::-1]):
                 assert abs(segment[0]-.085)<.002 and abs(segment[-1]-.32)<.002
                 assert abs(segment[20]-.2025)<.002

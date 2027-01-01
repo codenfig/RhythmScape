@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.172 Commercial Beta
+
+- Sustain repeated Love and Journey gestures across section labels. Blend brief cues with reduced reach and arc hands forward between poses. Check repeated Love and a six-frame Journey with Rigify.
+
 ## 1.1.171 Commercial Beta
 
 - Blend on-stage Love and Journey poses directly over 14 frames when each section lasts at least 14 frames. Keep Journey hands farther forward. Test off-beat changes in both directions with articulated fingers.

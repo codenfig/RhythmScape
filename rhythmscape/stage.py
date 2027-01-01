@@ -5,21 +5,35 @@ from mathutils import Vector as V, Matrix
 
 def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style="AUTO",world="CLASSIC",spotlight=True,circle=False,singer="OFF",singing_track=None,character="CLASSIC",companion=False,vfx_mode="FESTIVAL",glow=1,story=None):
     from . import dynamics, stride
-    journey_weight={}
+    journey_delta={}
     if story:
      from . import director
      sections=story['sections']
      cuts=[r[0] for r in sections]
      # Crossfade directly instead of dropping to the base dance at the cut.
      if style=='AUTO':
-      for i,cut in enumerate(cuts[1:],1):
-       before,after=sections[i-1][1],sections[i][1]
-       if {before,after}!={'Love','Journey'}:continue
-       stop=cuts[i+1] if i+1<len(cuts) else end+1
-       if min(cut-cuts[i-1],stop-cut)<14:continue
-       for frame in range(max(1,cut-7),min(end,cut+7)+1):
-        weight=stride.smooth((frame-cut+7)/14)
-        journey_weight[frame]=weight if after=='Journey' else 1-weight
+      # Only fade to the base dance at the ends of a connected gesture run.
+      spans={}
+      first=0
+      while first<len(sections):
+       if sections[first][1] not in ('Love','Journey'):
+        first+=1
+        continue
+       last=first+1
+       while last<len(sections) and sections[last][1] in ('Love','Journey'):
+        last+=1
+       stop=cuts[last] if last<len(cuts) else end+8
+       for i in range(first,last):
+        spans[i]=(cuts[first],stop)
+        if i==first or sections[i][1]==sections[i-1][1]:continue
+        cut=cuts[i]
+        sign=1 if sections[i][1]=='Journey' else -1
+        # Replace each abrupt step with a smooth one. Overlapping ramps
+        # add up to a shorter, smaller gesture without a hard reversal.
+        for frame in range(max(1,cuts[first],cut-7),min(end+1,stop,cut+8)):
+         correction=stride.smooth((frame-cut+7)/14)-int(frame>=cut)
+         journey_delta[frame]=journey_delta.get(frame,0.)+sign*correction
+       first=last
     travel=director.excursions(story,end) if story else {}
     route=sorted({k for f in travel for k in (f-1,f,f+1) if 1<=k<=end})
     # Hold the old shot through subframes instead of sliding the performer
@@ -750,8 +764,8 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      times=sorted(set(list(range(1,end+1,4))+[f for f in grid if 1<=f<=end]+[end]))
      if physics:
       times=sorted(set(times).union(range(1,end+1,2)))
-     if journey_weight and role=='dance':
-      times=sorted(set(times).union(journey_weight))
+     if journey_delta and role=='dance':
+      times=sorted(set(times).union(journey_delta))
      if transfers and not music:times=sorted(transfers.union(times))
      # Sample the lead's fast shuffle on each frame so interpolated
      # forearm rotation tracks the hand through changes of direction.
@@ -934,8 +948,12 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
          if cue in ('Love','Journey'):
           love=V((h*.085,-.26,.325+.018*cos(t*2)))
           journey=V((h*.32,-.25-.17*h*cos(t),.12+.11*h*cos(t)))
-          target=love.lerp(journey,journey_weight.get(f,float(cue=='Journey')))
-          if f in journey_weight:blend=1.
+          weight=float(cue=='Journey')+journey_delta.get(f,0.)
+          target=love.lerp(journey,min(1.,max(0.,weight)))
+          # Reach forward around the torso between the two poses.
+          target.y-=.32*weight*(1-weight)
+          begin,stop=spans.get(ix,(start,end+8))
+          blend=max(0.,min(1.,(f-begin)/7,(stop-f)/7))
          if cue in ('Faith','Hope','Dawn'):target=(h*(.475+.05*sin(t)),-.12,.88+.04*cos(t))
          if cue=='Heartbreak':target=(h*.19,-.24,.28 if h==1 else .015)
          if target:hand=hand.lerp(hips+V(target),blend)
