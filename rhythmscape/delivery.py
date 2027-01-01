@@ -144,31 +144,51 @@ def prepare(scene, folder, repair, verified=None, *, gaps=None, sw=False):
     r = scene.render
     missing = 0
     damaged = []
+    changed = 'Fremu imebadilika. Jaribu tena.' if sw else 'Cached frame changed. Retry resume.'
+
+    def identity(info):
+        # Rename can update ctime even when the contents are unchanged.
+        return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
+
     for i in range(1, scene.frame_end + 1):
         path = folder / f'f{i:06d}.png'
-        if path.is_symlink():
-            raise ValueError('Unexpected frame link')
-        if not cached_frame(path, r.resolution_x, r.resolution_y, verified if verified and path in verified else None):
-            missing += 1
-            if gaps is not None:
-                gaps.add(i)
-            try:
-                info = path.lstat()
-                mode = info.st_mode
-            except FileNotFoundError:
-                continue
-            if not stat.S_ISREG(mode):
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            info = None
+        if info is not None:
+            if stat.S_ISLNK(info.st_mode):
+                raise ValueError('Unexpected frame link')
+            if not stat.S_ISREG(info.st_mode):
                 raise ValueError((f'Hamisha kipengee kinachozuia fremu {path.name} kisha uendelee. ' if sw else
                                   f'Move the item blocking frame {path.name}, then resume. ') + str(folder))
+            memo = verified if verified and path in verified else None
+            if cached_frame(path, r.resolution_x, r.resolution_y, memo):
+                continue
             if repair:
                 damaged.append((path, info))
+        missing += 1
+        if gaps is not None:
+            gaps.add(i)
     if repair:
         # Finish scanning before quarantining any incomplete PNGs.
         for path, info in damaged:
             current = path.lstat()
-            if (current.st_dev, current.st_ino, current.st_size, current.st_mtime_ns) != (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns):
-                raise ValueError('Fremu imebadilika. Jaribu tena.' if sw else 'Cached frame changed. Retry resume.')
-            path.rename(folder / (path.name + '.partial-' + uuid.uuid4().hex))
+            if identity(current) != identity(info) or current.st_ctime_ns != info.st_ctime_ns:
+                raise ValueError(changed)
+            partial = folder / (path.name + '.partial-' + uuid.uuid4().hex)
+            path.rename(partial)
+            moved = partial.lstat()
+            if identity(moved) != identity(info):
+                # A writer won the check-to-rename race. Restore exclusively,
+                # leaving the moved file recoverable if the name is taken.
+                if stat.S_ISREG(moved.st_mode):
+                    try:
+                        os.link(partial, path)
+                    except OSError:
+                        raise ValueError(f'{changed} {partial}') from None
+                    partial.unlink()
+                raise ValueError(changed)
         r.image_settings.file_format = 'PNG'
         r.image_settings.color_mode = 'RGB'
         r.image_settings.color_depth = '8'

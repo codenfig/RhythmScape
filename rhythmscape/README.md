@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.180 Commercial Beta
+# RhythmScape Studio 1.1.181 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -612,3 +612,7 @@ Kwa sehemu fupi ya Hope kati ya mikao tofauti ya Unity au kati ya Unity na Rain,
 
 If a folder occupies a frame filename, move that folder out of the frame cache and choose Resume. Keep completed PNGs in place.
 Ikiwa folda ina jina la faili ya fremu, ihamishe nje ya hifadhi ya fremu kisha uchague Endelea. Acha faili za PNG zilizokamilika mahali pake.
+
+If a cached frame changes during repair, wait for the other render to stop before choosing Resume. If a .partial- path appears, keep that file until you verify the finished MP4. Another writer may have claimed the original frame name.
+
+Fremu ikibadilika wakati wa ukarabati, subiri kazi nyingine ya kuunda video ikome kabla ya kuchagua Endelea. Ukiona njia ya faili yenye .partial-, hifadhi faili hiyo hadi uhakiki MP4 iliyokamilika. Kazi nyingine inaweza kuwa imetumia jina la fremu ya awali.

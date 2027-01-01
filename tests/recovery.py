@@ -108,6 +108,41 @@ with tempfile.TemporaryDirectory() as tmp:
         assert blocked.is_dir() and f.read_bytes()==bad
     blocked.rmdir()
     blocked.write_bytes(saved_frame)
+    # A second render completes the PNG during validation or at rename.
+    real_complete,real_rename=d.complete,Path.rename
+    def replace_frame():
+        fresh=folder/'replacement.png'
+        fresh.write_bytes(good)
+        fresh.replace(f)
+    def during_check(path,*args):
+        valid=real_complete(path,*args)
+        if path==f:replace_frame()
+        return valid
+    def during_rename(path,destination):
+        if path==f:replace_frame()
+        return real_rename(path,destination)
+    for owner,method,replacement in ((d,'complete',during_check),(Path,'rename',during_rename)):
+        with patch.object(owner,method,replacement):
+            try:d.prepare(s,folder,True)
+            except ValueError as exc:assert 'changed' in str(exc),exc
+            else:raise AssertionError('replacement quarantined during '+method)
+        assert f.read_bytes()==good
+        f.write_bytes(bad)
+    def competing_write(path,destination):
+        result=during_rename(path,destination)
+        if path==f:path.write_bytes(b'new write in progress')
+        return result
+    with patch.object(Path,'rename',competing_write):
+        try:d.prepare(s,folder,True,sw=True)
+        except ValueError as exc:
+            retained_png=next(folder.glob('*.partial-*'))
+            assert 'imebadilika' in str(exc) and str(retained_png) in str(exc)
+            assert retained_png.read_bytes()==good
+            assert f.read_bytes()==b'new write in progress'
+            retained_png.unlink()
+            f.write_bytes(bad)
+        else:raise AssertionError('concurrent writer overwritten')
+    print('PASS replacement during validation, quarantine and exclusive restore')
     assert d.prepare(s,folder,True)==1 and not f.exists()
     assert next(folder.glob('*.partial-*')).read_bytes()==bad
     f.write_bytes(good)
@@ -280,12 +315,18 @@ with tempfile.TemporaryDirectory() as tmp:
     d.progress.cancelled(s)
     assert d.progress.summary(s,True)[1]=='Fremu 25/30'
     assert d.progress.summary(s,True)[2].startswith('Imesimama')
+    project=root/'interrupted.blend'
+    assert bpy.ops.wm.save_as_mainfile(filepath=str(project))=={'FINISHED'}
+    assert bpy.ops.wm.open_mainfile(filepath=str(project))=={'FINISHED'}
+    s=bpy.context.scene
+    assert d.job(s)==(target,cache)
+    assert d.prepare(s,cache,False)==5
     retained={i:p.stat().st_mtime_ns for i,p in paths.items() if p.exists()}
     assert bpy.ops.rhythmscape.delivery()=={'FINISHED'}
     assert d.progress.summary(s)[1]=='30/30 frames',d.progress.summary(s)
     assert all(paths[i].stat().st_mtime_ns==stamp for i,stamp in retained.items())
     assert all(paths[i].read_bytes()==saved[i] for i in retained)
-    print('PASS scattered gaps, cached callback, duplicate write and cancellation')
+    print('PASS reopened saved project, scattered gaps, cached callback, duplicate write and cancellation')
     assert bpy.ops.rhythmscape.delivery(finish=True)=={'FINISHED'}
     settings=bpy.context.window_manager.rhythmscape
     assert not d.export_warning(settings)

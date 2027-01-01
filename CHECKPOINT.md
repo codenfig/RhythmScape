@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.181 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Simulated cancellation, saved and reopened project, preserved 25 cached PNGs and rendered five gaps, decoded 30 frames. Injected replacement during validation, quarantine and competing restore. Next test actual process interruption and restart across Blender processes, including disk-full errors and relative output paths. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.180 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Blocked frame 29 left damaged frame 5 intact before retry in both languages. Dynamic portrait passed 461 samples including two six-frame reverse cues. Peak palm step fell from 8.51 to 6.38 degrees. Next test cache replacement during quarantine and interrupted resume after reopening a saved Blender project. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.179 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Dynamic portrait Rigify Trail with synthetic vocals passed 381 samples including eight-frame Hope between Unity bounce and clap and from Unity clap to Rain. Peak palm step fell from 40.01 to 6.38 degrees, minimum cuff clearance 8.84 mm. Next check reverse short transitions and cues shorter than eight frames for angular speed, then resume export interruption and recovery verification. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.

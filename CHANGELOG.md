@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.181 Commercial Beta
+
+- Detect replacement PNGs during validation and quarantine. Restore them only if the frame name is free. Verify recovery after saving and reopening a cancelled project with packed audio.
+
 ## 1.1.180 Commercial Beta
 
 - Smooth six-frame Hope wrist turns without moving lyric cuts. Detect blocked PNG paths before moving incomplete frames on resume. Report the blocking item in English or Swahili.
