@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.175 Commercial Beta
+
+- Blend wrist rotation and hand positions between Unity verse claps and Hope. Check portrait framing, lift and both clap beats around a 16-frame Hope cue.
+
 ## 1.1.174 Commercial Beta
 
 - Ease the hands into and out of Hope without an unintended clap. Test Rain to Hope and back in portrait with articulated fingers, checking wrist rotation, cuff clearance and camera bounds.

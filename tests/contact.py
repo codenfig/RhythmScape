@@ -69,7 +69,8 @@ for reverse,cue in ((True,'Portrait'),(True,'Mixed'),(False,'Love'),(True,'Journ
     if cue=='Portrait':
         s['rs_shape']='TALL'
         s.render.resolution_x,s.render.resolution_y=360,640
-        shots=[(1,'Rain','Verse'),(27,'Hope','Verse'),(80,'Rain','Verse')]
+        shots=[(1,'Rain','Verse'),(27,'Hope','Verse'),(80,'Rain','Verse'),
+               (105,'Unity','Verse'),(135,'Hope','Verse'),(151,'Unity','Verse')]
         story=dict(shots=shots,sections=shots)
         bounds=[]
     s['rs_rigify']=reverse
@@ -109,14 +110,22 @@ for reverse,cue in ((True,'Portrait'),(True,'Mixed'),(False,'Love'),(True,'Journ
         ticks=[*range(78,119),*ticks,*range(246,287),*range(306,405)]
     if cue=='Mixed':
         ticks=range(60,461)
-    if cue=='Portrait':ticks=range(40,177)
+    if cue=='Portrait':
+        ticks=[*range(40,177),*range(238,333)]
+        lifts=[]
     for tick in ticks:
         s.frame_set(tick//2,subframe=(tick%2)*.5)
         graph=bpy.context.evaluated_depsgraph_get()
         mesh=lead.evaluated_get(graph).data
         left,right=[make(mesh) for make in palms]
         body=torso(mesh)
-        assert not (left.overlap(right) or left.overlap(body) or right.overlap(body)),tick
+        assert not (left.overlap(body) or right.overlap(body)),tick
+        if cue=='Portrait' and tick in (252,328):
+            # Unity palms meet on beats 126 and 164 without passing through.
+            gap=min(mesh.vertices[i].co.x for i in cuffs[1][2])-max(mesh.vertices[i].co.x for i in cuffs[0][2])
+            assert abs(gap)<.001,(tick,gap)
+        else:
+            assert not left.overlap(right),tick
         def center(ids):
             return sum((mesh.vertices[i].co for i in ids),Vector())/len(ids)
         for elbow,rim,hand in cuffs:
@@ -134,15 +143,18 @@ for reverse,cue in ((True,'Portrait'),(True,'Mixed'),(False,'Love'),(True,'Journ
         bones=rig.evaluated_get(graph).pose.bones
         if cue:
             offsets.append(abs(bones['Hand1'].head.x-bones['Chest'].head.x))
+        if cue=='Portrait' and tick>=238:
+            lifts.append(bones['Hand1'].head.z-bones['Chest'].head.z)
         for name in names:
             q=rig.evaluated_get(graph).pose.bones[name].matrix.to_quaternion()
-            if name in previous:
+            if name in previous and not (cue=='Portrait' and tick==238):
                 angles.append((degrees(2*acos(min(1,abs(previous[name].dot(q))))),tick,name))
             previous[name]=q
     if cue=='Portrait':
         print('portrait',max(bounds),max(angles),min(gaps),flush=True)
-        assert max(bounds)<.95 and max(angles)[0]<1
-        assert max(offsets)>.48 and offsets[0]<.38 and offsets[-1]<.38
+        assert lifts[48]>.78 and max(a for a,t,_ in angles if t>=238)>5
+        assert max(bounds)<.95 and max(a for a,t,_ in angles if t<238)<1
+        assert max(offsets)>.48 and offsets[0]<.38 and offsets[136]<.38
     elif cue=='Mixed':
         # Frames 45, 90, 130 and 170 sample brief Love, Heartbreak, Hope and Love.
         assert .17<offsets[30]<.19 and abs(offsets[120]-.19)<.002

@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.175 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Unity verse to 16-frame Hope and back in portrait Rigify Trail passed 95 additional half-frame samples with clap beats 126 and 164. Peak wrist rotation fell from 51.04 to 7.55 degrees per half frame. Next test asymmetric short Rain to Hope to Unity and reverse for midpoint snaps, then Unity refrain. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.174 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Portrait Rain to Hope and back in Rigify Trail passed 137 half-frame samples, minimum cuff clearance 7.7 mm, peak palm rotation fell from 51 to 0 degrees per half frame. Next test Hope beside Unity claps and short isolated Hope cues under 24 frames for wrist continuity and adequate lift. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.173 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Mixed Journey, brief Love, Heartbreak and Hope on-stage Rigify Trail test saw six collision samples fall to zero across 401 half-frame samples. Peak lateral right wrist step fell from 84.8 to 20.2 mm. Next check Hope entry and exit with non-gesture cues for partial-blend clap rotation and portrait framing. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
