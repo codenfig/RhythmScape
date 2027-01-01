@@ -14,15 +14,18 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      return V((h*(.475+.05*sin(t)),-.12,.88+.04*cos(t)))
     gesture_delta={}
     hope_frames=set()
+    edge_mix={}
     clap_edges=set()
     bounce_edges=set()
     refrain_mix={}
     def bounce_pose(h,turn,power,spring):
      reach=(.24+.32*power)*(.88+.12*cos(turn))
      return V((h*reach,-.18+.16*h*sin(turn)*power,.12+power*(.47+.32*spring)))
-    def clap_pose(h,t,power,phase):
+    def clap_pose(h,t,power,phase,vocal_weight):
      rotation=(Matrix.Rotation(-.95,3,'X') @ Matrix.Rotation(h*pi/2,3,'Y')).to_quaternion()
-     return V((h*(.041+.43*power*sin(t)**2),-.443+.145*sin(t)**2,.32+.16*power+.16*power*sin(t*.5+phase))),rotation
+     offset=V((h*(.041+.43*power*sin(t)**2),-.443+.145*sin(t)**2,.32+.16*power+.16*power*sin(t*.5+phase)))
+     offset.z-=vocal_weight*max(0.,offset.z-.34)
+     return offset,rotation
     if story:
      from . import director
      sections=story['sections']
@@ -56,7 +59,9 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
           if not 0<=neighbor<len(sections) or sections[neighbor][1]!='Unity':continue
           # Match the first or last Unity frame, including quiet refrains.
           sample=max(1,min(end,edge-1 if neighbor<first else edge))
-          if sections[neighbor][2]!='Refrain' or energy[sample]<=.65:
+          verse=sections[neighbor][2]!='Refrain'
+          edge_mix[edge]=1. if verse else refrain_mix.get(sample,float(energy[sample]<=.65))
+          if verse or energy[sample]<=.65:
            clap_edges.add(edge)
           else:bounce_edges.add(edge)
           hope_frames.update(range(max(1,edge-12),min(end+1,edge+13)))
@@ -914,6 +919,12 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        yaw=.12*sin(phase_walk*1.6)+.62*gesture*glance
        pose('Head',hips+V((0,0,.718)),(Matrix.Rotation(yaw,3,'Z')@Matrix.Rotation(-.13*gesture*look,3,'X')).to_quaternion())
       else:pose('Head',hips+V((roll*.55,0,.718+.023*power*sin(2*t))), (Matrix.Rotation(.21*power*sin(turn*.53),3,'Z')@Matrix.Rotation(.126*power*cos(t*2),3,'X')).to_quaternion())
+      vocal_weight=0.
+      if singing:
+       # Keep the contact plane intact while easing claps down for vocals.
+       jaw,lips=singing_track
+       vocal_weight=max((1-abs(i+1-f)/6 for i in range(max(0,f-6),min(f+5,len(jaw),len(lips)))
+                   if jaw[i]>=.1 or abs(lips[i])>=.09),default=0.)
       for h in [-1,1]:
        step=max(0,h*sin(t))**2*power*(.018 if music else .08+.116*bass)
        if not music and move=='SHUFFLE':
@@ -965,14 +976,8 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         hand=hips+V((h*(.41+.16*sin(2*t+.23*idx)),-.14,.86+.09*spring)) if raised else hips+V((h*.32,-.17,.11))
        elif move=='CLAP' or role=='clap' or move=='REPLY':
         # Turn the 41 mm half-depth palm inward, thumbs out of the contact plane.
-        offset,palm=clap_pose(h,t,power,phase)
+        offset,palm=clap_pose(h,t,power,phase,vocal_weight)
         hand=hips+offset
-        if singing:
-         # Keep the contact plane intact while easing claps down for vocals.
-         jaw,lips=singing_track
-         vocal_weight=max((1-abs(i+1-f)/6 for i in range(max(0,f-6),min(f+5,len(jaw),len(lips)))
-                     if jaw[i]>=.1 or abs(lips[i])>=.09),default=0.)
-         hand.z-=vocal_weight*max(0.,hand.z-hips.z-.34)
        else:
         reach=(.24+.32*power)*(.88+.12*cos(turn))
         pump=(.18+.22*bass)*sin(t+h*.76+phase*.18)
@@ -984,8 +989,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         if story and role=='dance' and style=='AUTO':
          if cue=='Unity' and f in refrain_mix:
           mix=refrain_mix[f]
-          offset,rotation=clap_pose(h,t,power,phase)
-          if move=='CLAP':offset=hand-hips
+          offset,rotation=clap_pose(h,t,power,phase,vocal_weight)
           hand=hips+bounce_pose(h,turn,power,spring).lerp(offset,mix)
           palm=Matrix.Identity(3).to_quaternion().slerp(rotation,mix)
          if cue in ('Dawn','Faith'):
@@ -999,7 +1003,15 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
           begin,stop=spans.get(ix,(start,end+8))
           blend=max(0.,min(1.,(f-begin)/7,(stop-f)/7))
           edge=begin if f-begin<=stop-f else stop
-          if cue=='Hope' and f in hope_frames and (begin in clap_edges)!=(stop in clap_edges):
+          if cue=='Hope' and begin in edge_mix and stop in edge_mix and f in hope_frames:
+           # Carry the filtered Unity pose across the cut, including partial claps.
+           mix=edge_mix[edge]
+           pose_power=min(1.,drive*1.18)
+           offset,rotation=clap_pose(h,t,pose_power,phase,vocal_weight)
+           hand=hips+bounce_pose(h,turn,pose_power,spring).lerp(offset,mix)
+           blend=stride.smooth(abs(f-edge)/(8+2*mix))
+           palm=Matrix.Identity(3).to_quaternion().slerp(rotation,mix*(1-blend))
+          elif cue=='Hope' and f in hope_frames and (begin in clap_edges)!=(stop in clap_edges):
            # Independent ramps keep the wrist continuous when the nearest
            # edge switches from a clap to a sway or vice versa.
            entering=begin in clap_edges
@@ -1008,7 +1020,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
            relaxed=1-stride.smooth(min(1.,sway_time/12))
            total=clap+relaxed
            pose_power=min(1.,drive*1.18)
-           offset,rotation=clap_pose(h,t,pose_power,phase)
+           offset,rotation=clap_pose(h,t,pose_power,phase,vocal_weight)
            sway=pose_power*.68
            rest=V((h*(.29+.07*sway),-.14+.05*h*sin(turn),-.12+.22*sway+.09*sway*cos(turn)))
            rest.y-=.95*relaxed*(1-relaxed)
@@ -1017,7 +1029,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
            blend=max(0.,1-total)
           elif cue=='Hope' and edge in clap_edges and abs(f-edge)<=12:
            blend=stride.smooth(min(1.,abs(f-edge)/10))
-           offset,rotation=clap_pose(h,t,min(1,drive*1.18),phase)
+           offset,rotation=clap_pose(h,t,min(1,drive*1.18),phase,vocal_weight)
            hand=hips+offset
            palm=rotation.slerp(Matrix.Identity(3).to_quaternion(),blend)
           elif cue=='Hope' and edge in bounce_edges and abs(f-edge)<=12:

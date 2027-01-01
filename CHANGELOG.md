@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.178 Commercial Beta
+
+- Carry blended Unity refrain hand poses into and out of Hope when energy changes near the cut. Apply vocal clearance to partial claps. Test 311 portrait samples with synthetic vocal animation.
+
 ## 1.1.177 Commercial Beta
 
 - Smooth Unity refrain hand changes across the energy threshold. Blend short Hope lifts with the surrounding bounce. Check 191 portrait samples including a quiet clap and an eight-frame Hope cue.

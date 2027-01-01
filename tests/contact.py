@@ -73,7 +73,8 @@ for reverse,cue in ((True,'Dynamic'),(True,'Portrait'),(True,'Mixed'),(False,'Lo
                (89,'Hope','Verse'),(105,'Unity','Verse'),(135,'Hope','Verse'),(151,'Unity','Verse'),
                (169,'Hope','Verse'),(185,'Rain','Verse'),(204,'Hope','Verse'),(220,'Unity','Refrain')]
         if cue=='Dynamic':
-            shots=[(1,'Unity','Refrain'),(60,'Hope','Verse'),(68,'Unity','Refrain')]
+            shots=[(1,'Unity','Refrain'),(60,'Hope','Verse'),(68,'Unity','Refrain'),
+                   (163,'Hope','Verse'),(179,'Unity','Refrain')]
         story=dict(shots=shots,sections=shots)
         bounds=[]
     s['rs_rigify']=reverse
@@ -83,12 +84,17 @@ for reverse,cue in ((True,'Dynamic'),(True,'Portrait'),(True,'Mixed'),(False,'Lo
     grid=[1,20,41,59,79,101,121,140,151,161,173,182,193,203,215,225]
     if reverse:
         grid=[1,11,23,32,43,53,65,75,86,105,126,144,164,186,206,225]
+    vocals=None
     energy=[.8]*241
     if cue=='Dynamic':
         energy[90:96]=[.64,.66]*3
         energy[96:120]=[.6]*24
+        energy[161:163]=[.6]*2
+        energy[181:194]=[.6]*13
+        import numpy as np
+        vocals=(np.full(240,.4),np.full(240,.15))
     if cue=="Portrait":energy[220:]=[.6]*21
-    rs.stage.build(s,grid,240,0,False,energy,[.2]*241,levels,'AUTO','STAG',character='FINN',story=story)
+    rs.stage.build(s,grid,240,0,False,energy,[.2]*241,levels,'AUTO','STAG',character='FINN',story=story,singing_track=vocals)
     assert s['routine']==expected,s['routine']
     lead=next(o for o in s.objects if o.get('outfit')=='TRAIL')
     rig=next(m.object for m in lead.modifiers if m.type=='ARMATURE')
@@ -119,7 +125,7 @@ for reverse,cue in ((True,'Dynamic'),(True,'Portrait'),(True,'Mixed'),(False,'Lo
     if cue=='Mixed':
         ticks=range(60,461)
     if cue in ('Portrait','Dynamic'):
-        ticks=range(40,461) if cue=='Portrait' else range(90,281)
+        ticks=range(40,461) if cue=='Portrait' else range(90,401)
         lifts=[]
     for tick in ticks:
         s.frame_set(tick//2,subframe=(tick%2)*.5)
@@ -128,7 +134,7 @@ for reverse,cue in ((True,'Dynamic'),(True,'Portrait'),(True,'Mixed'),(False,'Lo
         left,right=[make(mesh) for make in palms]
         body=torso(mesh)
         assert not (left.overlap(body) or right.overlap(body)),tick
-        if (cue=='Portrait' and tick in (210,252,328,450)) or (cue=='Dynamic' and tick==210):
+        if (cue=='Portrait' and tick in (210,252,328,450)) or (cue=='Dynamic' and tick in (210,372)):
             # Unity palms meet on the sampled beats without passing through.
             gap=min(mesh.vertices[i].co.x for i in cuffs[1][2])-max(mesh.vertices[i].co.x for i in cuffs[0][2])
             assert abs(gap)<.001,(tick,gap)
@@ -159,6 +165,9 @@ for reverse,cue in ((True,'Dynamic'),(True,'Portrait'),(True,'Mixed'),(False,'Lo
                 angles.append((degrees(2*acos(min(1,abs(previous[name].dot(q))))),tick,name))
             previous[name]=q
     if cue=='Dynamic':
+        # Hope reaches up at frame 171. The vocal clap stays below the face at 186.
+        assert lifts[252]>.80 and abs(lifts[282]-.34)<.002
+        assert max(a for a,t,_ in angles if 310<=t<=370)<6
         assert max(bounds)<.95 and lifts[38]>.70
         assert 4<max(angles)[0]<6
         assert offsets[0]>.30 and offsets[-1]>.30 and abs(offsets[120]-.041)<.001

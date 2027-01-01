@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.177 Commercial Beta
+# RhythmScape Studio 1.1.178 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -603,3 +603,6 @@ Katika hali ya Auto, hakiki Rain → Hope → Unity na kisha mpangilio wa kinyum
 
 In Auto, Unity refrain hands blend between bouncing and clapping over a ten-frame window. Preview short Hope lifts between energetic refrains.
 Katika hali ya Auto, mikono hubadilika taratibu kati ya kurukaruka na kupiga makofi katika kiitikio cha Unity kwa muda wa fremu kumi. Hakiki sehemu fupi ya Hope kati ya viitikio vyenye nguvu.
+
+When previewing a singer, check that the hands stay below the face during Unity claps, including changes in energy near Hope.
+Unapohakiki mwimbaji, angalia kama mikono inabaki chini ya uso wakati wa kupiga makofi katika Unity, hata nguvu ya muziki inapobadilika karibu na sehemu ya Hope.
