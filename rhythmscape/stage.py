@@ -817,18 +817,21 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        _,phase_walk,look,signed_steps=trek
        direction=1 if signed_steps>0 else -1
        steps=abs(signed_steps)
-       # Short walks need most of their pause for the trailing foot.
-       settle=min(1.,look*(1 if steps<=2 else 1.5 if steps==3 else 3))
-       # Leave time for the hand to rise and return. Short stops only
-       # have room for a glance, not a full side-to-side sweep.
-       gesture=stride.smooth((steps-1)/4) if steps<4 else 1.
+       # Look progresses linearly from zero to one. Its frame increment
+       # gives the available settling time even on a reverse trail segment.
+       blend=0.
+       if look:
+        intervals=1/(look-travel[f-1][2])
+        blend=stride.smooth((intervals-15)/15)
+       settle=min(1.,look*(1 if steps<=2 else 1.5+1.5*blend))
+       gesture=stride.smooth((steps-1)/4) if steps<=2 else .5+.5*blend
        swing=direction*sin(pi*phase_walk)
        hips=V((.027*swing,.006,.853+.035*swing*swing))
        roll=.04*swing
       pose('Chest',hips,Matrix.Rotation(roll,3,'Y').to_quaternion())
       pose('Fabric',hips,Matrix.Rotation(.11*power*sin(turn-.55),3,'Y').to_quaternion())
       if trek:
-       glance=sin(pi*look)**2 if steps<4 else sin(look*pi*1.4)
+       glance=(1-blend)*sin(pi*look)**2+blend*sin(look*pi*1.4)
        yaw=.12*sin(phase_walk*1.6)+.62*gesture*glance
        pose('Head',hips+V((0,0,.718)),(Matrix.Rotation(yaw,3,'Z')@Matrix.Rotation(-.13*gesture*look,3,'X')).to_quaternion())
       else:pose('Head',hips+V((roll*.55,0,.718+.023*power*sin(2*t))), (Matrix.Rotation(.21*power*sin(turn*.53),3,'Z')@Matrix.Rotation(.126*power*cos(t*2),3,'X')).to_quaternion())

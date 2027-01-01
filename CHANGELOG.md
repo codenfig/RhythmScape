@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.162 Commercial Beta
+
+- Blend Journey lookout and rear-foot settling by pause duration. Check left shoe stability and head and hand movement across three- and four-step stops.
+
 ## 1.1.161 Commercial Beta
 
 - Use a smaller single glance on short Journey stops. Check evaluated head, hand and planted shoe displacement during one-step and three-step stops.

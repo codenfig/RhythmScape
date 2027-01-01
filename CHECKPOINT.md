@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.162 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Measured 36, 65 and 66 frame walks. At 66 frames peak hand displacement dropped from 0.1675 to 0.0837 and head from 0.0144 to 0.0052, with left shoe unchanged at 0.000053. Next check trailing shoe lift and landing during reverse walks and transitions into dancing. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.161 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Measured 54-frame stop peak mesh centroid displacement per frame before and after. Shoe 0.000047 unchanged, head 0.0132 to 0.0064, hand 0.150 to 0.101. Next evaluate left-foot support on two-step stops and speed across the three to four step threshold. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.160 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Checked travel speed and stopping time for 15–54 frames and evaluated sole clearance and projection on 15 and 54 frame walks. Next measure horizontal planted-foot drift and head and wrist velocities through short stops. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.

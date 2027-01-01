@@ -77,10 +77,10 @@ for start,stop in [(1,151),(151,301),(301,451),(451,601),(601,691)]:
         margins.append(row)
     print(start,stop,np.min(margins,0),'clipped',sum(min(row)<0 for row in margins),flush=True)
     assert np.min(margins)>.05
-def stop_metrics(first,last):
+def stop_metrics(first,last,shoe='Shoe1'):
     samples=[]
     ids=[]
-    for name in ('Shoe1','Head','Hand1'):
+    for name in (shoe,'Head','Hand1'):
         group=lead.vertex_groups[name].index
         ids.append([v.index for v in lead.data.vertices if any(g.group==group for g in v.groups)])
     for frame in range(first,last+1):
@@ -96,6 +96,22 @@ for first,last in ((624,630),(678,690)):
     assert drift<.001 and head_speed<.011 and hand_speed<.12
     if first==678:
         assert head_speed>.001 and hand_speed>.04
+
+# Compare the same 15-interval pause on either side of the step threshold.
+s=bpy.data.scenes.new('Short stops')
+bpy.context.window.scene=s
+s['rs_rigify']=True
+s['rs_shape']='TALL'
+s['rs_outfit']='TRAIL'
+shots=[(1,'Journey','Verse'),(37,'Love','Verse'),(61,'Journey','Verse'),(126,'Love','Verse'),(151,'Journey','Verse'),(217,'Love','Verse')]
+rs.stage.build(s,list(range(1,241,15)),240,0,False,[1.]*241,[1.]*241,[1.]*16,'STEP','FALLS',character='MIRA',companion=True,story=dict(shots=shots,sections=shots))
+lead=next(o for o in s.objects if o.name.startswith('Pop crew • 12'))
+speeds=[]
+for first,last,shoe in [(28,36,'Shoe-1'),(110,125,'Shoe1'),(201,216,'Shoe-1')]:
+    drift,head_speed,hand_speed=stop_metrics(first,last,shoe)
+    assert drift<.001 and .001<head_speed<.011 and .02<hand_speed<.12
+    speeds.append((head_speed,hand_speed))
+assert np.allclose(speeds[1],speeds[2],rtol=.1),speeds
 
 def break_sequence(length,bird):
     shots=[(1,'Journey','Verse'),(61,'Instrumental','Break'),(61+length,'Journey','Verse')]

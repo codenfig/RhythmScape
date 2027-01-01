@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.161 Commercial Beta
+# RhythmScape Studio 1.1.162 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -555,3 +555,7 @@ Katika safari fupi, mhusika hupiga hatua chache na hupunguza ishara ya kutazama 
 During two- and three-step stops, the lead glances to one side and returns with a smaller hand movement. Longer walks retain the full lookout gesture.
 
 Baada ya hatua mbili au tatu, mhusika mkuu hutazama pembeni kwa muda mfupi na kurejea huku akisogeza mkono kidogo. Safari ndefu hubaki na ishara kamili ya kutazama mbali.
+
+After three or more steps, the length of the pause controls how far the performer looks around and raises a hand.
+
+Baada ya hatua tatu au zaidi, muda wa kusimama huamua kiasi ambacho mhusika anageuza kichwa na kuinua mkono.
