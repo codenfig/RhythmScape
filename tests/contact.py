@@ -49,7 +49,7 @@ print("PASS",style,"Rigify",s["rs_rigify"])
 from math import acos, degrees
 import addon_utils
 addon_utils.enable('rigify',default_set=True)
-for reverse,cue in ((True,'Mixed'),(False,'Love'),(True,'Journey'),(False,None),(True,None)):
+for reverse,cue in ((True,'Portrait'),(True,'Mixed'),(False,'Love'),(True,'Journey'),(False,None),(True,None)):
     # Hold the camera on stage so Journey tests the dance pose, not a trail walk.
     story=dict(shots=[(1,'Love','Verse')],sections=[(1,cue,'Verse')]) if cue else None
     if cue=='Journey':
@@ -66,6 +66,12 @@ for reverse,cue in ((True,'Mixed'),(False,'Love'),(True,'Journey'),(False,None),
         expected='SHUFFLE / WAVE'
     s=bpy.data.scenes.new('Transition')
     bpy.context.window.scene=s
+    if cue=='Portrait':
+        s['rs_shape']='TALL'
+        s.render.resolution_x,s.render.resolution_y=360,640
+        shots=[(1,'Rain','Verse'),(27,'Hope','Verse'),(80,'Rain','Verse')]
+        story=dict(shots=shots,sections=shots)
+        bounds=[]
     s['rs_rigify']=reverse
     s['rs_outfit']='TRAIL'
     s['rs_wind']=1.5
@@ -103,6 +109,7 @@ for reverse,cue in ((True,'Mixed'),(False,'Love'),(True,'Journey'),(False,None),
         ticks=[*range(78,119),*ticks,*range(246,287),*range(306,405)]
     if cue=='Mixed':
         ticks=range(60,461)
+    if cue=='Portrait':ticks=range(40,177)
     for tick in ticks:
         s.frame_set(tick//2,subframe=(tick%2)*.5)
         graph=bpy.context.evaluated_depsgraph_get()
@@ -116,6 +123,14 @@ for reverse,cue in ((True,'Mixed'),(False,'Love'),(True,'Journey'),(False,None),
             origin=center(rim)
             axis=(origin-center(elbow)).normalized()
             gaps.append(min((mesh.vertices[i].co-origin).dot(axis) for i in hand))
+        if cue=='Portrait':
+            cam=s.camera.evaluated_get(graph)
+            view=cam.calc_matrix_camera(graph,x=360,y=640) @ cam.matrix_world.inverted() @ lead.evaluated_get(graph).matrix_world
+            for _,_,hand in cuffs:
+                for i in hand:
+                    point=view @ mesh.vertices[i].co.to_4d()
+                    assert point.w>0
+                    bounds.append(max(abs(point.x),abs(point.y))/point.w)
         bones=rig.evaluated_get(graph).pose.bones
         if cue:
             offsets.append(abs(bones['Hand1'].head.x-bones['Chest'].head.x))
@@ -124,7 +139,11 @@ for reverse,cue in ((True,'Mixed'),(False,'Love'),(True,'Journey'),(False,None),
             if name in previous:
                 angles.append((degrees(2*acos(min(1,abs(previous[name].dot(q))))),tick,name))
             previous[name]=q
-    if cue=='Mixed':
+    if cue=='Portrait':
+        print('portrait',max(bounds),max(angles),min(gaps),flush=True)
+        assert max(bounds)<.95 and max(angles)[0]<1
+        assert max(offsets)>.48 and offsets[0]<.38 and offsets[-1]<.38
+    elif cue=='Mixed':
         # Frames 45, 90, 130 and 170 sample brief Love, Heartbreak, Hope and Love.
         assert .17<offsets[30]<.19 and abs(offsets[120]-.19)<.002
         assert .42<offsets[200]<.53 and abs(offsets[280]-.085)<.002

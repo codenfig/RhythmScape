@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.174 Commercial Beta
+
+- Ease the hands into and out of Hope without an unintended clap. Test Rain to Hope and back in portrait with articulated fingers, checking wrist rotation, cuff clearance and camera bounds.
+
 ## 1.1.173 Commercial Beta
 
 - Blend Heartbreak and Hope with Love and Journey on stage. Prevent underlying clap rotation at full gesture strength. Test 401 half-frame samples including a six-frame Love cue.

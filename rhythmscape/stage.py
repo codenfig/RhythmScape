@@ -12,6 +12,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      if theme=='Heartbreak':return V((h*.19,-.26,.28 if h==1 else .015))
      return V((h*(.475+.05*sin(t)),-.12,.88+.04*cos(t)))
     gesture_delta={}
+    hope_frames=set()
     if story:
      from . import director
      sections=story['sections']
@@ -28,9 +29,12 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        last=first+1
        while last<len(sections) and sections[last][1] in gestures:
         last+=1
-       stop=cuts[last] if last<len(cuts) else end+8
+       stop=cuts[last] if last<len(cuts) else end+13
        for i in range(first,last):
         spans[i]=(cuts[first],stop)
+        if sections[i][1]=='Hope':
+         if i==first:hope_frames.update(range(max(1,cuts[i]),min(end+1,cuts[i]+13)))
+         if i==last-1:hope_frames.update(range(max(1,stop-12),min(end+1,stop+1)))
         if i==first or sections[i][1]==sections[i-1][1]:continue
         cut=cuts[i]
         before,after=sections[i-1][1],sections[i][1]
@@ -772,8 +776,8 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      times=sorted(set(list(range(1,end+1,4))+[f for f in grid if 1<=f<=end]+[end]))
      if physics:
       times=sorted(set(times).union(range(1,end+1,2)))
-     if gesture_delta and role=='dance':
-      times=sorted(set(times).union(gesture_delta))
+     if (gesture_delta or hope_frames) and role=='dance':
+      times=sorted(set(times).union(gesture_delta,hope_frames))
      if transfers and not music:times=sorted(transfers.union(times))
      # Sample the lead's fast shuffle on each frame so interpolated
      # forearm rotation tracks the hand through changes of direction.
@@ -962,6 +966,15 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
           target.y-=.16*(1-sum(w*w for w in weights.values()))
           begin,stop=spans.get(ix,(start,end+8))
           blend=max(0.,min(1.,(f-begin)/7,(stop-f)/7))
+          if cue=="Hope" and f in hope_frames:
+           blend=max(0.,min(1.,(f-begin)/12,(stop-f)/12))
+           # Enter and leave raised arms from a relaxed sway. REPLY may
+           # otherwise switch to an inward clap partway through the lift.
+           sway=min(1,drive*1.18)*.68
+           hand=hips+V((h*(.29+.07*sway),-.14+.05*h*sin(turn),-.12+.22*sway+.09*sway*cos(turn)))
+           palm=None
+           blend=stride.smooth(blend)
+           hand.y-=.95*blend*(1-blend)
           hand=hand.lerp(hips+target,blend)
           if blend==1:palm=None
         # Lower arms briefly across changes rather than popping to a new pose.
