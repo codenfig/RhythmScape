@@ -113,4 +113,39 @@ for strength in (0.,1.):
     if rest[i].co.y<.001 or (part=='Arm' and rest[i].co.y>.25):
      assert d<1e-6
 print('PASS Trail sleeve anchors, recovery after rapid cuts and disabled dynamics')
+import addon_utils
+addon_utils.enable('rigify',default_set=True)
+scene=bpy.data.scenes.new('Cuff clearance')
+bpy.context.window.scene=scene
+scene['rs_outfit']='TRAIL'
+scene['rs_rigify']=True
+scene['rs_wind']=1.5
+scene['rs_dynamics']=1.35
+shots=[(1,'Journey','Verse'),(61,'Love','Verse'),(91,'Party','Verse')]
+rs.stage.build(scene,list(range(1,121,15)),120,0,False,style='CLAP',world='STAG',character='FINN',story=dict(shots=shots,sections=shots))
+lead=next(obj for obj in scene.objects if obj.get('outfit')=='TRAIL')
+def members(names):
+    groups={lead.vertex_groups[n].index for n in names}
+    return [v.index for v in lead.data.vertices if any(g.group in groups for g in v.groups)]
+for side in ('-1','1'):
+    arm=members(['Forearm'+side])
+    hand=members(['Hand'+side,'Thumb'+side]+['Finger%d.%s'%(n,side) for n in range(4)])
+    rest=lead.data.vertices
+    def ring(y):
+        return [i for i in arm if abs(rest[i].co.y-y)<1e-5]
+    rim=ring(rs.dynamics.TRAIL_TRIM_END)
+    elbow=ring(0)
+    assert rim and elbow and hand
+    gaps=[]
+    for frame in range(1,121):
+        scene.frame_set(frame)
+        obj=lead.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        def coords(ids):
+            return np.array([obj.matrix_world @ obj.data.vertices[i].co for i in ids])
+        center=coords(rim).mean(0)
+        axis=center-coords(elbow).mean(0)
+        axis/=np.linalg.norm(axis)
+        gaps.append(((coords(hand)-center)@axis).min())
+    print('Clearance',side,min(gaps),sum(g<0 for g in gaps),flush=True)
+    assert min(gaps)>.005,(side,min(gaps))
 rs.unregister()

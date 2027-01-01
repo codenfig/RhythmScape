@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.166 Commercial Beta
+
+- Shorten Trail sleeves while keeping the trim width and cuff motion. Test palm, thumb and finger clearance from both cuff planes with Rigify at maximum wind and dynamics.
+
 ## 1.1.165 Commercial Beta
 
 - Anchor Trail sleeves at the shoulder and elbow, bend the upper fabric and taper cuff movement. Check both sleeves during rapid cuts with dynamics enabled and disabled.

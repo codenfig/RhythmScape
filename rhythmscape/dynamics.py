@@ -3,6 +3,11 @@ from math import sin, cos, pi, sqrt, exp
 import numpy as np
 
 
+# Keep the moving trim behind the knuckles even at maximum sleeve travel.
+TRAIL_TRIM_START = .190
+TRAIL_TRIM_END = .228
+
+
 def spring(values, hz, damping, holds=()):
     # Unit mass, semi-implicit Euler at 120 Hz, 30 fps output.
     w = 2*pi*hz
@@ -121,7 +126,7 @@ def clothing(mesh, parts, times, samples, idx, dress, wind, strength, anim, hold
                 else:
                     v.y+=.014*max(0,v.y/.134)
             elif name=='Cuff'+side:
-                t=min(1.,max(0.,v.y/.247)) if long_sleeve else 1.
+                t=min(1.,max(0.,v.y/TRAIL_TRIM_START)) if long_sleeve else 1.
                 v.y+=.009*t*t*(3-2*t)
         bake('Sleeve '+side,3*inertia(arm,2.9)+.18*gust,cuff)
 

@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.165 Commercial Beta
+# RhythmScape Studio 1.1.166 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -571,3 +571,7 @@ Unda tena mandhari ya Story ili kusasisha mwendo wa nywele na mavazi. Kamera ina
 Rebuild a Trail character with clothing dynamics enabled to see fabric bend between the shoulder and elbow. Setting dynamics to zero skips the sleeve simulation.
 
 Unda tena mhusika wa Trail huku mwendo wa mavazi umewashwa ili kuona kitambaa kikikunja kati ya bega na kiwiko. Weka thamani ya mwendo kuwa sifuri ili kuzima uigaji wa mwendo wa mikono ya vazi.
+
+Rebuild the Trail outfit to use the shorter sleeves. The cuffs leave more room for wrist and finger movement during claps and walking.
+
+Unda upya vazi la Trail ili kutumia mikono mifupi zaidi ya vazi. Nafasi ya ziada huruhusu vifundo vya mikono na vidole kusogea wakati wa kupiga makofi na kutembea.

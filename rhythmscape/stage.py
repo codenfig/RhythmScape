@@ -645,8 +645,8 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
          sleeve_end=len(verts)
          orb((0,.326,0),.083,.084,.083,main)
         else:
-         tube((0,0,0),(0,.247,0),.081,.074,main)
-         tube((0,.247,0),(0,.285,0),.074,.061,accent)
+         tube((0,0,0),(0,dynamics.TRAIL_TRIM_START,0),.081,.074,main)
+         tube((0,dynamics.TRAIL_TRIM_START,0),(0,dynamics.TRAIL_TRIM_END,0),.074,.061,accent)
        elif name=='Forearm':
         tube((0,.244,0),(0,.282,0),.058,.058,main)
        elif name=='Arm':
