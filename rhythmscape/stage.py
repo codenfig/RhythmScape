@@ -14,6 +14,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
      return V((h*(.475+.05*sin(t)),-.12,.88+.04*cos(t)))
     gesture_delta={}
     hope_frames=set()
+    wrist_turn={}
     edge_mix={}
     clap_edges=set()
     bounce_edges=set()
@@ -77,6 +78,18 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
          delta=gesture_delta.setdefault(frame,{})
          delta[before]=delta.get(before,0.)-correction
          delta[after]=delta.get(after,0.)+correction
+       # Borrow adjacent frames for a short wrist turn without moving the lyric cut.
+       begin=cuts[first]
+       if (last==first+1 and sections[first][1]=='Hope' and stop-begin<8
+           and edge_mix.get(begin)!=edge_mix.get(stop) and first>0 and last<len(cuts)
+           and sections[first-1][1] in ('Unity','Rain') and sections[last][1] in ('Unity','Rain')):
+        padding=8-(stop-begin)
+        lo=max(cuts[first-1],begin-padding//2,1)
+        hi=min(stop+padding-padding//2,end,cuts[last+1]-1 if last+1<len(cuts) else end)
+        if hi>lo:
+         for frame in range(lo,hi+1):
+          fraction=(frame-lo)/(hi-lo)
+          wrist_turn[frame]=(1-fraction)*edge_mix.get(begin,0.)+fraction*edge_mix.get(stop,0.)
        first=last
     travel=director.excursions(story,end) if story else {}
     route=sorted({k for f in travel for k in (f-1,f,f+1) if 1<=k<=end})
@@ -1066,6 +1079,9 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
            hand.y-=.95*blend*(1-blend)
           hand=hand.lerp(hips+target,blend)
           if blend==1:palm=None
+         if f in wrist_turn and not trek:
+          rotation=(Matrix.Rotation(-.95,3,'X') @ Matrix.Rotation(h*pi/2,3,'Y')).to_quaternion()
+          palm=Matrix.Identity(3).to_quaternion().slerp(rotation,wrist_turn[f])
         # Lower arms briefly across changes rather than popping to a new pose.
         boundary=beat%8
         neighbor=phrase+(-1 if boundary<4 else 1)

@@ -140,9 +140,10 @@ def cached_frame(path, width, height, verified=None):
     return True
 
 
-def prepare(scene, folder, repair, verified=None, *, gaps=None):
+def prepare(scene, folder, repair, verified=None, *, gaps=None, sw=False):
     r = scene.render
     missing = 0
+    damaged = []
     for i in range(1, scene.frame_end + 1):
         path = folder / f'f{i:06d}.png'
         if path.is_symlink():
@@ -151,9 +152,23 @@ def prepare(scene, folder, repair, verified=None, *, gaps=None):
             missing += 1
             if gaps is not None:
                 gaps.add(i)
-            if repair and path.is_file():
-                path.rename(folder / (path.name + '.partial-' + uuid.uuid4().hex))
+            try:
+                info = path.lstat()
+                mode = info.st_mode
+            except FileNotFoundError:
+                continue
+            if not stat.S_ISREG(mode):
+                raise ValueError((f'Hamisha kipengee kinachozuia fremu {path.name} kisha uendelee. ' if sw else
+                                  f'Move the item blocking frame {path.name}, then resume. ') + str(folder))
+            if repair:
+                damaged.append((path, info))
     if repair:
+        # Finish scanning before quarantining any incomplete PNGs.
+        for path, info in damaged:
+            current = path.lstat()
+            if (current.st_dev, current.st_ino, current.st_size, current.st_mtime_ns) != (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns):
+                raise ValueError('Fremu imebadilika. Jaribu tena.' if sw else 'Cached frame changed. Retry resume.')
+            path.rename(folder / (path.name + '.partial-' + uuid.uuid4().hex))
         r.image_settings.file_format = 'PNG'
         r.image_settings.color_mode = 'RGB'
         r.image_settings.color_depth = '8'
@@ -640,7 +655,7 @@ class Delivery(progress.RequiresIdle, bpy.types.Operator):
                 check_movies(s, sw, start=1, cache=folder, verified=verified)
                 check_assembly(sound, folder, sw)
             gaps = None if self.finish else set()
-            missing = prepare(s,folder,not self.finish,verified,gaps=gaps)
+            missing = prepare(s,folder,not self.finish,verified,gaps=gaps,sw=sw)
             if self.finish:
                 if missing:
                     raise ValueError(f'Fremu {missing} hazipo au hazijakamilika. Endelea kuziunda kwanza.' if sw else f'{missing} frames missing or incomplete. Resume first.')

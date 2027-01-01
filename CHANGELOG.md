@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.180 Commercial Beta
+
+- Smooth six-frame Hope wrist turns without moving lyric cuts. Detect blocked PNG paths before moving incomplete frames on resume. Report the blocking item in English or Swahili.
+
 ## 1.1.179 Commercial Beta
 
 - Blend contrasting hand poses throughout short Hope cues. Test eight-frame lifts between Unity bounce and clap and from Unity clap to Rain with synthetic vocals.

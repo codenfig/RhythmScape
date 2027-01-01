@@ -73,7 +73,8 @@ for reverse,cue in ((True,'Dynamic'),(True,'Portrait'),(True,'Mixed'),(False,'Lo
                (89,'Hope','Verse'),(105,'Unity','Verse'),(135,'Hope','Verse'),(151,'Unity','Verse'),
                (169,'Hope','Verse'),(185,'Rain','Verse'),(204,'Hope','Verse'),(220,'Unity','Refrain')]
         if cue=='Dynamic':
-            shots=[(1,'Unity','Refrain'),(60,'Hope','Verse'),(68,'Unity','Refrain'),
+            shots=[(1,'Rain','Verse'),(12,'Hope','Verse'),(18,'Unity','Verse'),
+                   (35,'Hope','Verse'),(41,'Unity','Refrain'),(60,'Hope','Verse'),(68,'Unity','Refrain'),
                    (163,'Hope','Verse'),(179,'Unity','Refrain'),
                    (202,'Hope','Verse'),(210,'Unity','Verse'),
                    (216,'Hope','Verse'),(224,'Rain','Verse')]
@@ -127,7 +128,7 @@ for reverse,cue in ((True,'Dynamic'),(True,'Portrait'),(True,'Mixed'),(False,'Lo
     if cue=='Mixed':
         ticks=range(60,461)
     if cue in ('Portrait','Dynamic'):
-        ticks=range(40,461) if cue=='Portrait' else range(90,471)
+        ticks=range(40,461) if cue=='Portrait' else range(10,471)
         lifts=[]
     for tick in ticks:
         s.frame_set(tick//2,subframe=(tick%2)*.5)
@@ -136,7 +137,7 @@ for reverse,cue in ((True,'Dynamic'),(True,'Portrait'),(True,'Mixed'),(False,'Lo
         left,right=[make(mesh) for make in palms]
         body=torso(mesh)
         assert not (left.overlap(body) or right.overlap(body)),tick
-        if (cue=='Portrait' and tick in (210,252,328,450)) or (cue=='Dynamic' and tick in (210,372)):
+        if (cue=='Portrait' and tick in (210,252,328,450)) or (cue=='Dynamic' and tick in (46,64,210,372)):
             # Unity palms meet on the sampled beats without passing through.
             gap=min(mesh.vertices[i].co.x for i in cuffs[1][2])-max(mesh.vertices[i].co.x for i in cuffs[0][2])
             assert abs(gap)<.001,(tick,gap)
@@ -168,11 +169,14 @@ for reverse,cue in ((True,'Dynamic'),(True,'Portrait'),(True,'Mixed'),(False,'Lo
             previous[name]=q
     if cue=='Dynamic':
         print("dynamic",max(bounds),max(angles),min(gaps),lifts[322],lifts[350],flush=True)
+        assert 6<max(a for a,t,_ in angles if t<90)<6.5
+        offsets=offsets[80:]
+        lifts=lifts[80:]
         # Hope reaches up at frame 171. The vocal clap stays below the face at 186.
         assert lifts[252]>.80 and abs(lifts[282]-.34)<.002
         assert max(a for a,t,_ in angles if 310<=t<=370)<6
         assert max(bounds)<.95 and lifts[38]>.70
-        assert 4<max(a for a,t,_ in angles if t<=400)<6
+        assert 4<max(a for a,t,_ in angles if 90<=t<=400)<6
         assert lifts[322]>.65 and lifts[350]>.35
         for start in (404,432):
             assert max(a for a,t,_ in angles if start<t<=start+16)<6.5

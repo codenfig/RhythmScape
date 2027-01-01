@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.179 Commercial Beta
+# RhythmScape Studio 1.1.180 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -609,3 +609,6 @@ Unapohakiki mwimbaji, angalia kama mikono inabaki chini ya uso wakati wa kupiga 
 
 For a short Hope cue between different Unity poses or between Unity and Rain, preview the wrist turn through the entire cue.
 Kwa sehemu fupi ya Hope kati ya mikao tofauti ya Unity au kati ya Unity na Rain, hakiki mzunguko wa vifundo vya mikono katika sehemu nzima.
+
+If a folder occupies a frame filename, move that folder out of the frame cache and choose Resume. Keep completed PNGs in place.
+Ikiwa folda ina jina la faili ya fremu, ihamishe nje ya hifadhi ya fremu kisha uchague Endelea. Acha faili za PNG zilizokamilika mahali pake.

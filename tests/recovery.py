@@ -94,6 +94,20 @@ with tempfile.TemporaryDirectory() as tmp:
     s.frame_set(1)
     d.progress.reset()
     print('PASS PNG assembly probe and non-destructive setup failures')
+    blocked=folder/'f000029.png'
+    saved_frame=blocked.read_bytes()
+    blocked.unlink()
+    blocked.mkdir()
+    for sw,word in ((False,'blocking'),(True,'kinachozuia')):
+        try:
+            d.prepare(s,folder,True,sw=sw)
+        except ValueError as exc:
+            assert word in str(exc) and blocked.name in str(exc),exc
+        else:
+            raise AssertionError('directory accepted as a render target')
+        assert blocked.is_dir() and f.read_bytes()==bad
+    blocked.rmdir()
+    blocked.write_bytes(saved_frame)
     assert d.prepare(s,folder,True)==1 and not f.exists()
     assert next(folder.glob('*.partial-*')).read_bytes()==bad
     f.write_bytes(good)
