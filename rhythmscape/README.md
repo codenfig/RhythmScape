@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.159 Commercial Beta
+# RhythmScape Studio 1.1.160 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -547,3 +547,7 @@ Baada ya kupunguza mwanzo wa wimbo, Story huhifadhi utangulizi wa angalau nusu s
 After an instrumental opening, a first phrase of 15–54 frames can switch directly into or out of Journey on the second lyric when at least 31 frames remain. Manual location cuts still take priority.
 
 Baada ya utangulizi wa ala, ikiwa mstari wa kwanza una fremu 15–54 na zimebaki angalau fremu 31, safari inaweza kuanza au kuisha kwenye mstari wa pili. Mabadiliko ya mandhari uliyoweka mwenyewe yana kipaumbele.
+
+Short Journey shots use fewer steps and a smaller lookout gesture. Allow a longer shot for the full hand gesture.
+
+Katika safari fupi, mhusika hupiga hatua chache na hupunguza ishara ya kutazama mbali. Tumia muda mrefu zaidi ili kuona ishara kamili ya mkono.

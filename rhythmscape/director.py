@@ -321,10 +321,11 @@ def excursions(plan,end):
         while start<=stop:
             length=stop-start+1
             duration=length if length<=195 else length//((length+194)//195)
-            steps=max(2,min(8,round(duration*.75/14)))
+            steps=max(1,min(8,round(duration*.75/14)))
             if offset or length > duration:
                 steps = min(4, steps)
-            walking=max(1,int(duration*.76))
+            # Reserve six frame intervals for bringing the rear foot forward.
+            walking=max(1,min(int(duration*.76),max(duration-7,duration//2)))
             for k in range(duration):
                 phase=steps*min(1,k/walking)
                 look=max(0,(k-walking)/max(1,duration-1-walking))

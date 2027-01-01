@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.160 Commercial Beta
+
+- Reduce rushed steps, trailing foot snaps and oversized lookout gestures on short Journey shots. Check the walk schedule from 15 through 54 frames.
+
 ## 1.1.159 Commercial Beta
 
 - Keep short vocal endings from cutting early to a nearby beat. Respect rapid changes into and out of Journey after an instrumental opening.

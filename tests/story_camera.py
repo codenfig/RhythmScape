@@ -32,6 +32,12 @@ grid=list(range(1,691,15))
 extended=director.excursions(dict(shots=shots),690)
 assert all(abs(extended[f][0]-extended[f-1][0])<.06 for f in range(2,601))
 assert extended[600][0]==extended[1][0] and extended[301][3]<0
+for length in range(15,55):
+    route=director.excursions(dict(shots=[(1,'Journey','Verse')]),length)
+    assert max(abs(route[f][0]-route[f-1][0]) for f in range(2,length+1))<.06
+    assert route[length][2]==1 and route[length-6][0]==route[length][0]
+    assert route[length][1]==route[length][3]
+shots.extend([(616,'Journey','Verse'),(631,'Love','Verse'),(637,'Journey','Verse')])
 rs.stage.build(s,grid,690,0,False,[1.]*691,[1.]*691,[1.]*len(grid),'STEP','FALLS',
                character='MIRA',companion=True,story=dict(shots=shots,sections=shots))
 s.render.resolution_x,s.render.resolution_y=360,640
@@ -61,7 +67,7 @@ for start,stop in [(1,151),(151,301),(301,451),(451,601),(601,691)]:
             xyz=np.empty(len(obj.data.vertices)*3,dtype=np.float32)
             obj.data.vertices.foreach_get('co',xyz)
             m=np.array(view @ obj.matrix_world)
-            if actor==lead and 301<=f<=600:
+            if actor==lead and (301<=f<=600 or 616<=f<=630 or f>=637):
                 floor=(xyz.reshape(-1,3)[sole_ids] @ np.array(obj.matrix_world)[2,:3]).min()+obj.matrix_world[2][3]
                 assert abs(floor)<.003,(f,floor)
             clip=xyz.reshape(-1,3) @ m[:,:3].T + m[:,3]

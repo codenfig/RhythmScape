@@ -817,14 +817,17 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
        _,phase_walk,look,signed_steps=trek
        direction=1 if signed_steps>0 else -1
        steps=abs(signed_steps)
+       # Short walks need most of their pause for the trailing foot.
+       settle=min(1.,look*(1 if steps<=2 else 1.5 if steps==3 else 3))
+       gesture=stride.smooth((steps-1)/3)
        swing=direction*sin(pi*phase_walk)
        hips=V((.027*swing,.006,.853+.035*swing*swing))
        roll=.04*swing
       pose('Chest',hips,Matrix.Rotation(roll,3,'Y').to_quaternion())
       pose('Fabric',hips,Matrix.Rotation(.11*power*sin(turn-.55),3,'Y').to_quaternion())
       if trek:
-       yaw=.12*sin(phase_walk*1.6)+.62*sin(look*pi*1.4)
-       pose('Head',hips+V((0,0,.718)),(Matrix.Rotation(yaw,3,'Z')@Matrix.Rotation(-.13*look,3,'X')).to_quaternion())
+       yaw=.12*sin(phase_walk*1.6)+.62*gesture*sin(look*pi*1.4)
+       pose('Head',hips+V((0,0,.718)),(Matrix.Rotation(yaw,3,'Z')@Matrix.Rotation(-.13*gesture*look,3,'X')).to_quaternion())
       else:pose('Head',hips+V((roll*.55,0,.718+.023*power*sin(2*t))), (Matrix.Rotation(.21*power*sin(turn*.53),3,'Z')@Matrix.Rotation(.126*power*cos(t*2),3,'X')).to_quaternion())
       for h in [-1,1]:
        step=max(0,h*sin(t))**2*power*(.018 if music else .08+.116*bass)
@@ -846,11 +849,11 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
         moving=(h==1)==(n%2==0)
         before=max(0,n-1)
         contact=before+(n+1-before)*q*q*(3-2*q) if moving else n
-        if look and not moving:contact=n+min(1,look*3)**2*(3-2*min(1,look*3))
-        ankle=V((h*.114,direction*(phase_walk-contact)*.46/size,.096+(.12*sin(pi*q)**2 if moving else .09*sin(pi*min(1,look*3))**2)))
+        if look and not moving:contact=n+stride.smooth(settle)
+        ankle=V((h*.114,direction*(phase_walk-contact)*.46/size,.096+(.12*sin(pi*q)**2 if moving else .09*sin(pi*settle)**2)))
        foot_rot=None
        if trek and articulated:
-        pitch=direction*stride.pitch(moving,q,n,steps,look)
+        pitch=direction*stride.pitch(moving,q,n,steps,settle/3)
         clearance,shift=stride.support(sole_profile,pitch)
         ankle.z+=clearance-.096
         ankle.y+=shift
@@ -907,7 +910,7 @@ def build(s,grid,end,spectators,effects,energy=None,low=None,accents=None,style=
          hand=(hips+V((h*.355,-.23,.26))).lerp(hand,amount)
        if trek:
         hand=hips+V((h*.312,h*.27*swing-.09,-.12+.085*abs(swing)))
-        if h==1:hand=hand.lerp(hips+V((.51,-.47,.66)),sin(pi*look)**2)
+        if h==1:hand=hand.lerp(hips+V((.51,-.47,.66)),gesture*sin(pi*look)**2)
        elbow=solve(shoulder,hand,V((h*.7,.17,-1)),.325)
        link('Arm'+str(h),shoulder,elbow,.326);link('Forearm'+str(h),elbow,hand,.326);pose('Hand'+str(h),hand,palm)
      if outfit=='GALA':
