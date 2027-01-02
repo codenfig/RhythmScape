@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.186 Commercial Beta
+
+- Reject footage lost during cache verification and check the opened file identity. Test relinking identical and changed movies.
+
 ## 1.1.185 Commercial Beta
 
 - Check active Sequencer movie content in new frame caches. Reject same-duration replacements, malformed records and conflicting concurrent records. Keep legacy caches usable and allow assembly from complete frames when footage is offline.

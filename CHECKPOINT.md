@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.186 • Linux Blender 4.3.2 passed 26/26 extracted suites and installer rollback. Simulated mid-read file loss reproduced on 185 and fixed. Identical relink accepted and changed relink rejected. All 35 asset hashes matched, rights still pending. Next test nested meta strips, moving a saved project with relative paths and repeated hashing cost. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, LICENSE and NOTICE.md remain open.
+
 1.1.185 • Linux Blender 4.3.2 passed 26/26 extracted suites and rollback. Same-duration movie replacement rejected, legacy caches and matching concurrent records accepted, conflicting and malformed records rejected in simulations. Missing source blocked incomplete render, complete PNGs assembled offline and decoded 30 frames. Next test movie relinking after project relocation, nested strips, repeated source hashing and changes during reads. Physical disk exhaustion, remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.184 • Linux Blender 4.3.2 passed 26/26 extracted suites and rollback. Resumed 23 missing frames with occupied original, refused changed audio, resolution and strip timing, preserved late competing copy 003 and verified retry 004. New caches track packed audio, resolution, frame count and strip layout only. Next test malformed or concurrent input records, legacy caches, and same-duration source visual replacement. Physical disk exhaustion, remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.

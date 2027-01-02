@@ -218,7 +218,7 @@ with tempfile.TemporaryDirectory() as tmp:
     intro=root/'opening.mp4'
     subprocess.check_call([d.ffmpeg(),'-v','error','-f','lavfi','-i',
         'color=red:s=64x64:r=30:d=1,drawbox=color=blue:t=fill:enable=gte(n\\,8)',str(intro)])
-    strips.new_movie('Opening flight',str(intro),2,1)
+    opening=strips.new_movie('Opening flight',str(intro),2,1)
     # Same frame count and filename, different footage.
     sound=d.original_audio(s)
     marked=root/'marked'
@@ -234,6 +234,26 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.check_call([d.ffmpeg(),'-v','error','-f','lavfi','-i',
         'color=green:s=64x64:r=30:d=1',str(alternate)])
     original_movie=intro.read_bytes()
+    relocated=root/'relocated.mp4'
+    relocated.write_bytes(original_movie)
+    opening.filepath=str(relocated)
+    d.check_cache_inputs(s,sound,marked,False)
+    relocated.write_bytes(alternate.read_bytes())
+    reject_cache()
+    opening.filepath=str(intro)
+    real_open=Path.open
+    def lose_source(path,*args,**kwargs):
+        stream=real_open(path,*args,**kwargs)
+        if path==intro:
+            intro.rename(relocated)
+        return stream
+    try:
+        with patch.object(Path,'open',lose_source):
+            reject_cache()
+    finally:
+        if not intro.exists():
+            relocated.rename(intro)
+    assert marker.read_bytes()==record
     intro.write_bytes(alternate.read_bytes())
     reject_cache()
     intro.write_bytes(original_movie)

@@ -101,12 +101,15 @@ def movie_inputs(scene, saved, mismatch):
             continue
         path = Path(bpy.path.abspath(strip.filepath, library=scene.library))
         if path not in digests:
+            before = None
             try:
                 before = path.stat()
                 if not stat.S_ISREG(before.st_mode):
                     raise ValueError(mismatch)
                 digest = hashlib.sha256()
                 with path.open('rb') as stream:
+                    if not os.path.samestat(before, os.fstat(stream.fileno())):
+                        raise ValueError(mismatch)
                     for chunk in iter(lambda: stream.read(1024*1024), b''):
                         digest.update(chunk)
                 after = path.stat()
@@ -117,7 +120,8 @@ def movie_inputs(scene, saved, mismatch):
             except FileNotFoundError:
                 # Resume separately checks sources for missing frames. Assembly
                 # requires a complete PNG sequence even when footage is offline.
-                if saved is None:
+                # A source lost mid-check cannot be treated as already offline.
+                if before is not None or saved is None:
                     raise ValueError(mismatch) from None
                 digests[path] = None
         value = digests[path]

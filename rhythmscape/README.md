@@ -1,4 +1,8 @@
-# RhythmScape Studio 1.1.185 Commercial Beta
+# RhythmScape Studio 1.1.186 Commercial Beta
+
+If footage disconnects during verification, reconnect the drive and retry. An identical copy can be relinked.
+
+Hifadhi ikikatika wakati wa ukaguzi, iunganishe tena kisha ujaribu tena. Unaweza kuunganisha nakala inayofanana kabisa.
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
