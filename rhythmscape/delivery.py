@@ -89,23 +89,69 @@ def job(scene, sw=False, *, numbered=False, resume=False):
     return out, folder
 
 
+def movie_inputs(scene, saved, mismatch):
+    """Hash each visible movie once per check without recording absolute paths."""
+    from .studio import _active_strips
+    movies = []
+    if not scene.render.use_sequencer:
+        return movies
+    digests = {}
+    for strip, first, stop in _active_strips(scene.sequence_editor, 1, scene.frame_end+1, bounds=True):
+        if strip.type != 'MOVIE':
+            continue
+        path = Path(bpy.path.abspath(strip.filepath, library=scene.library))
+        if path not in digests:
+            try:
+                before = path.stat()
+                if not stat.S_ISREG(before.st_mode):
+                    raise ValueError(mismatch)
+                digest = hashlib.sha256()
+                with path.open('rb') as stream:
+                    for chunk in iter(lambda: stream.read(1024*1024), b''):
+                        digest.update(chunk)
+                after = path.stat()
+                if (not os.path.samestat(before, after) or before.st_size != after.st_size
+                        or before.st_mtime_ns != after.st_mtime_ns):
+                    raise ValueError(mismatch)
+                digests[path] = digest.hexdigest()
+            except FileNotFoundError:
+                # Resume separately checks sources for missing frames. Assembly
+                # requires a complete PNG sequence even when footage is offline.
+                if saved is None:
+                    raise ValueError(mismatch) from None
+                digests[path] = None
+        value = digests[path]
+        if value is None:
+            i = len(movies)
+            if (not isinstance(saved, list) or i >= len(saved)
+                    or not isinstance(saved[i], list) or len(saved[i]) != 6):
+                raise ValueError(mismatch)
+            value = saved[i][-1]
+            if not isinstance(value, str) or len(value) != 64 or any(c not in '0123456789abcdef' for c in value):
+                raise ValueError(mismatch)
+        movies.append([strip.channel, first, stop, strip.frame_start, strip.use_reverse_frames, value])
+    return movies
+
+
 def check_cache_inputs(scene, sound, folder, sw, *, initialize=False):
     """Bind new caches to stable inputs. Older unmarked frames remain usable."""
     marker = folder / 'inputs-v1.json'
     present = os.path.lexists(marker)
     if not present and (not initialize or any(folder.glob('f*.png'))):
         return
+    mismatch = ('Fremu hazilingani na mradi. Rejesha mipangilio au chagua hifadhi mpya ya fremu.' if sw else
+                'Frame cache does not match this project. Restore the inputs or choose New cache after edits.')
     editor = scene.sequence_editor
     strips = editor.strips_all if hasattr(editor, 'strips_all') else editor.sequences_all
     layout = sorted((strip.type, strip.channel, strip.frame_final_start, strip.frame_final_end)
                     for strip in strips)
-    signature = json.dumps(dict(
-        resolution=[scene.render.resolution_x, scene.render.resolution_y],
-        frames=scene.frame_end, strips=layout,
-        audio=hashlib.sha256(sound.packed_file.data).hexdigest()
-    ), sort_keys=True).encode()
+    inputs = dict(resolution=[scene.render.resolution_x, scene.render.resolution_y],
+                  frames=scene.frame_end, strips=layout,
+                  audio=hashlib.sha256(sound.packed_file.data).hexdigest())
+    legacy = json.dumps(inputs, sort_keys=True).encode()
     if not present:
-        # Publish a complete record without replacing a concurrent render's inputs.
+        inputs['movies'] = movie_inputs(scene, None, mismatch)
+        signature = json.dumps(inputs, sort_keys=True).encode()
         with tempfile.TemporaryDirectory(dir=folder) as tmp:
             staging = Path(tmp) / marker.name
             staging.write_bytes(signature)
@@ -114,10 +160,24 @@ def check_cache_inputs(scene, sound, folder, sw, *, initialize=False):
                 return
             except FileExistsError:
                 pass
-    if (marker.is_symlink() or not marker.is_file() or marker.stat().st_size != len(signature)
-            or marker.read_bytes() != signature):
-        raise ValueError('Fremu hazilingani na mradi. Rejesha mipangilio au chagua hifadhi mpya ya fremu.' if sw else
-                         'Frame cache does not match this project. Restore the inputs or choose New cache after edits.')
+    if marker.is_symlink() or not marker.is_file():
+        raise ValueError(mismatch)
+    limit = len(legacy) + 128 + len(layout)*256
+    with marker.open('rb') as stream:
+        raw = stream.read(limit+1)
+    if present and raw == legacy:
+        return
+    if len(raw)>limit:
+        raise ValueError(mismatch)
+    try:
+        record = json.loads(raw)
+    except (ValueError, RecursionError):
+        raise ValueError(mismatch) from None
+    if not isinstance(record, dict) or 'movies' not in record:
+        raise ValueError(mismatch)
+    inputs['movies'] = movie_inputs(scene, record['movies'], mismatch)
+    if raw != json.dumps(inputs, sort_keys=True).encode():
+        raise ValueError(mismatch)
 
 
 def complete(path, width, height):

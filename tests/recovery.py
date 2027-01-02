@@ -219,12 +219,70 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.check_call([d.ffmpeg(),'-v','error','-f','lavfi','-i',
         'color=red:s=64x64:r=30:d=1,drawbox=color=blue:t=fill:enable=gte(n\\,8)',str(intro)])
     strips.new_movie('Opening flight',str(intro),2,1)
+    # Same frame count and filename, different footage.
+    sound=d.original_audio(s)
+    marked=root/'marked'
+    marked.mkdir()
+    marker=marked/'inputs-v1.json'
+    d.check_cache_inputs(s,sound,marked,False,initialize=True)
+    record=marker.read_bytes()
+    def reject_cache():
+        try:d.check_cache_inputs(s,sound,marked,False)
+        except ValueError as exc:assert 'cache' in str(exc),exc
+        else:raise AssertionError('Stale or malformed record accepted')
+    alternate=root/'alternate.mp4'
+    subprocess.check_call([d.ffmpeg(),'-v','error','-f','lavfi','-i',
+        'color=green:s=64x64:r=30:d=1',str(alternate)])
+    original_movie=intro.read_bytes()
+    intro.write_bytes(alternate.read_bytes())
+    reject_cache()
+    intro.write_bytes(original_movie)
+    d.check_cache_inputs(s,sound,marked,False)
+    for damaged in (b'{',b'null',b'[]',record[:-1],b'x'*len(record)):
+        marker.write_bytes(damaged)
+        reject_cache()
+        assert marker.read_bytes()==damaged
+    marker.unlink()
+    def competitor(source,destination):
+        destination.write_bytes(b'competing record')
+        raise FileExistsError()
+    with patch.object(d.os,'link',competitor):
+        try:d.check_cache_inputs(s,sound,marked,False,initialize=True)
+        except ValueError:pass
+        else:raise AssertionError('Competing record ignored')
+    assert marker.read_bytes()==b'competing record'
+    marker.unlink()
+    def matching_writer(source,destination):
+        destination.write_bytes(record)
+        raise FileExistsError()
+    with patch.object(d.os,'link',matching_writer):
+        d.check_cache_inputs(s,sound,marked,False,initialize=True)
+    assert marker.read_bytes()==record
+    marker.unlink()
+    (marked/'f000001.png').write_bytes(good)
+    d.check_cache_inputs(s,sound,marked,False,initialize=True)
+    assert not marker.exists()
+    legacy=json.loads(record)
+    del legacy['movies']
+    marker.write_bytes(json.dumps(legacy,sort_keys=True).encode())
+    d.check_cache_inputs(s,sound,marked,False)
+    print('PASS movie replacement, malformed markers, concurrent creation and legacy caches')
+    d.check_cache_inputs(s,sound,cache,False,initialize=True)
     assert d.prepare(s,cache,True)==30
     s.frame_start=9
     bpy.ops.render.render(animation=True)
     s.frame_start=1
     tail={p:(p.stat().st_mtime_ns,p.read_bytes()) for p in cache.glob('*.png')}
     assert len(tail)==22
+    offline=root/'offline.mp4'
+    intro.rename(offline)
+    try:
+        bpy.ops.rhythmscape.delivery()
+    except RuntimeError as exc:
+        assert 'Video unavailable' in str(exc),exc
+    else:
+        raise AssertionError('Missing source accepted for incomplete render')
+    offline.rename(intro)
     with patch.object(d,'complete',wraps=d.complete) as checks:
         assert bpy.ops.rhythmscape.delivery()=={'FINISHED'}
         for path in tail:
@@ -327,7 +385,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert all(paths[i].stat().st_mtime_ns==stamp for i,stamp in retained.items())
     assert all(paths[i].read_bytes()==saved[i] for i in retained)
     print('PASS reopened saved project, scattered gaps, cached callback, duplicate write and cancellation')
+    intro.rename(offline)
     assert bpy.ops.rhythmscape.delivery(finish=True)=={'FINISHED'}
+    print('PASS offline assembly only after all movie frames are cached')
     settings=bpy.context.window_manager.rhythmscape
     assert not d.export_warning(settings)
     assert settings.last_export==str(target) and str(target) in settings.result

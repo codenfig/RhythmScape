@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.184 Commercial Beta
+# RhythmScape Studio 1.1.185 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -628,3 +628,7 @@ Baada ya kukatika kwa kazi ya kuunganisha video, fungua tena mradi uliohifadhiwa
 If the output name is taken, choose Resume frames for copy, then Assemble MP4 copy. If another export takes that number, retry assembly to select the next available number. New frame caches record the packed audio digest, dimensions, frame count and strip types, channels and timing. Older caches lack these checks. Choose New cache after edits for changes to animation, camera, appearance or source visuals. These checks cannot detect every edit.
 
 Jina la video likiwa linatumika, chagua Endelea na fremu za nakala kisha Unganisha nakala ya MP4. Nambari ikichukuliwa, rudia kuunganisha ili kupata nambari nyingine. Hifadhi mpya hukagua sauti, vipimo, idadi ya fremu na mpangilio wa vipande. Hifadhi za zamani hazina ukaguzi huu. Tumia hifadhi mpya ukibadili miondoko, kamera, mwonekano au picha za awali.
+
+New caches check the contents of active Sequencer movie strips. A large source can take time to read. If a movie changes, restore the original or choose New cache after edits. When the source is offline, completed PNGs still support assembly. Restore the movie to render missing frames from it. Older caches cannot verify movie contents. Camera, animation, effects and still-image edits still require a new cache.
+
+Hifadhi mpya hukagua maudhui ya video zinazotumika kwenye Sequencer. Kusoma faili kubwa kunaweza kuchukua muda. Video ikibadilika, rejesha ya awali au chagua hifadhi mpya ya fremu. Video isipatikane, unaweza kuunganisha fremu zote za PNG zilizokamilika. Rejesha video ili kuunda fremu zake zinazokosekana. Hifadhi za zamani haziwezi kukagua maudhui ya video. Tumia hifadhi mpya ukibadili kamera, miondoko, madoido au picha tuli.

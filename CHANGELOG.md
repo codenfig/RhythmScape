@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.185 Commercial Beta
+
+- Check active Sequencer movie content in new frame caches. Reject same-duration replacements, malformed records and conflicting concurrent records. Keep legacy caches usable and allow assembly from complete frames when footage is offline.
+
 ## 1.1.184 Commercial Beta
 
 - Resume missing frames for numbered copies without replacing occupied outputs. Check new caches against packed audio, resolution, frame count and strip timing. Test a late competing output and retry.
