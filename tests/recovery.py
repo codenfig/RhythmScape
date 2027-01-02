@@ -421,4 +421,46 @@ with tempfile.TemporaryDirectory() as tmp:
     last.write_bytes(last.read_bytes()[:-5])
     assert not d.cached_frame(last,64,64,memo)
     print('PASS resumed eight frames, retained 22, decoded 30 and invalidated changed cache')
+
+    offline.rename(intro)
+    alias=root/'second.mp4'
+    alias.hardlink_to(intro)
+    def timeline():
+        editor=bpy.context.scene.sequence_editor
+        return editor.strips if hasattr(editor,'strips') else editor.sequences
+    cuts=timeline()
+    cuts['Opening flight'].filepath='//opening.mp4'
+    repeat=cuts.new_movie('Repeat',str(alias),4,1)
+    repeat.filepath='//second.mp4'
+    group=cuts.new_meta('Nested',5,1)
+    repeat.move_to_meta(group)
+    group.frame_final_duration=20
+    nested=root/'nested'
+    nested.mkdir()
+    d.check_cache_inputs(s,d.original_audio(s),nested,False,initialize=True)
+    assert bpy.ops.wm.save_as_mainfile(filepath=str(project))=={'FINISHED'}
+    moved=root/'moved'
+    moved.mkdir()
+    for item in (project,intro,alias):
+        item.rename(moved/item.name)
+    assert bpy.ops.wm.open_mainfile(filepath=str(moved/project.name))=={'FINISHED'}
+    s=bpy.context.scene
+    reads=[]
+    def count_reads(path,*args,**kwargs):
+        if path.suffix=='.mp4':
+            reads.append(path)
+        return real_open(path,*args,**kwargs)
+    with patch.object(Path,'open',count_reads):
+        d.check_cache_inputs(s,d.original_audio(s),nested,False)
+    assert len(reads)==1,reads
+    assert len(d.movie_inputs(s,None,'missing'))==2
+    timeline()['Nested'].mute=True
+    assert len(d.movie_inputs(s,None,'missing'))==1
+    timeline()['Nested'].mute=False
+    (moved/alias.name).unlink()
+    (moved/alias.name).write_bytes(alternate.read_bytes())
+    try:d.check_cache_inputs(s,d.original_audio(s),nested,False)
+    except ValueError as exc:assert 'cache' in str(exc)
+    else:raise AssertionError('Changed nested movie accepted')
+    print('PASS nested movies, relative relocation and single read per linked file')
 rhythmscape.unregister()

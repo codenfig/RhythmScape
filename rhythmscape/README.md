@@ -1,4 +1,8 @@
-# RhythmScape Studio 1.1.186 Commercial Beta
+# RhythmScape Studio 1.1.187 Commercial Beta
+
+When moving a project, keep movie files in the same positions relative to the saved Blender file.
+
+Unapohamisha mradi, dumisha mpangilio wa folda za video kulingana na faili la Blender.
 
 If footage disconnects during verification, reconnect the drive and retry. An identical copy can be relinked.
 

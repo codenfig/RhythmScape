@@ -100,12 +100,15 @@ def movie_inputs(scene, saved, mismatch):
         if strip.type != 'MOVIE':
             continue
         path = Path(bpy.path.abspath(strip.filepath, library=scene.library))
-        if path not in digests:
-            before = None
-            try:
-                before = path.stat()
-                if not stat.S_ISREG(before.st_mode):
-                    raise ValueError(mismatch)
+        before = None
+        try:
+            before = path.stat()
+            if not stat.S_ISREG(before.st_mode):
+                raise ValueError(mismatch)
+            # Reuse only within this scan, including aliases in meta strips.
+            key = (before.st_dev, before.st_ino, before.st_size,
+                   before.st_mtime_ns, before.st_ctime_ns) if before.st_ino else path
+            if key not in digests:
                 digest = hashlib.sha256()
                 with path.open('rb') as stream:
                     if not os.path.samestat(before, os.fstat(stream.fileno())):
@@ -114,17 +117,19 @@ def movie_inputs(scene, saved, mismatch):
                         digest.update(chunk)
                 after = path.stat()
                 if (not os.path.samestat(before, after) or before.st_size != after.st_size
-                        or before.st_mtime_ns != after.st_mtime_ns):
+                        or before.st_mtime_ns != after.st_mtime_ns
+                        or before.st_ctime_ns != after.st_ctime_ns):
                     raise ValueError(mismatch)
-                digests[path] = digest.hexdigest()
-            except FileNotFoundError:
-                # Resume separately checks sources for missing frames. Assembly
-                # requires a complete PNG sequence even when footage is offline.
-                # A source lost mid-check cannot be treated as already offline.
-                if before is not None or saved is None:
-                    raise ValueError(mismatch) from None
-                digests[path] = None
-        value = digests[path]
+                digests[key] = digest.hexdigest()
+        except FileNotFoundError:
+            # Resume separately checks sources for missing frames. Assembly
+            # requires a complete PNG sequence even when footage is offline.
+            # A source lost mid-check cannot be treated as already offline.
+            if before is not None or saved is None:
+                raise ValueError(mismatch) from None
+            key = path
+            digests[key] = None
+        value = digests[key]
         if value is None:
             i = len(movies)
             if (not isinstance(saved, list) or i >= len(saved)

@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.187 Commercial Beta
+
+- Read hard-linked movie content once per recovery check when file identity is available. Verify relative project relocation, nested strip muting and replacement detection.
+
 ## 1.1.186 Commercial Beta
 
 - Reject footage lost during cache verification and check the opened file identity. Test relinking identical and changed movies.

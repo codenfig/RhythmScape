@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.187 • Linux Blender 4.3.2 passed 26/26 extracted suites and installer rollback. Moved and reopened a relative-path project. Two hard-linked paths needed one content read per scan versus two before. Muted group excluded, changed nested clip rejected. Next verify nested transform and trim changes invalidate stale frames, then profile preview startup. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.186 • Linux Blender 4.3.2 passed 26/26 extracted suites and installer rollback. Simulated mid-read file loss reproduced on 185 and fixed. Identical relink accepted and changed relink rejected. All 35 asset hashes matched, rights still pending. Next test nested meta strips, moving a saved project with relative paths and repeated hashing cost. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, LICENSE and NOTICE.md remain open.
 
 1.1.185 • Linux Blender 4.3.2 passed 26/26 extracted suites and rollback. Same-duration movie replacement rejected, legacy caches and matching concurrent records accepted, conflicting and malformed records rejected in simulations. Missing source blocked incomplete render, complete PNGs assembled offline and decoded 30 frames. Next test movie relinking after project relocation, nested strips, repeated source hashing and changes during reads. Physical disk exhaustion, remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
