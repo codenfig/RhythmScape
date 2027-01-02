@@ -1,5 +1,8 @@
 # RhythmScape Studio
 
+## 1.1.192 Commercial Beta
+
+- Check active single-image Sequencer strips before preview and movie preflight for export. Explain missing or empty images in English and Swahili. Skip muted, out-of-range and fully cached stills.
 ## 1.1.191 Commercial Beta
 
 - Check Sequencer driver variable bindings and NLA control curves in new frame caches. Test influence keyframes, generator coefficients, playback, reopening and legacy markers. Changes to values behind driver targets still require New cache.

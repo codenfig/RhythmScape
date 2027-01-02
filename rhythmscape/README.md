@@ -1,4 +1,8 @@
-# RhythmScape Studio 1.1.191 Commercial Beta
+# RhythmScape Studio 1.1.192 Commercial Beta
+
+If a still image is missing or empty, restore it or relink the strip in the Sequencer. Choose New cache after replacing an image. This check does not decode images or inspect multi-file image sequences.
+
+Ikiwa picha haipatikani au faili ni tupu, rejesha faili au uunganishe tena kwenye Sequencer. Chagua New cache baada ya kubadilisha picha. Ukaguzi huu hauhakiki maudhui ya picha wala mfululizo wa picha katika faili nyingi.
 
 New caches check movie and group transforms and crops, including keyframes, curve modifiers, driver expressions, driver bindings and NLA control curves. Choose New cache after changing values behind driver targets or editing projects with older caches.
 

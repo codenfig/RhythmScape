@@ -104,6 +104,32 @@ with tempfile.TemporaryDirectory() as temp:
     driver = group.transform.driver_add('offset_x')
     driver.driver.expression = 'frame * 2'
     s['rs_id'] = 'preview-test'
+    still=Path(temp)/'cover.png'
+    subprocess.check_call(['ffmpeg','-v','error','-f','lavfi','-i','color=blue:s=64x64',
+                           '-frames:v','1','-threads','1',str(still)])
+    cover=seq.new_image('Cover',str(still),4,32)
+    cover.frame_final_duration=20
+    rs.studio.check_movies(s)
+    saved=still.read_bytes()
+    still.unlink()
+    rs.studio.check_movies(s,start=52)
+    cover.mute=True
+    rs.studio.check_movies(s)
+    cover.mute=False
+    for sw,word in ((False,'Restore'),(True,'Rejesha')):
+        try:rs.studio.preview(s,sw=sw)
+        except ValueError as exc:assert word in str(exc) and still.name in str(exc),exc
+        else:raise AssertionError('Offline cover accepted')
+        assert out.read_bytes()==b'keep'
+    still.write_bytes(b"")
+    try:rs.studio.check_movies(s)
+    except ValueError as exc:assert still.name in str(exc)
+    else:raise AssertionError("Empty cover accepted")
+    with patch.object(rs.delivery,"cached_frame",return_value=True):
+        rs.studio.check_movies(s,cache=Path(temp))
+    still.write_bytes(saved)
+    rs.studio.check_movies(s)
+    seq.remove(cover)
     handlers = list(bpy.app.handlers.render_post)
     started = monotonic()
     log = StringIO()

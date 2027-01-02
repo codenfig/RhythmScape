@@ -384,7 +384,7 @@ class MissingOpening(ValueError):
 
 
 def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified=None, notices=None, timed_out=None):
-    """Check unmuted movie sources needed by the requested frame range."""
+    """Check movies and single-image strips needed by the requested frame range."""
     from bpy import path as paths
     if not scene.sequence_editor or not scene.render.use_sequencer:
         return
@@ -395,7 +395,8 @@ def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified
         timed_out = set()
     missing_opening = None
     for strip, begin, limit in _active_strips(scene.sequence_editor, first, end, bounds=True):
-        if strip.type != 'MOVIE':
+        still = strip.type == 'IMAGE' and len(strip.elements) == 1
+        if strip.type != 'MOVIE' and not still:
             continue
         if cache is not None:
             from .delivery import cached_frame
@@ -408,6 +409,19 @@ def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified
                 limit -= 1
             if limit == begin:
                 continue
+        if still:
+            directory = paths.abspath(strip.directory, library=scene.library)
+            source = Path(directory) / strip.elements[0].filename
+            try:
+                if source.is_file():
+                    with source.open('rb') as stream:
+                        if stream.read(1):
+                            continue
+            except OSError:
+                pass
+            message = ('Picha haipatikani au haisomeki. Rejesha faili au uunganishe tena kwenye Sequencer'
+                       if sw else 'Image unavailable or unreadable. Restore the file or relink it in the Sequencer')
+            raise ValueError(f'{message} — {source}')
         source = Path(paths.abspath(strip.filepath, library=scene.library))
         # Generated 30 fps intros play one source frame per timeline frame.
         # Leave arbitrary user strips (including retimed footage) on the quick probe.
