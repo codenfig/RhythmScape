@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.191 • Linux Blender 4.3.2 passed 26/26 extracted suites and installer rollback. Reproduced stale driver path on 190. New caches rejected target path, NLA influence key and generator coefficient changes. Restore, playback, save/reopen and legacy checks passed. Use New cache after editing values behind unchanged driver targets. Next review preview setup and bilingual warnings for unsupported dependencies, test missing media and driver inputs. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 rights reviews (hashes matched), LICENSE and NOTICE.md remain open.
+
 1.1.190 • Linux Blender 4.3.2 passed 26/26 extracted suites and installer rollback. Reproduced stale noise modifier on 189. New caches rejected modifier addition, strength edits, driver expression changes and NLA clip scaling. Restored settings, save/reopen and legacy records passed. Next test driver target changes, NLA influence curves and modifier arrays. Use New cache for untracked changes. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 rights reviews (hashes matched), LICENSE and NOTICE.md remain open.
 
 1.1.189 • Linux Blender 4.3.2 passed 26/26 extracted suites and installer rollback. Reproduced stale interpolation on 188. New caches reject changed nested key values, interpolation, handles and curve mute. Undo, playhead movement, save/reopen and legacy records passed. Next test curve modifiers, drivers and NLA timing changes. Use New cache for those edits. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 rights reviews (hashes matched), LICENSE and NOTICE.md remain open.

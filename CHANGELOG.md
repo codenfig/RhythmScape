@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.191 Commercial Beta
+
+- Check Sequencer driver variable bindings and NLA control curves in new frame caches. Test influence keyframes, generator coefficients, playback, reopening and legacy markers. Changes to values behind driver targets still require New cache.
+
 ## 1.1.190 Commercial Beta
 
 - New caches check strip transform and crop curve modifiers, driver expressions and NLA clip timing. Older cache formats remain readable. Driver targets and animated NLA influence still need manual cache renewal after edits.

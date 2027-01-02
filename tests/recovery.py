@@ -283,6 +283,7 @@ with tempfile.TemporaryDirectory() as tmp:
     d.check_cache_inputs(s,sound,marked,False,initialize=True)
     assert not marker.exists()
     legacy=json.loads(record)
+    del legacy["controls"]
     legacy['geometry']=legacy.pop('geometry_v3')
     marker.write_bytes(json.dumps(legacy,sort_keys=True).encode())
     d.check_cache_inputs(s,sound,marked,False)
@@ -518,13 +519,31 @@ with tempfile.TemporaryDirectory() as tmp:
     action=anim.action
     anim.action=None
     clip=anim.nla_tracks.new().strips.new('Move',1,action)
+    variable=driver.variables.new()
+    variable.name='distance'
+    variable.type='SINGLE_PROP'
+    source=variable.targets[0]
+    source.id_type='SCENE'
+    source.id=s
+    source.data_path='frame_start'
+    driver.expression='frame * distance'
+    clip.use_animated_influence=True
+    clip.influence=0.2
+    clip.keyframe_insert(data_path='influence',frame=1)
+    clip.influence=0.8
+    clip.keyframe_insert(data_path='influence',frame=10)
+    influence=clip.fcurves.find('influence')
+    generator=curve.modifiers.new('GENERATOR')
     effects=root/'effects'
     effects.mkdir()
     d.check_cache_inputs(s,d.original_audio(s),effects,False,initialize=True)
     s.frame_set(7)
     for owner,field,new in ((noise,'strength',5.0),(driver,'expression','frame * 3'),
-                            (clip,'scale',2.0)):
+                            (clip,'scale',2.0),(source,'data_path','frame_end'),
+                            (influence.keyframe_points[0].co,'y',0.6),
+                            (generator,'coefficients',(3.0,4.0))):
         old=getattr(owner,field)
+        if field=='coefficients':old=tuple(old)
         setattr(owner,field,new)
         try:d.check_cache_inputs(s,d.original_audio(s),effects,False)
         except ValueError as exc:assert 'cache' in str(exc)
@@ -533,6 +552,10 @@ with tempfile.TemporaryDirectory() as tmp:
         d.check_cache_inputs(s,d.original_audio(s),effects,False)
     old_marker=animated/"inputs-v1.json"
     data=json.loads(old_marker.read_bytes())
+    del data["controls"]
+    data["geometry_v3"]=d.strip_geometry(s)
+    old_marker.write_bytes(json.dumps(data,sort_keys=True).encode())
+    d.check_cache_inputs(s,d.original_audio(s),animated,False)
     del data["geometry_v3"]
     data["geometry_v2"]=d.strip_geometry(s,effects=False)
     old_marker.write_bytes(json.dumps(data,sort_keys=True).encode())

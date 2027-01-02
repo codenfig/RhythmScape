@@ -169,6 +169,43 @@ def clip_settings(strips):
             yield from clip_settings(clip.strips)
 
 
+def animation_controls(scene):
+    """Record bindings and NLA controls, never their playhead-dependent outputs."""
+    rows = []
+    def clips(strips):
+        for clip in strips:
+            if clip.mute:
+                continue
+            rows.append([clip.type, clip.use_animated_influence, clip.use_animated_time,
+                         clip.use_animated_time_cyclic,
+                         [(c.data_path, curve_digest(c)) for c in clip.fcurves]])
+            if clip.type == 'META':
+                clips(clip.strips)
+
+    animation = scene.animation_data
+    if animation and scene.render.use_sequencer:
+        for curve in animation.drivers:
+            if not curve.data_path.startswith('sequence_editor.'):
+                continue
+            variables = []
+            for var in curve.driver.variables:
+                targets = []
+                for target in var.targets:
+                    ident = target.id
+                    targets.append([target.id_type, ident.name_full if ident else None,
+                                    target.data_path, target.bone_target, target.transform_type,
+                                    target.transform_space, target.rotation_mode,
+                                    getattr(target, 'context_property', None),
+                                    getattr(target, 'use_fallback_value', False),
+                                    getattr(target, 'fallback_value', None)])
+                variables.append([var.name, var.type, targets])
+            rows.append([curve.data_path, curve.array_index, variables])
+        for track in animation.nla_tracks:
+            if not track.mute:
+                clips(track.strips)
+    return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
+
+
 def curve_digest(curve, effects=True):
     """Stream curve data so long baked animations do not expand the cache marker."""
     digest = hashlib.sha256()
@@ -245,6 +282,7 @@ def check_cache_inputs(scene, sound, folder, sw, *, initialize=False):
     if not present:
         inputs['movies'] = movie_inputs(scene, None, mismatch)
         inputs['geometry_v3'] = strip_geometry(scene)
+        inputs["controls"] = animation_controls(scene)
         signature = json.dumps(inputs, sort_keys=True).encode()
         with tempfile.TemporaryDirectory(dir=folder) as tmp:
             staging = Path(tmp) / marker.name
@@ -256,7 +294,7 @@ def check_cache_inputs(scene, sound, folder, sw, *, initialize=False):
                 pass
     if marker.is_symlink() or not marker.is_file():
         raise ValueError(mismatch)
-    limit = len(legacy) + 128 + len(layout)*256
+    limit = len(legacy) + 256 + len(layout)*256
     with marker.open('rb') as stream:
         raw = stream.read(limit+1)
     if present and raw == legacy:
@@ -276,6 +314,8 @@ def check_cache_inputs(scene, sound, folder, sw, *, initialize=False):
         inputs['geometry_v2'] = strip_geometry(scene, effects=False)
     elif 'geometry_v3' in record:
         inputs['geometry_v3'] = strip_geometry(scene)
+    if "controls" in record:
+        inputs["controls"] = animation_controls(scene)
     if raw != json.dumps(inputs, sort_keys=True).encode():
         raise ValueError(mismatch)
 
