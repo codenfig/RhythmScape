@@ -383,6 +383,31 @@ class MissingOpening(ValueError):
     """An unavailable generated opening, distinct from other strip failures."""
 
 
+def _check_driver_inputs(strip, curves, sw):
+    """Resolve single-property inputs without evaluating driver expressions."""
+    import re
+    for curve in curves:
+        driver = curve.driver
+        for variable in driver.variables:
+            if variable.type != 'SINGLE_PROP':
+                continue
+            if driver.type == 'SCRIPTED' and not re.search(
+                    r'\b' + re.escape(variable.name) + r'\b', driver.expression):
+                continue
+            target = variable.targets[0]
+            if getattr(target, 'use_fallback_value', False):
+                continue
+            if target.id and target.data_path:
+                try:
+                    target.id.path_resolve(target.data_path, False)
+                    continue
+                except (ValueError, AttributeError, TypeError, KeyError):
+                    pass
+            message = ('Rejesha sifa inayokosekana au rekebisha kigezo kwenye Drivers Editor.'
+                       if sw else 'Restore the missing property or repair the variable in the Drivers Editor.')
+            raise ValueError(f'{strip.name} / {variable.name} — {message}')
+
+
 def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified=None, notices=None, timed_out=None):
     """Check movies and image strips needed by the requested frame range."""
     from bpy import path as paths
@@ -395,8 +420,15 @@ def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified
         timed_out = set()
     missing_opening = None
     decoded = set()
+    animation = getattr(scene, 'animation_data', None)
+    drivers = [c for c in animation.drivers if not c.mute and
+               c.data_path.startswith('sequence_editor.')] if animation else []
     for strip, begin, limit in _active_strips(scene.sequence_editor, first, end, bounds=True):
-        if strip.type not in {'MOVIE', 'IMAGE'}:
+        relevant = []
+        if drivers:
+            prefix = strip.path_from_id()
+            relevant = [c for c in drivers if c.data_path.startswith((prefix + '.', prefix + '['))]
+        if not relevant and strip.type not in {'MOVIE', 'IMAGE'}:
             continue
         if cache is not None:
             from .delivery import cached_frame
@@ -409,6 +441,10 @@ def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified
                 limit -= 1
             if limit == begin:
                 continue
+        if relevant:
+            _check_driver_inputs(strip, relevant, sw)
+        if strip.type not in {'MOVIE', 'IMAGE'}:
+            continue
         if strip.type == 'IMAGE':
             import imbuf
             directory = Path(paths.abspath(strip.directory, library=scene.library))

@@ -104,6 +104,43 @@ with tempfile.TemporaryDirectory() as temp:
     driver = group.transform.driver_add('offset_x')
     driver.driver.expression = 'frame * 2'
     s['rs_id'] = 'preview-test'
+    variable=driver.driver.variables.new()
+    variable.name='factor'
+    variable.type='SINGLE_PROP'
+    target=variable.targets[0]
+    target.id_type='SCENE'
+    target.id=s
+    target.data_path='["gone"]'
+    driver.driver.expression='frame * factor'
+    for sw,word in ((False,'Restore'),(True,'Rejesha')):
+        try:rs.studio.check_movies(s,sw)
+        except ValueError as exc:
+            assert all(x in str(exc) for x in (word,'Motion','factor')),exc
+        else:raise AssertionError('Unresolved driver input accepted')
+    try:rs.studio.preview(s,sw=True)
+    except ValueError as exc:assert 'Rejesha' in str(exc) and 'factor' in str(exc)
+    else:raise AssertionError('Preview ignored missing driver input')
+    assert out.read_bytes()==b'keep'
+    driver.driver.expression='frame * 2'
+    rs.studio.check_movies(s)
+    driver.driver.expression='frame * factor'
+    driver.mute=True
+    rs.studio.check_movies(s)
+    driver.mute=False
+    group.mute=True
+    rs.studio.check_movies(s)
+    group.mute=False
+    rs.studio.check_movies(s,start=101,stop=110)
+    with patch.object(rs.delivery,'cached_frame',return_value=True):
+        rs.studio.check_movies(s,cache=Path(temp))
+    if hasattr(target,'use_fallback_value'):
+        target.use_fallback_value=True
+        rs.studio.check_movies(s)
+        target.use_fallback_value=False
+    target.data_path='frame_start'
+    rs.studio.check_movies(s)
+    driver.driver.expression='frame * 2'
+    driver.driver.variables.remove(variable)
     still=Path(temp)/'cover.png'
     subprocess.check_call(['ffmpeg','-v','error','-f','lavfi','-i','color=blue:s=64x64',
                            '-frames:v','1','-threads','1',str(still)])

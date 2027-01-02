@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.196 Commercial Beta
+
+- Detect missing single-property driver inputs on active Sequencer strips before preview and export. Identify the strip and variable in English and Swahili and respect explicit fallback values.
+
 ## 1.1.195 Commercial Beta
 
 - Track image strip transforms and crops in new frame caches, plus blend and color settings for image, movie and meta strips. Preserve older cache formats. Test a changed final image in a 600-frame sequence.

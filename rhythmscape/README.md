@@ -1,4 +1,8 @@
-# RhythmScape Studio 1.1.195 Commercial Beta
+# RhythmScape Studio 1.1.196 Commercial Beta
+
+If a strip driver input is missing, open the Drivers Editor and check the named variable. Restore its target property or set a fallback value. Choose New cache after changing input values. This check covers Single Property variables on active Sequencer strips.
+
+Kigezo cha kiendeshi kikikosa sifa inayohitajika, fungua Drivers Editor na ukague kigezo kilichotajwa. Rejesha sifa hiyo au weka thamani mbadala. Chagua New cache baada ya kubadili thamani. Ukaguzi huu unahusu vigezo vya Single Property kwenye vipande vinavyotumika katika Sequencer.
 
 New caches detect image position, rotation, crop, flip and opacity changes. Choose New cache after editing an older project if its frames predate these checks.
 
