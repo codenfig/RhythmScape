@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.183 Commercial Beta
+# RhythmScape Studio 1.1.184 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -624,3 +624,7 @@ Ikiwa nafasi haitoshi wakati wa uhakiki, ongeza nafasi kwenye diski ya video. Kw
 After an interruption during assembly, reopen the saved project and choose Assemble MP4. If the output name is occupied or shared, choose Assemble MP4 copy to reuse the completed frames under a free numbered filename. The project still points to the original output. Check that the frames match your edits before reuse. An interrupted RhythmScape-assembly- folder may contain audio and an incomplete movie. Keep it private and check that no export is running before reviewing it.
 
 Baada ya kukatika kwa kazi ya kuunganisha video, fungua tena mradi uliohifadhiwa kisha chagua Unganisha MP4. Ikiwa jina tayari linatumika, chagua Unganisha nakala ya MP4 ili kutumia fremu zilizokamilika na kuhifadhi nakala yenye nambari. Jina la awali la video katika mradi halibadiliki. Hakikisha fremu zinaendana na mabadiliko yako. Folda ya RhythmScape-assembly- inaweza kuwa na sauti na video isiyokamilika. Ilinde na uhakikishe kuwa hakuna kazi ya kuunda video inayoendelea kabla ya kuikagua.
+
+If the output name is taken, choose Resume frames for copy, then Assemble MP4 copy. If another export takes that number, retry assembly to select the next available number. New frame caches record the packed audio digest, dimensions, frame count and strip types, channels and timing. Older caches lack these checks. Choose New cache after edits for changes to animation, camera, appearance or source visuals. These checks cannot detect every edit.
+
+Jina la video likiwa linatumika, chagua Endelea na fremu za nakala kisha Unganisha nakala ya MP4. Nambari ikichukuliwa, rudia kuunganisha ili kupata nambari nyingine. Hifadhi mpya hukagua sauti, vipimo, idadi ya fremu na mpangilio wa vipande. Hifadhi za zamani hazina ukaguzi huu. Tumia hifadhi mpya ukibadili miondoko, kamera, mwonekano au picha za awali.

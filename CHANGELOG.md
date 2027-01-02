@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.184 Commercial Beta
+
+- Resume missing frames for numbered copies without replacing occupied outputs. Check new caches against packed audio, resolution, frame count and strip timing. Test a late competing output and retry.
+
 ## 1.1.183 Commercial Beta
 
 - Assemble a numbered MP4 from completed frames when the original name is occupied or shared. Preserve the original project paths. Test abrupt encoder and Blender exits, abandoned files and retry after restart.

@@ -1,5 +1,7 @@
 """Checkpointed rendering for the original generated master."""
 import os
+import hashlib
+import json
 import errno
 import shutil
 import stat
@@ -71,7 +73,7 @@ def stored_path(scene, destination):
     return str(destination)
 
 
-def job(scene, sw=False, *, numbered=False):
+def job(scene, sw=False, *, numbered=False, resume=False):
     original = output_path(scene, sw=sw)
     out = copy_destination(original, sw) if numbered else validate_output(original, sw)
     r = scene.render
@@ -81,10 +83,41 @@ def job(scene, sw=False, *, numbered=False):
     folder = original.parent / (original.stem + '.frames-' + str(uuid.UUID(scene['rs_id'])))
     if folder.is_symlink():
         raise ValueError('Use a local frame folder')
-    if numbered and not folder.is_dir():
+    if numbered and not resume and not folder.is_dir():
         raise ValueError('Hakuna fremu zilizohifadhiwa.' if sw else 'No saved frame folder.')
     folder.mkdir(exist_ok=True)
     return out, folder
+
+
+def check_cache_inputs(scene, sound, folder, sw, *, initialize=False):
+    """Bind new caches to stable inputs. Older unmarked frames remain usable."""
+    marker = folder / 'inputs-v1.json'
+    present = os.path.lexists(marker)
+    if not present and (not initialize or any(folder.glob('f*.png'))):
+        return
+    editor = scene.sequence_editor
+    strips = editor.strips_all if hasattr(editor, 'strips_all') else editor.sequences_all
+    layout = sorted((strip.type, strip.channel, strip.frame_final_start, strip.frame_final_end)
+                    for strip in strips)
+    signature = json.dumps(dict(
+        resolution=[scene.render.resolution_x, scene.render.resolution_y],
+        frames=scene.frame_end, strips=layout,
+        audio=hashlib.sha256(sound.packed_file.data).hexdigest()
+    ), sort_keys=True).encode()
+    if not present:
+        # Publish a complete record without replacing a concurrent render's inputs.
+        with tempfile.TemporaryDirectory(dir=folder) as tmp:
+            staging = Path(tmp) / marker.name
+            staging.write_bytes(signature)
+            try:
+                os.link(staging, marker)
+                return
+            except FileExistsError:
+                pass
+    if (marker.is_symlink() or not marker.is_file() or marker.stat().st_size != len(signature)
+            or marker.read_bytes() != signature):
+        raise ValueError('Fremu hazilingani na mradi. Rejesha mipangilio au chagua hifadhi mpya ya fremu.' if sw else
+                         'Frame cache does not match this project. Restore the inputs or choose New cache after edits.')
 
 
 def complete(path, width, height):
@@ -691,7 +724,8 @@ class Delivery(progress.RequiresIdle, bpy.types.Operator):
                 self.report({'INFO'}, 'Hifadhi mpya ya fremu imechaguliwa. Hifadhi mradi kabla ya kuanza.' if sw else 'New cache selected. Save the project before rendering.')
                 return {'FINISHED'}
             sound = original_audio(s, sw)
-            out, folder = job(s, sw, numbered=self.finish and self.numbered)
+            out, folder = job(s, sw, numbered=self.numbered, resume=not self.finish)
+            check_cache_inputs(s, sound, folder, sw)
             verified = None
             if not self.finish:
                 from .studio import check_movies
@@ -708,6 +742,8 @@ class Delivery(progress.RequiresIdle, bpy.types.Operator):
                 record_export(opts, out, sw, stamp)
                 self.report({'INFO'}, opts.result)
             elif missing:
+                if missing == s.frame_end:
+                    check_cache_inputs(s, sound, folder, sw, initialize=True)
                 self.report({'INFO'},f'Zimebaki fremu {missing}' if sw else f'{missing} frames remaining')
                 progress.start(s,missing,folder,gaps=gaps)
                 result = bpy.ops.render.render('INVOKE_DEFAULT', animation=True)

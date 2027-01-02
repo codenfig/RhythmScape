@@ -52,7 +52,43 @@ def resume(project):
     out, folder = d.job(s)
     assert out == project.parent / 'output/movie.mp4'
     assert d.prepare(s, folder, False) == 23
-    assert bpy.ops.rhythmscape.delivery() == {'FINISHED'}
+    assert (folder / 'inputs-v1.json').is_file()
+    out.write_bytes(b'occupied')
+    def rejected(message, **kwargs):
+        try:
+            bpy.ops.rhythmscape.delivery(numbered=True, **kwargs)
+        except RuntimeError as exc:
+            assert message in str(exc), exc
+        else:
+            raise AssertionError('Unsafe reuse accepted')
+        assert out.read_bytes() == b'occupied'
+        assert d.prepare(s, folder, False) == 23
+
+    rejected('23 frames missing', finish=True)
+    from types import SimpleNamespace
+    different = SimpleNamespace(packed_file=SimpleNamespace(data=b'changed soundtrack'))
+    try:
+        d.check_cache_inputs(s, different, folder, False)
+    except ValueError as exc:
+        assert 'does not match' in str(exc)
+    else:
+        raise AssertionError('Changed audio accepted')
+    s.render.resolution_x = 128
+    try:
+        d.check_cache_inputs(s, d.original_audio(s), folder, True)
+    except ValueError as exc:
+        assert 'Fremu' in str(exc)
+    else:
+        raise AssertionError('Changed resolution accepted')
+    s.render.resolution_x = 64
+    editor = s.sequence_editor
+    strips = editor.strips if hasattr(editor, 'strips') else editor.sequences
+    strips['Color'].frame_final_end = 28
+    rejected('does not match')
+    strips['Color'].frame_final_end = 31
+    assert bpy.ops.rhythmscape.delivery(numbered=True) == {'FINISHED'}
+    assert out.read_bytes() == b'occupied'
+    out.unlink()
     assert d.prepare(s, folder, False) == 0
     assert s.render.filepath.startswith('//')
     run = subprocess.run
@@ -113,8 +149,24 @@ def retry(project):
         pass
     else:
         raise AssertionError('Occupied MP4 accepted')
+    claimed = out.with_name('movie-copy-003.mp4')
+    run = subprocess.run
+    def competing_writer(cmd, **kwargs):
+        if Path(cmd[-1]).name == 'finished.mp4':
+            claimed.write_bytes(b'late writer')
+        return run(cmd, **kwargs)
+
+    with patch.object(d.subprocess, 'run', competing_writer):
+        try:
+            bpy.ops.rhythmscape.delivery(finish=True, numbered=True)
+        except RuntimeError as exc:
+            assert 'appeared' in str(exc), exc
+        else:
+            raise AssertionError('Overwrote concurrent export')
+    assert claimed.read_bytes() == b'late writer'
+    assert bpy.context.window_manager.rhythmscape.last_export == str(out)
     assert bpy.ops.rhythmscape.delivery(finish=True, numbered=True) == {'FINISHED'}
-    copy = out.with_name('movie-copy-003.mp4')
+    copy = out.with_name('movie-copy-004.mp4')
     d.verify_movie(copy, 30)
     assert bpy.context.window_manager.rhythmscape.last_export == str(copy)
     assert out.read_bytes() == published and peer.read_bytes() == b'other project'

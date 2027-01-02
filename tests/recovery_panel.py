@@ -23,7 +23,7 @@ class Layout:
 class Capture(Layout):
     def operator(self,key,**kw):
         buttons.append(key)
-        if kw.get('text') in ('Assemble MP4 copy','Unganisha nakala ya MP4'):
+        if kw.get('text') in ('Assemble MP4 copy','Unganisha nakala ya MP4','Resume frames for copy','Endelea na fremu za nakala'):
             assert key==rs.delivery.Delivery.bl_idname
             copies.append(SimpleNamespace(text=kw['text']))
             return copies[-1]
@@ -48,7 +48,9 @@ with tempfile.TemporaryDirectory() as folder:
             output.write_bytes(b'existing')
             rs.Panel.draw(SimpleNamespace(layout=Capture()),ctx)
             output.unlink()
-            copy,=copies
+            resume,copy=copies
+            assert resume.numbered and not getattr(resume,'finish',False)
+            assert resume.text==('Endelea na fremu za nakala' if lang=='SW' else 'Resume frames for copy')
             assert copy.finish and copy.numbered
             assert copy.text==('Unganisha nakala ya MP4' if lang=='SW' else 'Assemble MP4 copy')
             seen,buttons,captions,copies=[],[],[],[]
