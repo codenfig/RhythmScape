@@ -142,13 +142,46 @@ def movie_inputs(scene, saved, mismatch):
     return movies
 
 
-def curve_digest(curve):
+def modifier_settings(modifier):
+    """Read modifier parameters without editor selection and expansion state."""
+    settings = {'type': modifier.type}
+    for prop in modifier.bl_rna.properties:
+        name = prop.identifier
+        if name in {'name', 'active', 'show_expanded', 'is_valid', 'rna_type'}:
+            continue
+        if prop.type in {'BOOLEAN', 'INT', 'FLOAT', 'ENUM', 'STRING'}:
+            value = getattr(modifier, name)
+            settings[name] = list(value) if getattr(prop, 'is_array', False) else value
+    if modifier.type == 'ENVELOPE':
+        settings['points'] = [(p.frame, p.min, p.max) for p in modifier.control_points]
+    return settings
+
+
+def clip_settings(strips):
+    for clip in strips:
+        if clip.mute:
+            continue
+        yield [clip.type, clip.frame_start, clip.frame_end, clip.action_frame_start,
+               clip.action_frame_end, clip.scale, clip.repeat, clip.use_reverse,
+               clip.blend_type, clip.extrapolation, clip.blend_in, clip.blend_out,
+               [modifier_settings(m) for m in clip.modifiers]]
+        if clip.type == 'META':
+            yield from clip_settings(clip.strips)
+
+
+def curve_digest(curve, effects=True):
     """Stream curve data so long baked animations do not expand the cache marker."""
     digest = hashlib.sha256()
     def add(values):
         digest.update(json.dumps(values, separators=(',', ':')).encode())
 
     add([curve.array_index, curve.mute, curve.extrapolation, curve.auto_smoothing])
+    if effects:
+        for modifier in curve.modifiers:
+            add(modifier_settings(modifier))
+        driver = curve.driver
+        if driver:
+            add([driver.type, driver.expression, driver.use_self])
     for key in curve.keyframe_points:
         add([list(key.co), key.interpolation, key.easing, key.amplitude, key.back,
              key.period, key.handle_left_type, list(key.handle_left),
@@ -158,7 +191,7 @@ def curve_digest(curve):
     return digest.hexdigest()
 
 
-def strip_geometry(scene, *, legacy=False):
+def strip_geometry(scene, *, legacy=False, effects=True):
     """Fingerprint strip settings independently of the playhead."""
     from .studio import _active_strips
     animation = scene.animation_data
@@ -181,11 +214,15 @@ def strip_geometry(scene, *, legacy=False):
                     if not hasattr(owner, field):
                         row.append(None)
                     elif (curves := animated.get(owner.path_from_id(field))):
-                        row.append(None if legacy else [curve_digest(c) for c in curves])
+                        row.append(None if legacy else [curve_digest(c, effects) for c in curves])
                     else:
                         value = getattr(owner, field)
                         row.append(list(value) if field == 'origin' else value)
             rows.append(row)
+    if rows and animation and effects and not legacy:
+        for track in animation.nla_tracks:
+            if not track.mute:
+                rows.append([track.is_solo, list(clip_settings(track.strips))])
     return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
 
 
@@ -207,7 +244,7 @@ def check_cache_inputs(scene, sound, folder, sw, *, initialize=False):
     legacy = json.dumps(inputs, sort_keys=True).encode()
     if not present:
         inputs['movies'] = movie_inputs(scene, None, mismatch)
-        inputs['geometry_v2'] = strip_geometry(scene)
+        inputs['geometry_v3'] = strip_geometry(scene)
         signature = json.dumps(inputs, sort_keys=True).encode()
         with tempfile.TemporaryDirectory(dir=folder) as tmp:
             staging = Path(tmp) / marker.name
@@ -236,7 +273,9 @@ def check_cache_inputs(scene, sound, folder, sw, *, initialize=False):
     if 'geometry' in record:
         inputs['geometry'] = strip_geometry(scene, legacy=True)
     elif 'geometry_v2' in record:
-        inputs['geometry_v2'] = strip_geometry(scene)
+        inputs['geometry_v2'] = strip_geometry(scene, effects=False)
+    elif 'geometry_v3' in record:
+        inputs['geometry_v3'] = strip_geometry(scene)
     if raw != json.dumps(inputs, sort_keys=True).encode():
         raise ValueError(mismatch)
 

@@ -283,7 +283,7 @@ with tempfile.TemporaryDirectory() as tmp:
     d.check_cache_inputs(s,sound,marked,False,initialize=True)
     assert not marker.exists()
     legacy=json.loads(record)
-    legacy['geometry']=legacy.pop('geometry_v2')
+    legacy['geometry']=legacy.pop('geometry_v3')
     marker.write_bytes(json.dumps(legacy,sort_keys=True).encode())
     d.check_cache_inputs(s,sound,marked,False)
     del legacy['geometry']
@@ -507,11 +507,43 @@ with tempfile.TemporaryDirectory() as tmp:
         else:raise AssertionError('Stale animation accepted: '+field)
         setattr(owner,field,old)
         d.check_cache_inputs(s,d.original_audio(s),animated,False)
+    noise=curve.modifiers.new('NOISE')
+    try:d.check_cache_inputs(s,d.original_audio(s),animated,False)
+    except ValueError as exc:assert 'cache' in str(exc)
+    else:raise AssertionError('New noise modifier accepted')
+    parent=timeline()['Nested']
+    driver=parent.transform.driver_add('offset_y').driver
+    driver.expression='frame * 2'
+    anim=s.animation_data
+    action=anim.action
+    anim.action=None
+    clip=anim.nla_tracks.new().strips.new('Move',1,action)
+    effects=root/'effects'
+    effects.mkdir()
+    d.check_cache_inputs(s,d.original_audio(s),effects,False,initialize=True)
+    s.frame_set(7)
+    for owner,field,new in ((noise,'strength',5.0),(driver,'expression','frame * 3'),
+                            (clip,'scale',2.0)):
+        old=getattr(owner,field)
+        setattr(owner,field,new)
+        try:d.check_cache_inputs(s,d.original_audio(s),effects,False)
+        except ValueError as exc:assert 'cache' in str(exc)
+        else:raise AssertionError('Stale effects accepted: '+field)
+        setattr(owner,field,old)
+        d.check_cache_inputs(s,d.original_audio(s),effects,False)
     old_marker=animated/"inputs-v1.json"
     data=json.loads(old_marker.read_bytes())
+    del data["geometry_v3"]
+    data["geometry_v2"]=d.strip_geometry(s,effects=False)
+    old_marker.write_bytes(json.dumps(data,sort_keys=True).encode())
+    d.check_cache_inputs(s,d.original_audio(s),animated,False)
     del data["geometry_v2"]
     data["geometry"]=d.strip_geometry(s,legacy=True)
     old_marker.write_bytes(json.dumps(data,sort_keys=True).encode())
     d.check_cache_inputs(s,d.original_audio(s),animated,False)
+    assert bpy.ops.wm.save_as_mainfile(filepath=str(moved/project.name))=={"FINISHED"}
+    assert bpy.ops.wm.open_mainfile(filepath=str(moved/project.name))=={"FINISHED"}
+    s=bpy.context.scene
+    d.check_cache_inputs(s,d.original_audio(s),effects,False)
     print('PASS nested movies, relative relocation and single read per linked file')
 rhythmscape.unregister()

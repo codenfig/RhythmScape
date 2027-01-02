@@ -1,8 +1,8 @@
-# RhythmScape Studio 1.1.189 Commercial Beta
+# RhythmScape Studio 1.1.190 Commercial Beta
 
-New caches check movie and group transforms and crops, including keyframe edits. Choose New cache after changing drivers, modifiers or NLA timing, or after editing projects with older caches.
+New caches check movie and group transforms and crops, including keyframes, curve modifiers, driver expressions and NLA clip timing. Choose New cache after changing driver targets, animated NLA influence or projects with older caches.
 
-Hifadhi mpya hukagua nafasi, ukubwa na mipaka ya picha za video na vikundi, pamoja na mabadiliko ya fremu muhimu. Chagua New cache baada ya kubadili viendeshi, virekebishaji au muda wa NLA, au baada ya kuhariri mradi wenye hifadhi ya zamani.
+Hifadhi mpya hukagua nafasi, ukubwa na mipaka ya picha za video na vikundi, pamoja na fremu muhimu, virekebishaji vya mikunjo, fomula za viendeshi na muda wa klipu za NLA. Chagua New cache baada ya kubadili malengo ya viendeshi, athari za NLA zinazobadilika kwa muda au mradi wenye hifadhi ya zamani.
 
 When moving a project, keep movie files in the same positions relative to the saved Blender file.
 
