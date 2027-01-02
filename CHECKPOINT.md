@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.189 • Linux Blender 4.3.2 passed 26/26 extracted suites and installer rollback. Reproduced stale interpolation on 188. New caches reject changed nested key values, interpolation, handles and curve mute. Undo, playhead movement, save/reopen and legacy records passed. Next test curve modifiers, drivers and NLA timing changes. Use New cache for those edits. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 rights reviews (hashes matched), LICENSE and NOTICE.md remain open.
+
 1.1.188 • Linux Blender 4.3.2 passed 26/26 extracted suites and installer rollback. Static nested offset, scale, crop and trim edits rejected, undo accepted. Animated playhead changes accepted. One standalone three-thread preview fixture reached render_pre at 0.013 s and finished 60 frames in 1.759 s. Next fingerprint animated strip keyframes independently of playhead position, test save/reopen and legacy records. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.187 • Linux Blender 4.3.2 passed 26/26 extracted suites and installer rollback. Moved and reopened a relative-path project. Two hard-linked paths needed one content read per scan versus two before. Muted group excluded, changed nested clip rejected. Next verify nested transform and trim changes invalidate stale frames, then profile preview startup. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 rights reviews, LICENSE and NOTICE.md remain open.

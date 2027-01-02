@@ -142,11 +142,30 @@ def movie_inputs(scene, saved, mismatch):
     return movies
 
 
-def strip_geometry(scene):
-    """Fingerprint static strip settings independently of the playhead."""
+def curve_digest(curve):
+    """Stream curve data so long baked animations do not expand the cache marker."""
+    digest = hashlib.sha256()
+    def add(values):
+        digest.update(json.dumps(values, separators=(',', ':')).encode())
+
+    add([curve.array_index, curve.mute, curve.extrapolation, curve.auto_smoothing])
+    for key in curve.keyframe_points:
+        add([list(key.co), key.interpolation, key.easing, key.amplitude, key.back,
+             key.period, key.handle_left_type, list(key.handle_left),
+             key.handle_right_type, list(key.handle_right)])
+    for sample in curve.sampled_points:
+        add(list(sample.co))
+    return digest.hexdigest()
+
+
+def strip_geometry(scene, *, legacy=False):
+    """Fingerprint strip settings independently of the playhead."""
     from .studio import _active_strips
     animation = scene.animation_data
-    animated = {c.data_path for c in _mix_curves(animation)} if animation else set()
+    animated = {}
+    if animation:
+        for curve in _mix_curves(animation):
+            animated.setdefault(curve.data_path, []).append(curve)
     rows = []
     if scene.render.use_sequencer:
         for strip, end in _active_strips(scene.sequence_editor, 1, scene.frame_end+1):
@@ -159,8 +178,10 @@ def strip_geometry(scene):
                 (strip, ('use_flip_x', 'use_flip_y', 'animation_offset_start', 'animation_offset_end')),
             ):
                 for field in fields:
-                    if not hasattr(owner, field) or owner.path_from_id(field) in animated:
+                    if not hasattr(owner, field):
                         row.append(None)
+                    elif (curves := animated.get(owner.path_from_id(field))):
+                        row.append(None if legacy else [curve_digest(c) for c in curves])
                     else:
                         value = getattr(owner, field)
                         row.append(list(value) if field == 'origin' else value)
@@ -186,7 +207,7 @@ def check_cache_inputs(scene, sound, folder, sw, *, initialize=False):
     legacy = json.dumps(inputs, sort_keys=True).encode()
     if not present:
         inputs['movies'] = movie_inputs(scene, None, mismatch)
-        inputs['geometry'] = strip_geometry(scene)
+        inputs['geometry_v2'] = strip_geometry(scene)
         signature = json.dumps(inputs, sort_keys=True).encode()
         with tempfile.TemporaryDirectory(dir=folder) as tmp:
             staging = Path(tmp) / marker.name
@@ -213,7 +234,9 @@ def check_cache_inputs(scene, sound, folder, sw, *, initialize=False):
         raise ValueError(mismatch)
     inputs['movies'] = movie_inputs(scene, record['movies'], mismatch)
     if 'geometry' in record:
-        inputs['geometry'] = strip_geometry(scene)
+        inputs['geometry'] = strip_geometry(scene, legacy=True)
+    elif 'geometry_v2' in record:
+        inputs['geometry_v2'] = strip_geometry(scene)
     if raw != json.dumps(inputs, sort_keys=True).encode():
         raise ValueError(mismatch)
 

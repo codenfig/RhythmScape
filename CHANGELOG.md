@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.189 Commercial Beta
+
+- New frame caches track movie and meta strip transform and crop keyframes, interpolation, handles and curve muting. Accept older cache records. Driver dependencies, modifiers and NLA timing still require a fresh cache after edits.
+
 ## 1.1.188 Commercial Beta
 
 - Check static movie and meta strip transforms, flips and crops in new frame caches. Preserve older cache formats and exclude animated fields from playhead comparisons.

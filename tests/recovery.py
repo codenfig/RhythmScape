@@ -283,6 +283,9 @@ with tempfile.TemporaryDirectory() as tmp:
     d.check_cache_inputs(s,sound,marked,False,initialize=True)
     assert not marker.exists()
     legacy=json.loads(record)
+    legacy['geometry']=legacy.pop('geometry_v2')
+    marker.write_bytes(json.dumps(legacy,sort_keys=True).encode())
+    d.check_cache_inputs(s,sound,marked,False)
     del legacy['geometry']
     marker.write_bytes(json.dumps(legacy,sort_keys=True).encode())
     d.check_cache_inputs(s,sound,marked,False)
@@ -484,5 +487,31 @@ with tempfile.TemporaryDirectory() as tmp:
     geometry=d.strip_geometry(s)
     s.frame_set(10)
     assert child.transform.offset_x==20 and d.strip_geometry(s)==geometry
+    animated=root/'animated'
+    animated.mkdir()
+    d.check_cache_inputs(s,d.original_audio(s),animated,False,initialize=True)
+    s.frame_set(4)
+    d.check_cache_inputs(s,d.original_audio(s),animated,False)
+    assert bpy.ops.wm.save_as_mainfile(filepath=str(moved/project.name))=={'FINISHED'}
+    assert bpy.ops.wm.open_mainfile(filepath=str(moved/project.name))=={'FINISHED'}
+    s=bpy.context.scene
+    d.check_cache_inputs(s,d.original_audio(s),animated,False)
+    curve=next(c for c in d._mix_curves(s.animation_data) if c.data_path.endswith('transform.offset_x'))
+    key=curve.keyframe_points[0]
+    for owner,field,new in ((key,'interpolation','CONSTANT'),(key.co,'y',8.0),
+                            (key.handle_right,'x',2.5),(curve,'mute',True)):
+        old=getattr(owner,field)
+        setattr(owner,field,new)
+        try:d.check_cache_inputs(s,d.original_audio(s),animated,False)
+        except ValueError as exc:assert 'cache' in str(exc)
+        else:raise AssertionError('Stale animation accepted: '+field)
+        setattr(owner,field,old)
+        d.check_cache_inputs(s,d.original_audio(s),animated,False)
+    old_marker=animated/"inputs-v1.json"
+    data=json.loads(old_marker.read_bytes())
+    del data["geometry_v2"]
+    data["geometry"]=d.strip_geometry(s,legacy=True)
+    old_marker.write_bytes(json.dumps(data,sort_keys=True).encode())
+    d.check_cache_inputs(s,d.original_audio(s),animated,False)
     print('PASS nested movies, relative relocation and single read per linked file')
 rhythmscape.unregister()
