@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import uuid
 import wave
 from unittest.mock import patch
@@ -70,8 +71,54 @@ def resume(project):
             else:
                 raise AssertionError('Published an unverified movie')
             assert not out.exists() and d.prepare(s, folder, False) == 0
+    def interrupt_encoder(cmd, **kwargs):
+        if Path(cmd[-1]).name != 'finished.mp4':
+            return run(cmd, **kwargs)
+        # Pace input to observe a real, unfinished MP4 before abrupt exit.
+        paced = list(cmd)
+        paced.insert(paced.index('-i'), '-re')
+        with subprocess.Popen(paced, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as proc:
+            deadline = time.monotonic() + 15
+            while proc.poll() is None and time.monotonic() < deadline:
+                if Path(cmd[-1]).is_file():
+                    proc.kill()
+                    proc.wait(timeout=5)
+                    os._exit(74)
+                time.sleep(.005)
+            if proc.poll() is None:
+                proc.kill()
+            raise AssertionError('Did not observe an active encoder')
+
+    with patch.object(d.subprocess, 'run', interrupt_encoder):
+        d.encode(s, folder, out)
+
+
+def retry(project):
+    rs.register()
+    bpy.ops.wm.open_mainfile(filepath=str(project))
+    s = bpy.context.scene
+    out, folder = d.job(s)
+    original = s['rs_output'], s['rs_id'], s.render.filepath
+    assert d.prepare(s, folder, False) == 0
     assert bpy.ops.rhythmscape.delivery(finish=True) == {'FINISHED'}
     d.verify_movie(out, 30)
+    published = out.read_bytes()
+    peer = out.with_name('movie-copy-001.mp4')
+    peer.write_bytes(b'other project')
+    other = bpy.data.scenes.new('Reserved')
+    other['rs_output'] = '//output/movie-copy-002.mp4'
+    try:
+        d.job(s)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('Occupied MP4 accepted')
+    assert bpy.ops.rhythmscape.delivery(finish=True, numbered=True) == {'FINISHED'}
+    copy = out.with_name('movie-copy-003.mp4')
+    d.verify_movie(copy, 30)
+    assert bpy.context.window_manager.rhythmscape.last_export == str(copy)
+    assert out.read_bytes() == published and peer.read_bytes() == b'other project'
+    assert original == (s['rs_output'], s['rs_id'], s.render.filepath)
 
 
 def exercise():
@@ -88,14 +135,24 @@ def exercise():
         frames = list(moved.glob('output/movie.frames-*/*.png'))
         assert len(frames) == 7
         saved = {p:(p.stat().st_mtime_ns, p.read_bytes()) for p in frames}
-        subprocess.run(cmd + ['resume', str(moved / 'test.blend')], check=True, timeout=120)
+        result = subprocess.run(cmd + ['resume', str(moved / 'test.blend')], timeout=120)
+        assert result.returncode == 74, result
+        assert not (moved / 'output/movie.mp4').exists()
+        abandoned, = moved.glob('output/movie.frames-*/RhythmScape-assembly-*/finished.mp4')
+        partial = abandoned.read_bytes()
+        frames = list(moved.glob('output/movie.frames-*/*.png'))
+        assert len(frames) == 30
+        stamps = {p:p.stat().st_mtime_ns for p in frames}
+        subprocess.run(cmd + ['retry', str(moved / 'test.blend')], check=True, timeout=120)
+        assert abandoned.read_bytes() == partial
+        assert all(p.stat().st_mtime_ns == stamp for p,stamp in stamps.items())
         assert all((p.stat().st_mtime_ns, p.read_bytes()) == v for p,v in saved.items())
         assert not original.exists()
-        print('PASS interrupted render, relocation, disk-full retry and 30-frame verification')
+        print('PASS interrupted render, relocation, disk-full retry, assembly interruption and numbered copy')
 
 
 if '--' in sys.argv:
     action, path = sys.argv[sys.argv.index('--')+1:]
-    {'interrupt': interrupt, 'resume': resume}[action](Path(path))
+    {'interrupt': interrupt, 'resume': resume, 'retry': retry}[action](Path(path))
 else:
     exercise()

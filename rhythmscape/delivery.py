@@ -71,15 +71,18 @@ def stored_path(scene, destination):
     return str(destination)
 
 
-def job(scene, sw=False):
-    out = validate_output(output_path(scene, sw=sw), sw)
+def job(scene, sw=False, *, numbered=False):
+    original = output_path(scene, sw=sw)
+    out = copy_destination(original, sw) if numbered else validate_output(original, sw)
     r = scene.render
     if (scene.frame_start, scene.frame_end, scene.frame_step, r.fps, r.fps_base,
         r.resolution_percentage, scene.use_preview_range) != (1, scene['rs_end'], 1, 30, 1, 100, False):
         raise ValueError('Restore original timing and 100% resolution before resuming')
-    folder = out.parent / (out.stem + '.frames-' + str(uuid.UUID(scene['rs_id'])))
+    folder = original.parent / (original.stem + '.frames-' + str(uuid.UUID(scene['rs_id'])))
     if folder.is_symlink():
         raise ValueError('Use a local frame folder')
+    if numbered and not folder.is_dir():
+        raise ValueError('Hakuna fremu zilizohifadhiwa.' if sw else 'No saved frame folder.')
     folder.mkdir(exist_ok=True)
     return out, folder
 
@@ -573,7 +576,7 @@ def check_assembly(sound, folder, sw=False):
 def encode(scene, folder, out, sw=False):
     sound = original_audio(scene, sw)
     check_space(sound, folder, sw)
-    with tempfile.TemporaryDirectory(dir=folder) as temp:
+    with tempfile.TemporaryDirectory(prefix='RhythmScape-assembly-', dir=folder) as temp:
         src = Path(temp)/'sound'
         src.write_bytes(sound.packed_file.data)
         movie = Path(temp)/"finished.mp4"
@@ -617,12 +620,9 @@ def reserved_outputs():
             if isinstance(other.get('rs_output'), str)}
 
 
-def separate_destination(scene, sw=False):
-    """Reserve a distinct name within this project without touching existing files."""
-    from . import direct
-    if direct.retained(scene):
-        raise ValueError('Rejesha MP4 kwanza.' if sw else 'Recover the retained MP4 first.')
-    old = output_path(scene, sw=sw)
+def copy_destination(old, sw):
+    if old.suffix.lower() != '.mp4' or not old.stem.strip():
+        raise ValueError('Chagua jina la MP4.' if sw else 'Choose an MP4 filename.')
     used = reserved_outputs()
     for number in range(1, 10000):
         out = old.with_name(f'{old.stem}-copy-{number:03}.mp4')
@@ -631,6 +631,16 @@ def separate_destination(scene, sw=False):
     else:
         raise ValueError('Hakuna jina la bure.' if sw else 'No free copy filename.')
     validate_output(out, sw)
+    return out
+
+
+def separate_destination(scene, sw=False):
+    """Reserve a distinct name within this project without touching existing files."""
+    from . import direct
+    if direct.retained(scene):
+        raise ValueError('Rejesha MP4 kwanza.' if sw else 'Recover the retained MP4 first.')
+    old = output_path(scene, sw=sw)
+    out = copy_destination(old, sw)
     uid = str(uuid.uuid4())
     folder = out.parent / (out.stem + '.frames-' + uid)
     if os.path.lexists(folder):
@@ -653,6 +663,7 @@ def separate_destination(scene, sw=False):
 class Delivery(progress.RequiresIdle, bpy.types.Operator):
     bl_idname = 'rhythmscape.delivery'
     bl_label = 'Render or resume frames'
+    numbered: bpy.props.BoolProperty(default=False,options={'SKIP_SAVE','HIDDEN'})
     finish: bpy.props.BoolProperty(default=False,options={'SKIP_SAVE','HIDDEN'})
     separate: bpy.props.BoolProperty(default=False,options={'SKIP_SAVE','HIDDEN'})
     fresh: bpy.props.BoolProperty(default=False,options={'SKIP_SAVE','HIDDEN'})
@@ -680,7 +691,7 @@ class Delivery(progress.RequiresIdle, bpy.types.Operator):
                 self.report({'INFO'}, 'Hifadhi mpya ya fremu imechaguliwa. Hifadhi mradi kabla ya kuanza.' if sw else 'New cache selected. Save the project before rendering.')
                 return {'FINISHED'}
             sound = original_audio(s, sw)
-            out, folder = job(s, sw)
+            out, folder = job(s, sw, numbered=self.finish and self.numbered)
             verified = None
             if not self.finish:
                 from .studio import check_movies

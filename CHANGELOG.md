@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.183 Commercial Beta
+
+- Assemble a numbered MP4 from completed frames when the original name is occupied or shared. Preserve the original project paths. Test abrupt encoder and Blender exits, abandoned files and retry after restart.
+
 ## 1.1.182 Commercial Beta
 
 - Explain disk exhaustion during MP4 verification in English and Swahili. Exercise recovery in a separate Blender process after an abrupt render exit and project relocation, then verify all 30 frames and audio.

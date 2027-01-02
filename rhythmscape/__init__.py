@@ -1,5 +1,5 @@
 bl_info = {"name":"RhythmScape • MP3 to Music Video", "author":"scene_video",
-           "version":(1,1,182), "blender":(4,3,0), "category":"Animation",
+           "version":(1,1,183), "blender":(4,3,0), "category":"Animation",
            "location":"3D View > Sidebar > RhythmScape"}
 import bpy, os, uuid, shutil
 import textwrap
@@ -681,6 +681,11 @@ class Panel(bpy.types.Panel):
                     box.label(text=line)
             box.operator(delivery.Delivery.bl_idname,text=tr(delivery.Delivery.bl_label),icon='RENDER_ANIMATION')
             box.operator(delivery.Delivery.bl_idname,text=tr('Assemble MP4'),icon='FILE_MOVIE').finish=True
+            if os.path.lexists(delivery.output_path(s)) or delivery.shared_destination(s):
+                copy = box.operator(delivery.Delivery.bl_idname,
+                    text='Unganisha nakala ya MP4' if sw else 'Assemble MP4 copy', icon='DUPLICATE')
+                copy.finish = True
+                copy.numbered = True
             if recovery:
                 box.label(text=direct.cache_warning(recovery, sw),icon='INFO')
             else:

@@ -23,6 +23,10 @@ class Layout:
 class Capture(Layout):
     def operator(self,key,**kw):
         buttons.append(key)
+        if kw.get('text') in ('Assemble MP4 copy','Unganisha nakala ya MP4'):
+            assert key==rs.delivery.Delivery.bl_idname
+            copies.append(SimpleNamespace(text=kw['text']))
+            return copies[-1]
         if key==direct.ForgetRecovery.bl_idname: captions.append(kw["text"])
         return self
 ctx=SimpleNamespace(window_manager=bpy.context.window_manager,scene=s,region=SimpleNamespace(width=600))
@@ -37,7 +41,17 @@ with tempfile.TemporaryDirectory() as folder:
             direct._retained[s.session_uid]=dict(id=s['rs_id'],out=Path(s['rs_output']),incomplete=incomplete,
                                                  movie=movie,previous=prior)
             assert next(direct._numbered_outputs(Path(s['rs_output']))).name=='out-recovered-002.mp4'
-            seen,buttons,captions=[],[],[]
+            seen,buttons,captions,copies=[],[],[],[]
+            rs.Panel.draw(SimpleNamespace(layout=Capture()),ctx)
+            assert not copies
+            output=Path(s['rs_output'])
+            output.write_bytes(b'existing')
+            rs.Panel.draw(SimpleNamespace(layout=Capture()),ctx)
+            output.unlink()
+            copy,=copies
+            assert copy.finish and copy.numbered
+            assert copy.text==('Unganisha nakala ya MP4' if lang=='SW' else 'Assemble MP4 copy')
+            seen,buttons,captions,copies=[],[],[],[]
             rs.Panel.draw(SimpleNamespace(layout=Capture()),ctx)
             assert buttons.count(direct.Retry.bl_idname)==(0 if incomplete else 2),buttons
             assert direct.ForgetRecovery.bl_idname in buttons

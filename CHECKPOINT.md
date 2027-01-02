@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.183 • Linux Blender 4.3.2 passed 26/26 extracted suites and rollback. Killed paced FFmpeg during assembly and exited Blender abruptly. A fresh process preserved the abandoned output and all 30 PNG timestamps, verified the original and a numbered copy, skipping occupied and reserved names. Next test a competing writer claiming the numbered destination during encoding, cache gaps and stale project edits. Physical disk exhaustion, remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
+
 1.1.182 • Linux Blender 4.3.2 passed 26/26 extracted suites and rollback. A child Blender exited abruptly after seven writes. A fresh process reopened the relocated relative-path project, preserved seven PNGs, resumed 23 and verified 30 frames and audio. Injected FFmpeg disk exhaustion in cached and direct verification. Next test actual process loss during assembly and retry with abandoned scratch folders, including stale output protection. Physical disk exhaustion, remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.
 
 1.1.181 • Linux Blender 4.3.2 passed 25/25 extracted suites and rollback. Simulated cancellation, saved and reopened project, preserved 25 cached PNGs and rendered five gaps, decoded 30 frames. Injected replacement during validation, quarantine and competing restore. Next test actual process interruption and restart across Blender processes, including disk-full errors and relative output paths. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 asset rights reviews, LICENSE and NOTICE.md remain open.

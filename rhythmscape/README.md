@@ -1,4 +1,4 @@
-# RhythmScape Studio 1.1.182 Commercial Beta
+# RhythmScape Studio 1.1.183 Commercial Beta
 
 Performance is the original audio-driven workflow. To direct a song from its words, select AI Story. Provide a UTF-8 .lrc file with one timestamp per line, measured from the start of the song. For example
 
@@ -620,3 +620,7 @@ Fremu ikibadilika wakati wa ukarabati, subiri kazi nyingine ya kuunda video ikom
 If verification runs out of space, free space on the output drive. For cached exports choose Assemble MP4 again. For a retained direct render retry verification before closing Blender. When moving a project with a relative output path, move the output folder and frame cache with the .blend file.
 
 Ikiwa nafasi haitoshi wakati wa uhakiki, ongeza nafasi kwenye diski ya video. Kwa fremu zilizohifadhiwa, chagua Unganisha MP4 tena. Kwa video ya moja kwa moja iliyohifadhiwa kwa muda, rudia uhakiki kabla ya kufunga Blender. Ukihamisha mradi unaotumia njia inayotegemea eneo la mradi, hamisha folda ya video na fremu pamoja na faili la .blend.
+
+After an interruption during assembly, reopen the saved project and choose Assemble MP4. If the output name is occupied or shared, choose Assemble MP4 copy to reuse the completed frames under a free numbered filename. The project still points to the original output. Check that the frames match your edits before reuse. An interrupted RhythmScape-assembly- folder may contain audio and an incomplete movie. Keep it private and check that no export is running before reviewing it.
+
+Baada ya kukatika kwa kazi ya kuunganisha video, fungua tena mradi uliohifadhiwa kisha chagua Unganisha MP4. Ikiwa jina tayari linatumika, chagua Unganisha nakala ya MP4 ili kutumia fremu zilizokamilika na kuhifadhi nakala yenye nambari. Jina la awali la video katika mradi halibadiliki. Hakikisha fremu zinaendana na mabadiliko yako. Folda ya RhythmScape-assembly- inaweza kuwa na sauti na video isiyokamilika. Ilinde na uhakikishe kuwa hakuna kazi ya kuunda video inayoendelea kabla ya kuikagua.
