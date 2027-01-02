@@ -1,8 +1,8 @@
-# RhythmScape Studio 1.1.192 Commercial Beta
+# RhythmScape Studio 1.1.193 Commercial Beta
 
-If a still image is missing or empty, restore it or relink the strip in the Sequencer. Choose New cache after replacing an image. This check does not decode images or inspect multi-file image sequences.
+Blender checks each required Sequencer image before rendering. If it cannot read an image, restore or relink the file shown for that frame. Choose New cache after replacing an image. Long image sequences can take time to check.
 
-Ikiwa picha haipatikani au faili ni tupu, rejesha faili au uunganishe tena kwenye Sequencer. Chagua New cache baada ya kubadilisha picha. Ukaguzi huu hauhakiki maudhui ya picha wala mfululizo wa picha katika faili nyingi.
+Blender hukagua kila picha inayohitajika kwenye Sequencer kabla ya kutengeneza video. Ikiwa picha haisomeki, rejesha faili lililoonyeshwa kwa fremu hiyo au uunganishe tena. Chagua New cache baada ya kubadilisha picha. Kukagua mfululizo mrefu wa picha kunaweza kuchukua muda.
 
 New caches check movie and group transforms and crops, including keyframes, curve modifiers, driver expressions, driver bindings and NLA control curves. Choose New cache after changing values behind driver targets or editing projects with older caches.
 

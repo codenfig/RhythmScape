@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.193 Commercial Beta
+
+- Decode required Sequencer stills and image sequence files with Blender before rendering. Report the affected file and timeline frame in English or Swahili. Skip cached frames and reuse successful checks within each scan.
+
 ## 1.1.192 Commercial Beta
 
 - Check active single-image Sequencer strips before preview and movie preflight for export. Explain missing or empty images in English and Swahili. Skip muted, out-of-range and fully cached stills.

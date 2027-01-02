@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.193 • Linux Blender 4.3.2 passed 26/26 extracted suites and installer rollback. Reproduced corrupt cover acceptance on 192. Tested Blender image decoding, missing sequence element, range exclusion, bilingual errors and simulated partial cache. Next detect replaced stills during recovery, test reversed sequences, missing driver inputs and long-sequence preflight costs. Use New cache after replacing images. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 rights reviews (hashes matched), LICENSE and NOTICE.md remain open.
+
 1.1.192 • Linux Blender 4.3.2 passed 26/26 extracted suites and installer rollback. Reproduced missing in-range cover on 191. Tested English and Swahili preview errors, empty files, restored media, mute, out-of-range and simulated cached bypass. Next test nonempty corrupt images, multi-file sequences, replaced stills during recovery and missing driver inputs. Use New cache after replacing stills. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 rights reviews (hashes matched), LICENSE and NOTICE.md remain open.
 
 1.1.191 • Linux Blender 4.3.2 passed 26/26 extracted suites and installer rollback. Reproduced stale driver path on 190. New caches rejected target path, NLA influence key and generator coefficient changes. Restore, playback, save/reopen and legacy checks passed. Use New cache after editing values behind unchanged driver targets. Next review preview setup and bilingual warnings for unsupported dependencies, test missing media and driver inputs. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 rights reviews (hashes matched), LICENSE and NOTICE.md remain open.

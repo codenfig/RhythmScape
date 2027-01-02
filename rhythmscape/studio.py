@@ -384,7 +384,7 @@ class MissingOpening(ValueError):
 
 
 def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified=None, notices=None, timed_out=None):
-    """Check movies and single-image strips needed by the requested frame range."""
+    """Check movies and image strips needed by the requested frame range."""
     from bpy import path as paths
     if not scene.sequence_editor or not scene.render.use_sequencer:
         return
@@ -394,9 +394,9 @@ def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified
     if timed_out is None:
         timed_out = set()
     missing_opening = None
+    decoded = set()
     for strip, begin, limit in _active_strips(scene.sequence_editor, first, end, bounds=True):
-        still = strip.type == 'IMAGE' and len(strip.elements) == 1
-        if strip.type != 'MOVIE' and not still:
+        if strip.type not in {'MOVIE', 'IMAGE'}:
             continue
         if cache is not None:
             from .delivery import cached_frame
@@ -409,19 +409,32 @@ def check_movies(scene, sw=False, *, start=None, stop=None, cache=None, verified
                 limit -= 1
             if limit == begin:
                 continue
-        if still:
-            directory = paths.abspath(strip.directory, library=scene.library)
-            source = Path(directory) / strip.elements[0].filename
-            try:
-                if source.is_file():
-                    with source.open('rb') as stream:
-                        if stream.read(1):
-                            continue
-            except OSError:
-                pass
+        if strip.type == 'IMAGE':
+            import imbuf
+            directory = Path(paths.abspath(strip.directory, library=scene.library))
             message = ('Picha haipatikani au haisomeki. Rejesha faili au uunganishe tena kwenye Sequencer'
                        if sw else 'Image unavailable or unreadable. Restore the file or relink it in the Sequencer')
-            raise ValueError(f'{message} — {source}')
+            # The last frame is known to be uncached. Earlier gaps can be sparse.
+            frames = (limit-1,) if len(strip.elements) == 1 else range(begin, limit)
+            for frame in frames:
+                if cache is not None and frame < limit-1:
+                    path = cache / f'f{frame:06d}.png'
+                    if not path.is_symlink() and cached_frame(path, render.resolution_x, render.resolution_y, verified):
+                        continue
+                element = strip.strip_elem_from_frame(frame)
+                if element is None:
+                    raise ValueError(f'{message} — {strip.name} ({frame})')
+                source = directory / element.filename
+                if source in decoded:
+                    continue
+                try:
+                    if source.is_file() and imbuf.load(str(source)):
+                        decoded.add(source)
+                        continue
+                except (OSError, ValueError, RuntimeError):
+                    pass
+                raise ValueError(f'{message} — {source} ({frame})')
+            continue
         source = Path(paths.abspath(strip.filepath, library=scene.library))
         # Generated 30 fps intros play one source frame per timeline frame.
         # Leave arbitrary user strips (including retimed footage) on the quick probe.
