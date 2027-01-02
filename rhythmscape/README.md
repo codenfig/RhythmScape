@@ -1,4 +1,8 @@
-# RhythmScape Studio 1.1.193 Commercial Beta
+# RhythmScape Studio 1.1.194 Commercial Beta
+
+New frame caches detect replacement images and reversed image sequences. Restore the original files and playback direction to resume, or choose New cache for intentional changes. Older caches cannot verify image contents.
+
+Hifadhi mpya hutambua picha zilizobadilishwa na mfululizo wa picha unaochezwa kinyume. Rejesha faili na mwelekeo wa awali ili kuendelea, au chagua New cache kwa mabadiliko ya makusudi. Hifadhi za zamani haziwezi kuthibitisha maudhui ya picha.
 
 Blender checks each required Sequencer image before rendering. If it cannot read an image, restore or relink the file shown for that frame. Choose New cache after replacing an image. Long image sequences can take time to check.
 

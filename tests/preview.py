@@ -134,6 +134,26 @@ with tempfile.TemporaryDirectory() as temp:
     except ValueError as exc:assert still.name in str(exc)
     else:raise AssertionError('Corrupt cover accepted')
     still.write_bytes(saved)
+    def bind_images(name):
+        folder=Path(temp)/name
+        folder.mkdir()
+        def check():
+            rs.delivery.check_cache_inputs(s,seq['audio'].sound,folder,False,initialize=True)
+        check()
+        assert str(temp).encode() not in (folder/'inputs-v1.json').read_bytes()
+        return check
+    def reject_images(check):
+        try:check()
+        except ValueError as exc:assert 'cache' in str(exc)
+        else:raise AssertionError('Stale images accepted')
+    check_cover=bind_images('cover-cache')
+    replacement=subprocess.check_output(['ffmpeg','-v','error','-f','lavfi','-i',
+        'color=red:s=64x64','-frames:v','1','-threads','1','-c:v','png','-f','image2pipe','-'])
+    still.write_bytes(replacement)
+    rs.studio.check_movies(s)
+    reject_images(check_cover)
+    still.write_bytes(saved)
+    check_cover()
     seq.remove(cover)
     second=Path(temp)/'second.png'
     second.write_bytes(saved)
@@ -142,6 +162,18 @@ with tempfile.TemporaryDirectory() as temp:
     sequence.frame_final_duration=2
     assert sequence.strip_elem_from_frame(33).filename==second.name
     rs.studio.check_movies(s)
+    check_sequence=bind_images('sequence-cache')
+    sequence.use_reverse_frames=True
+    reject_images(check_sequence)
+    second.unlink()
+    rs.studio.check_movies(s,start=33)
+    try:rs.studio.check_movies(s,stop=33)
+    except ValueError as exc:assert second.name in str(exc)
+    else:raise AssertionError('Missing reversed frame accepted')
+    sequence.use_reverse_frames=False
+    check_sequence()
+    second.write_bytes(replacement)
+    reject_images(check_sequence)
     second.unlink()
     rs.studio.check_movies(s,stop=33)
     try:rs.studio.check_movies(s,True,start=33)

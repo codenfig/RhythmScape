@@ -284,6 +284,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert not marker.exists()
     legacy=json.loads(record)
     del legacy["controls"]
+    del legacy["images"]
     legacy['geometry']=legacy.pop('geometry_v3')
     marker.write_bytes(json.dumps(legacy,sort_keys=True).encode())
     d.check_cache_inputs(s,sound,marked,False)
@@ -553,6 +554,7 @@ with tempfile.TemporaryDirectory() as tmp:
     old_marker=animated/"inputs-v1.json"
     data=json.loads(old_marker.read_bytes())
     del data["controls"]
+    del data["images"]
     data["geometry_v3"]=d.strip_geometry(s)
     old_marker.write_bytes(json.dumps(data,sort_keys=True).encode())
     d.check_cache_inputs(s,d.original_audio(s),animated,False)

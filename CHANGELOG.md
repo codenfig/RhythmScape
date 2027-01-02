@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.194 Commercial Beta
+
+- Check visible still and image sequence contents when reusing new frame caches. Track playback direction and preserve older records. Offline sources still require cached frames for the affected range.
+
 ## 1.1.193 Commercial Beta
 
 - Decode required Sequencer stills and image sequence files with Blender before rendering. Report the affected file and timeline frame in English or Swahili. Skip cached frames and reuse successful checks within each scan.

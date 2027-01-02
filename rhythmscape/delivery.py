@@ -89,17 +89,30 @@ def job(scene, sw=False, *, numbered=False, resume=False):
     return out, folder
 
 
-def movie_inputs(scene, saved, mismatch):
-    """Hash each visible movie once per check without recording absolute paths."""
+def _media_sources(scene, images, mismatch):
     from .studio import _active_strips
-    movies = []
     if not scene.render.use_sequencer:
-        return movies
-    digests = {}
+        return
     for strip, first, stop in _active_strips(scene.sequence_editor, 1, scene.frame_end+1, bounds=True):
-        if strip.type != 'MOVIE':
-            continue
-        path = Path(bpy.path.abspath(strip.filepath, library=scene.library))
+        if not images and strip.type == 'MOVIE':
+            yield strip, first, stop, Path(bpy.path.abspath(strip.filepath, library=scene.library))
+        elif images and strip.type == 'IMAGE':
+            directory = Path(bpy.path.abspath(strip.directory, library=scene.library))
+            if len(strip.elements) == 1:
+                yield strip, first, stop, directory / strip.elements[0].filename
+                continue
+            for frame in range(first, stop):
+                element = strip.strip_elem_from_frame(frame)
+                if element is None:
+                    raise ValueError(mismatch)
+                yield strip, frame, frame+1, directory / element.filename
+
+
+def movie_inputs(scene, saved, mismatch, *, images=False):
+    """Hash each visible source once per check without recording absolute paths."""
+    movies = []
+    digests = {}
+    for strip, first, stop, path in _media_sources(scene, images, mismatch):
         before = None
         try:
             before = path.stat()
@@ -281,6 +294,7 @@ def check_cache_inputs(scene, sound, folder, sw, *, initialize=False):
     legacy = json.dumps(inputs, sort_keys=True).encode()
     if not present:
         inputs['movies'] = movie_inputs(scene, None, mismatch)
+        inputs['images'] = movie_inputs(scene, None, mismatch, images=True)
         inputs['geometry_v3'] = strip_geometry(scene)
         inputs["controls"] = animation_controls(scene)
         signature = json.dumps(inputs, sort_keys=True).encode()
@@ -295,6 +309,10 @@ def check_cache_inputs(scene, sound, folder, sw, *, initialize=False):
     if marker.is_symlink() or not marker.is_file():
         raise ValueError(mismatch)
     limit = len(legacy) + 256 + len(layout)*256
+    # Multi-image strips record one digest per visible timeline frame.
+    limit += sum(160 * max(0, min(scene.frame_end+1, strip.frame_final_end)
+                           - max(1, strip.frame_final_start))
+                 for strip in strips if strip.type == 'IMAGE' and len(strip.elements) > 1)
     with marker.open('rb') as stream:
         raw = stream.read(limit+1)
     if present and raw == legacy:
@@ -308,6 +326,8 @@ def check_cache_inputs(scene, sound, folder, sw, *, initialize=False):
     if not isinstance(record, dict) or 'movies' not in record:
         raise ValueError(mismatch)
     inputs['movies'] = movie_inputs(scene, record['movies'], mismatch)
+    if 'images' in record:
+        inputs['images'] = movie_inputs(scene, record['images'], mismatch, images=True)
     if 'geometry' in record:
         inputs['geometry'] = strip_geometry(scene, legacy=True)
     elif 'geometry_v2' in record:
