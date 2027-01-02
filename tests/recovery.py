@@ -283,6 +283,9 @@ with tempfile.TemporaryDirectory() as tmp:
     d.check_cache_inputs(s,sound,marked,False,initialize=True)
     assert not marker.exists()
     legacy=json.loads(record)
+    del legacy['geometry']
+    marker.write_bytes(json.dumps(legacy,sort_keys=True).encode())
+    d.check_cache_inputs(s,sound,marked,False)
     del legacy['movies']
     marker.write_bytes(json.dumps(legacy,sort_keys=True).encode())
     d.check_cache_inputs(s,sound,marked,False)
@@ -454,6 +457,17 @@ with tempfile.TemporaryDirectory() as tmp:
         d.check_cache_inputs(s,d.original_audio(s),nested,False)
     assert len(reads)==1,reads
     assert len(d.movie_inputs(s,None,'missing'))==2
+    parent=timeline()['Nested']
+    child=(parent.strips if hasattr(parent,'strips') else parent.sequences)['Repeat']
+    for owner,prop in ((parent.transform,'offset_x'),(child.transform,'scale_y'),
+                       (child.crop,'min_x'),(parent,'frame_final_duration')):
+        old=getattr(owner,prop)
+        setattr(owner,prop,old-1 if owner==parent else old+1)
+        try:d.check_cache_inputs(s,d.original_audio(s),nested,False)
+        except ValueError as exc:assert 'cache' in str(exc)
+        else:raise AssertionError('Stale nested edit accepted: '+prop)
+        setattr(owner,prop,old)
+        d.check_cache_inputs(s,d.original_audio(s),nested,False)
     timeline()['Nested'].mute=True
     assert len(d.movie_inputs(s,None,'missing'))==1
     timeline()['Nested'].mute=False
@@ -462,5 +476,13 @@ with tempfile.TemporaryDirectory() as tmp:
     try:d.check_cache_inputs(s,d.original_audio(s),nested,False)
     except ValueError as exc:assert 'cache' in str(exc)
     else:raise AssertionError('Changed nested movie accepted')
+    child.transform.offset_x=0
+    child.transform.keyframe_insert(data_path="offset_x",frame=1)
+    child.transform.offset_x=20
+    child.transform.keyframe_insert(data_path="offset_x",frame=10)
+    s.frame_set(1)
+    geometry=d.strip_geometry(s)
+    s.frame_set(10)
+    assert child.transform.offset_x==20 and d.strip_geometry(s)==geometry
     print('PASS nested movies, relative relocation and single read per linked file')
 rhythmscape.unregister()

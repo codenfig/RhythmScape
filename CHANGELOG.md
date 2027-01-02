@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.188 Commercial Beta
+
+- Check static movie and meta strip transforms, flips and crops in new frame caches. Preserve older cache formats and exclude animated fields from playhead comparisons.
+
 ## 1.1.187 Commercial Beta
 
 - Read hard-linked movie content once per recovery check when file identity is available. Verify relative project relocation, nested strip muting and replacement detection.

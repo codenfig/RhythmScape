@@ -142,6 +142,32 @@ def movie_inputs(scene, saved, mismatch):
     return movies
 
 
+def strip_geometry(scene):
+    """Fingerprint static strip settings independently of the playhead."""
+    from .studio import _active_strips
+    animation = scene.animation_data
+    animated = {c.data_path for c in _mix_curves(animation)} if animation else set()
+    rows = []
+    if scene.render.use_sequencer:
+        for strip, end in _active_strips(scene.sequence_editor, 1, scene.frame_end+1):
+            if strip.type not in {'MOVIE', 'META'}:
+                continue
+            row = [strip.type, strip.channel, strip.frame_start, end]
+            for owner, fields in (
+                (strip.transform, ('offset_x', 'offset_y', 'scale_x', 'scale_y', 'rotation', 'origin')),
+                (strip.crop, ('min_x', 'max_x', 'min_y', 'max_y')),
+                (strip, ('use_flip_x', 'use_flip_y', 'animation_offset_start', 'animation_offset_end')),
+            ):
+                for field in fields:
+                    if not hasattr(owner, field) or owner.path_from_id(field) in animated:
+                        row.append(None)
+                    else:
+                        value = getattr(owner, field)
+                        row.append(list(value) if field == 'origin' else value)
+            rows.append(row)
+    return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
+
+
 def check_cache_inputs(scene, sound, folder, sw, *, initialize=False):
     """Bind new caches to stable inputs. Older unmarked frames remain usable."""
     marker = folder / 'inputs-v1.json'
@@ -160,6 +186,7 @@ def check_cache_inputs(scene, sound, folder, sw, *, initialize=False):
     legacy = json.dumps(inputs, sort_keys=True).encode()
     if not present:
         inputs['movies'] = movie_inputs(scene, None, mismatch)
+        inputs['geometry'] = strip_geometry(scene)
         signature = json.dumps(inputs, sort_keys=True).encode()
         with tempfile.TemporaryDirectory(dir=folder) as tmp:
             staging = Path(tmp) / marker.name
@@ -185,6 +212,8 @@ def check_cache_inputs(scene, sound, folder, sw, *, initialize=False):
     if not isinstance(record, dict) or 'movies' not in record:
         raise ValueError(mismatch)
     inputs['movies'] = movie_inputs(scene, record['movies'], mismatch)
+    if 'geometry' in record:
+        inputs['geometry'] = strip_geometry(scene)
     if raw != json.dumps(inputs, sort_keys=True).encode():
         raise ValueError(mismatch)
 
