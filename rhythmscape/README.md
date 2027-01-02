@@ -1,4 +1,8 @@
-# RhythmScape Studio 1.1.194 Commercial Beta
+# RhythmScape Studio 1.1.195 Commercial Beta
+
+New caches detect image position, rotation, crop, flip and opacity changes. Choose New cache after editing an older project if its frames predate these checks.
+
+Hifadhi mpya hutambua mabadiliko ya nafasi, mzunguko, mipaka, uelekeo na uwazi wa picha. Chagua New cache ukihariri mradi wenye fremu zilizohifadhiwa kabla ya ukaguzi huu.
 
 New frame caches detect replacement images and reversed image sequences. Restore the original files and playback direction to resume, or choose New cache for intentional changes. Older caches cannot verify image contents.
 

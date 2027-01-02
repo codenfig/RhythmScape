@@ -241,7 +241,7 @@ def curve_digest(curve, effects=True):
     return digest.hexdigest()
 
 
-def strip_geometry(scene, *, legacy=False, effects=True):
+def strip_geometry(scene, *, legacy=False, effects=True, visuals=False):
     """Fingerprint strip settings independently of the playhead."""
     from .studio import _active_strips
     animation = scene.animation_data
@@ -252,12 +252,13 @@ def strip_geometry(scene, *, legacy=False, effects=True):
     rows = []
     if scene.render.use_sequencer:
         for strip, end in _active_strips(scene.sequence_editor, 1, scene.frame_end+1):
-            if strip.type not in {'MOVIE', 'META'}:
+            if strip.type not in {'MOVIE', 'META'} and not (visuals and strip.type == 'IMAGE'):
                 continue
             row = [strip.type, strip.channel, strip.frame_start, end]
             for owner, fields in (
                 (strip.transform, ('offset_x', 'offset_y', 'scale_x', 'scale_y', 'rotation', 'origin')),
                 (strip.crop, ('min_x', 'max_x', 'min_y', 'max_y')),
+                (strip, ('blend_alpha', 'blend_type', 'color_multiply', 'color_saturation') if visuals else ()),
                 (strip, ('use_flip_x', 'use_flip_y', 'animation_offset_start', 'animation_offset_end')),
             ):
                 for field in fields:
@@ -295,7 +296,7 @@ def check_cache_inputs(scene, sound, folder, sw, *, initialize=False):
     if not present:
         inputs['movies'] = movie_inputs(scene, None, mismatch)
         inputs['images'] = movie_inputs(scene, None, mismatch, images=True)
-        inputs['geometry_v3'] = strip_geometry(scene)
+        inputs['geometry_v4'] = strip_geometry(scene, visuals=True)
         inputs["controls"] = animation_controls(scene)
         signature = json.dumps(inputs, sort_keys=True).encode()
         with tempfile.TemporaryDirectory(dir=folder) as tmp:
@@ -332,6 +333,8 @@ def check_cache_inputs(scene, sound, folder, sw, *, initialize=False):
         inputs['geometry'] = strip_geometry(scene, legacy=True)
     elif 'geometry_v2' in record:
         inputs['geometry_v2'] = strip_geometry(scene, effects=False)
+    elif 'geometry_v4' in record:
+        inputs['geometry_v4'] = strip_geometry(scene, visuals=True)
     elif 'geometry_v3' in record:
         inputs['geometry_v3'] = strip_geometry(scene)
     if "controls" in record:

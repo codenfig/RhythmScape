@@ -147,6 +147,13 @@ with tempfile.TemporaryDirectory() as temp:
         except ValueError as exc:assert 'cache' in str(exc)
         else:raise AssertionError('Stale images accepted')
     check_cover=bind_images('cover-cache')
+    for owner,field,new in ((cover.transform,'offset_x',4),(cover.crop,'max_y',5),
+                            (cover,'blend_alpha',0.4),(cover,'use_flip_y',True)):
+        old=getattr(owner,field)
+        setattr(owner,field,new)
+        reject_images(check_cover)
+        setattr(owner,field,old)
+        check_cover()
     replacement=subprocess.check_output(['ffmpeg','-v','error','-f','lavfi','-i',
         'color=red:s=64x64','-frames:v','1','-threads','1','-c:v','png','-f','image2pipe','-'])
     still.write_bytes(replacement)
@@ -163,6 +170,10 @@ with tempfile.TemporaryDirectory() as temp:
     assert sequence.strip_elem_from_frame(33).filename==second.name
     rs.studio.check_movies(s)
     check_sequence=bind_images('sequence-cache')
+    sequence.transform.rotation=0.3
+    reject_images(check_sequence)
+    sequence.transform.rotation=0
+    check_sequence()
     sequence.use_reverse_frames=True
     reject_images(check_sequence)
     second.unlink()
@@ -184,6 +195,22 @@ with tempfile.TemporaryDirectory() as temp:
     with patch.object(rs.delivery,'cached_frame',side_effect=lambda path,*args:path.name=='f000032.png'):
         rs.studio.check_movies(s,cache=Path(temp))
     seq.remove(sequence)
+    still.write_bytes(saved)
+    long_strip=seq.new_image('Long',str(still),4,1)
+    for i in range(1,600):
+        item=Path(temp)/f'frame{i}.png'
+        item.write_bytes(saved)
+        long_strip.elements.append(item.name)
+    long_strip.frame_final_duration=600
+    s.frame_end=600
+    scan=bind_images('long-cache')
+    start_scan=monotonic()
+    scan()
+    print('600 image sequence scan seconds',monotonic()-start_scan)
+    item.write_bytes(replacement)
+    reject_images(scan)
+    seq.remove(long_strip)
+    s.frame_end=100
     handlers = list(bpy.app.handlers.render_post)
     started = monotonic()
     log = StringIO()

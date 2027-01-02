@@ -13,6 +13,8 @@
 
 ## Resume here
 
+1.1.195 • Linux Blender 4.3.2 passed 26/26 extracted suites and installer rollback. Reproduced stale image offset on 194. Rejected image offset, crop, opacity, flip and rotation edits. One warm cache scan of 600 local 64x64 PNGs took 0.047 s and replacing the last file invalidated the cache. Next test missing driver inputs with bilingual feedback and measure full-resolution media on target hardware. Older caches lack image transform checks. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 rights reviews (hashes matched), LICENSE and NOTICE.md remain open.
+
 1.1.194 • Linux Blender 4.3.2 passed 26/26 extracted suites and installer rollback. Reproduced stale cover on 193. Rejected valid replacement PNGs and reversed playback, accepted restored content and offline marker checks. Older caches cannot check image content. Next profile long sequence checks, verify image transform edits and missing driver inputs. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 rights reviews (hashes matched), LICENSE and NOTICE.md remain open.
 
 1.1.193 • Linux Blender 4.3.2 passed 26/26 extracted suites and installer rollback. Reproduced corrupt cover acceptance on 192. Tested Blender image decoding, missing sequence element, range exclusion, bilingual errors and simulated partial cache. Next detect replaced stills during recovery, test reversed sequences, missing driver inputs and long-sequence preflight costs. Use New cache after replacing images. Physical remounts, Intel Mac, Blender 4.5 EEVEE, live UI, real songs, 35 rights reviews (hashes matched), LICENSE and NOTICE.md remain open.

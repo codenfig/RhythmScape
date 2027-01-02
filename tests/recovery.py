@@ -285,7 +285,8 @@ with tempfile.TemporaryDirectory() as tmp:
     legacy=json.loads(record)
     del legacy["controls"]
     del legacy["images"]
-    legacy['geometry']=legacy.pop('geometry_v3')
+    del legacy['geometry_v4']
+    legacy['geometry']=d.strip_geometry(s,legacy=True)
     marker.write_bytes(json.dumps(legacy,sort_keys=True).encode())
     d.check_cache_inputs(s,sound,marked,False)
     del legacy['geometry']
@@ -555,6 +556,7 @@ with tempfile.TemporaryDirectory() as tmp:
     data=json.loads(old_marker.read_bytes())
     del data["controls"]
     del data["images"]
+    del data["geometry_v4"]
     data["geometry_v3"]=d.strip_geometry(s)
     old_marker.write_bytes(json.dumps(data,sort_keys=True).encode())
     d.check_cache_inputs(s,d.original_audio(s),animated,False)

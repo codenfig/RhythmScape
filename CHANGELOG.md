@@ -1,5 +1,9 @@
 # RhythmScape Studio
 
+## 1.1.195 Commercial Beta
+
+- Track image strip transforms and crops in new frame caches, plus blend and color settings for image, movie and meta strips. Preserve older cache formats. Test a changed final image in a 600-frame sequence.
+
 ## 1.1.194 Commercial Beta
 
 - Check visible still and image sequence contents when reusing new frame caches. Track playback direction and preserve older records. Offline sources still require cached frames for the affected range.
